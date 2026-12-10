@@ -1,0 +1,247 @@
+{
+  "id": "kachi-investor",
+  "title": "Kachi 投资练习室",
+  "titleZh": "Kachi 交易街",
+  "version": "0.1.1",
+  "engine": "plain",
+  "entry": "game/index.html",
+  "domain": "Original educational investment simulation: stocks, options and digital-asset safety",
+  "knowledgeGoal": "根据订单价格、收益结构和资金边界，完成六段虚构投资委托。",
+  "genre": "Turn-based investment adventure",
+  "minutes": 8,
+  "template": "browser",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "claims": {
+    "knowledge": true,
+    "agents": true
+  },
+  "i18n": {
+    "locales": [
+      "zh-CN"
+    ],
+    "default": "zh-CN",
+    "dir": "game/i18n",
+    "viewports": {
+      "phone": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1
+      }
+    }
+  },
+  "art": {
+    "line": "gen"
+  },
+  "style": {
+    "source": "project",
+    "artBible": "design/art.md",
+    "palette": "design/palette.json",
+    "fonts": []
+  },
+  "look": {
+    "dimension": "2d",
+    "style": "cel-shaded",
+    "stylisation": "Outlined hand-painted miniature trading town",
+    "palette": [
+      "#173e42",
+      "#fff8e6",
+      "#edbe58",
+      "#23686c",
+      "#ac3b38"
+    ],
+    "camera": "Fixed orthographic town plaza, recomposed portrait commission board",
+    "conceit": "A broker owl guides six stamped commissions through a financial neighbourhood"
+  },
+  "notext": {
+    "textDriven": true
+  },
+  "world": {
+    "layout": "non-spatial"
+  },
+  "life": {
+    "cast": "scene",
+    "dialogue": "barks",
+    "depth": "flat"
+  },
+  "ux": {
+    "consequences": "reaction",
+    "numericMeters": false,
+    "turnLimits": false,
+    "loss": "event"
+  },
+  "playtest": {
+    "episodes": 12,
+    "randomEpisodes": 40,
+    "idleEpisodes": 6,
+    "maxSteps": 16,
+    "minWinSteps": 12,
+    "rollouts": 2,
+    "rolloutDepth": 12
+  },
+  "baselines": {
+    "informed": "agents/informed.mjs"
+  },
+  "coverage": {
+    "content": [
+      "allocation",
+      "orders",
+      "valuation",
+      "options",
+      "leverage",
+      "wallet"
+    ]
+  },
+  "shots": {
+    "visits": [
+      {
+        "kind": "phase",
+        "id": "options",
+        "seed": 1042
+      }
+    ]
+  },
+  "env": {
+    "version": 2,
+    "maxSteps": 16,
+    "observationSpace": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "number"
+        },
+        "phase": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "awaiting": {
+          "type": "boolean"
+        },
+        "cash": {
+          "type": "number"
+        },
+        "score": {
+          "type": "number"
+        },
+        "difficulty": {
+          "type": "number"
+        },
+        "reserve": {
+          "type": "number"
+        },
+        "stockCap": {
+          "type": "number"
+        },
+        "firstAsk": {
+          "type": "number"
+        },
+        "askDepth": {
+          "type": "number"
+        },
+        "limitBudget": {
+          "type": "number"
+        },
+        "profitable": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "optionLimit": {
+          "type": "number"
+        },
+        "optionPremium": {
+          "type": "number"
+        },
+        "dip": {
+          "type": "number"
+        },
+        "walletCase": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "lastPoints": {
+          "type": "number"
+        },
+        "outcome": {
+          "type": "string",
+          "maxLength": 100
+        }
+      }
+    },
+    "actionSpace": {
+      "continue": {},
+      "allocate-balanced": {},
+      "allocate-concentrated": {},
+      "allocate-cash": {},
+      "order-limit": {},
+      "order-market": {},
+      "order-wait": {},
+      "buy-pine": {},
+      "buy-nova": {},
+      "valuation-wait": {},
+      "call-1": {},
+      "call-5": {},
+      "options-wait": {},
+      "leverage-2": {},
+      "leverage-5": {},
+      "leverage-wait": {},
+      "wallet-reject": {},
+      "wallet-verify": {},
+      "wallet-share": {},
+      "wallet-test": {},
+      "wallet-send": {}
+    },
+    "seats": {
+      "mode": "turn",
+      "ids": [
+        "player"
+      ]
+    },
+    "tasks": {
+      "difficulties": [
+        0,
+        1,
+        2
+      ],
+      "defaultDifficulty": 1,
+      "scenarios": [
+        "commissions"
+      ],
+      "splits": {
+        "train": {
+          "from": 100000,
+          "to": 199999
+        },
+        "heldout": {
+          "from": 400000,
+          "to": 499999
+        },
+        "showcase": {
+          "from": 700000,
+          "to": 709999
+        }
+      }
+    },
+    "capabilities": [
+      {
+        "id": "risk-bounded-decisions",
+        "description": "选择满足可见资金约束的交易，在未揭晓的市场波动中完成委托。",
+        "eval": {
+          "split": "heldout",
+          "scenario": "commissions",
+          "metrics": [
+            "success",
+            "score",
+            "cash"
+          ]
+        },
+        "leakCheck": "改变尚未发生的期权价格和尾盘涨跌，当前公开观测与合法动作不变。"
+      }
+    ]
+  }
+}

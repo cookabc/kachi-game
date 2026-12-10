@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "sessionMinutes": 8,
+  "beats": [
+    {
+      "id": "allocation",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "goal": "根据现金保留与单股上限分配资金，分散不能消除整体市场风险。"
+    },
+    {
+      "id": "orders",
+      "kind": "practise",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K2"
+      ],
+      "goal": "买入限价单只接受限价或更低价格；市场深度决定成交量和平均价。"
+    },
+    {
+      "id": "valuation",
+      "kind": "practise",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K3"
+      ],
+      "goal": "静态市盈率为股价除以每股收益，亏损时正市盈率不适用。"
+    },
+    {
+      "id": "options",
+      "kind": "practise",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K4"
+      ],
+      "goal": "独立买入看涨期权到期价值扣除权利金后才是净收益。"
+    },
+    {
+      "id": "leverage",
+      "kind": "practise",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K5"
+      ],
+      "goal": "保证金权益随初始名义敞口放大变化，路径中的清算会终止仓位。"
+    },
+    {
+      "id": "wallet",
+      "kind": "climax",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K6"
+      ],
+      "goal": "钱包秘密泄露会暴露控制权；转账前核对网络与收款支持情况。"
+    }
+  ]
+}

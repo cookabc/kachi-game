@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "market-town.png",
+      "kind": "background",
+      "anchor": true,
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI built-in imagegen",
+        "license": "OpenAI terms",
+        "at": "2026-12-10",
+        "prompt": "# 生成记录\n\n方式：内置 imagegen；非 CLI / API 回退。\n\n## market-town.png\n\nUse case: stylized-concept. Asset type: original browser game environment background, landscape 1536 by 1024. Create a polished, charming isometric miniature financial district for an adult investment strategy game. A real playable game environment, NOT a website or dashboard or UI mockup. Art direction: detailed hand-painted 2D videogame illustration with crisp simplified forms, consistent dark teal outlines, restrained pastel mint, petrol blue, coral roof accents and golden coin details. Midday warm soft directional lighting, cool blue ambient shadows and grounded contact shadows. Scene: an original compact inland town plaza named conceptually Kachi Market, no actual written text anywhere. Three highly distinct small storefronts arranged in a shallow arc: left a classic stock exchange with teal roof and a small blank price display, centre a friendly broker office with cream walls, yellow awning and a round coin sign, right a slightly taller futuristic digital asset vault with dark teal walls and copper details, shield sign. A winding tiled pedestrian path and 6 round brass floor medallions connect the storefronts; planters, gingko trees, bicycle, notice board, bench and stacks of parcels give life and scale. The centre foreground has a clean tiled plaza where live characters will be overlaid in code; keep central walkway unobstructed. A few background low-rise buildings and distant muted city silhouettes create depth. Composition: orthographic isometric camera, the scene fills the whole landscape canvas with no floating island, interesting dense buildings in upper two thirds, clean paved foreground in lower third for gameplay objects. All important three building facades fully visible and unoccluded. No people; live game characters will be added separately. No text, numbers, letters, logos, watermarks, charts, stock UI, cards, buttons, HUD or borders. High quality game-ready environment illustration, inviting but thoughtful, tactile little architectural details, coherent 2D art, not photorealism, not generic corporate vector art.\n"
+      },
+      "sha256": "495d20174073fcda70ead4a651d5da92d457320f489b5c100d8ed7bf9d707fee"
+    },
+    {
+      "path": "owl-broker.png",
+      "kind": "sprite",
+      "derivedFrom": "market-town.png",
+      "source": {
+        "kind": "generated",
+        "provider": "OpenAI built-in imagegen",
+        "license": "OpenAI terms",
+        "at": "2026-12-10",
+        "prompt": "方式：内置 imagegen；参考图为 market-town.png，仅用于统一风格；transparent_background: true。\n\nUse case: stylized-concept. Create a NEW separate full-body videogame character sprite on genuine transparent background, matching the illustrated 2D hand-painted style of the attached market-town environment (reference for style and palette only). Do not reproduce the environment. Character: an original charming owl broker and guide, adult personality, compact round owl with expressive intelligent amber eyes and teal brow feathers, cream face and chest, teal waistcoat, ochre bow tie, tiny round brass reading glasses perched above eyes, brown satchel and rolled order ticket held in wing. Both feet planted, slight three-quarter view toward the viewer's left, friendly confident welcoming pose with one wing extended, detailed but readable silhouette, professional investment-game mascot, not a recognizable existing character. Soft warm upper-left light and blue-teal form shadows, crisp thin dark teal outlines, rich tasteful shapes matching miniature game environment. Entire owl visible with generous transparent margin, no floor, no scenery, no square backdrop, no text or letters, no watermark, no UI, no realistic feathers. Single character only. Sprite for compositing into interactive game."
+      },
+      "sha256": "4898eea39f217dbc95e40325f67872f0c1419a21920ef9154642e5e8368aa367"
+    },
+    {
+      "path": "coin.svg",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "license": "own",
+        "author": "Kachi project"
+      },
+      "sha256": "62eff402568e6314553e723d5ca81326ddeac8a87c04bfd7fa0b37feacf55910"
+    }
+  ]
+}

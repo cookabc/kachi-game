@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "frozen": true,
+  "userWords": "用 https://github.com/HKUDS/Game-Anything 来做 https://github.com/xuchonglang/investing-for-beginners\n补充资料：https://www.investopedia.com/\n[clarify reply]\n交易练习室：简洁界面，决策与结果清晰（推荐）\n先做原创关卡，并保留原资料链接（推荐）\n[goal update]\n视觉方面也要是游戏风格\n[style reply]\n按这个游戏视觉方向继续（推荐）\n[polish request]\ncontinue polishing\n[voice direction]\n不要太学术，不要呆板，要生动活泼",
+  "requirements": [
+    {
+      "id": "R1",
+      "source": "user",
+      "quote": "用 https://github.com/HKUDS/Game-Anything 来做 https://github.com/xuchonglang/investing-for-beginners",
+      "text": "使用 Game-Anything 制作覆盖美股、期权与加密资产的可运行浏览器游戏。",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R2",
+      "source": "user",
+      "quote": "交易练习室：简洁界面，决策与结果清晰（推荐）",
+      "text": "使用简洁交易练习室界面，玩家提交决策后得到明确的金额变化与解释。",
+      "check": {
+        "kind": "visual"
+      }
+    },
+    {
+      "id": "R3",
+      "source": "user",
+      "quote": "先做原创关卡，并保留原资料链接（推荐）",
+      "text": "使用原创情景、对白及教学数据，保留原仓库阅读链接，不复制原仓库文章或资源。",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R4",
+      "source": "user",
+      "quote": "补充资料：https://www.investopedia.com/",
+      "text": "记录并展示 Investopedia 的相关概念来源链接。",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R5",
+      "source": "genre",
+      "assumed": true,
+      "text": "中文单人回合制，电脑键盘、鼠标与手机触屏可玩，六段挑战、结算、重玩和暂停。",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R6",
+      "source": "domain",
+      "assumed": true,
+      "text": "限价单按价格与盘口深度成交；买入看涨期权按到期收益结算；杠杆按权益和简化维持保证金触发清算。",
+      "check": {
+        "kind": "state",
+        "seed": 1042,
+        "script": [
+          "allocate-balanced",
+          "continue",
+          "order-wait",
+          "continue",
+          "buy-pine",
+          "continue",
+          "call-1"
+        ],
+        "expect": "s.result.payoff.maxLoss === s.spec.optionPremium * 100 && s.cash === 1000000 + s.records.reduce((n,r) => n + r.delta, 0)"
+      }
+    },
+    {
+      "id": "R7",
+      "source": "harness",
+      "assumed": true,
+      "text": "浏览器与无界面环境使用同一确定性规则，支持种子复跑和合法动作。",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R8",
+      "source": "user",
+      "quote": "视觉方面也要是游戏风格",
+      "text": "交易街场景、原创角色、游戏化操作与回合反馈构成主要画面。",
+      "check": {
+        "kind": "visual"
+      }
+    },
+    {
+      "id": "R9",
+      "source": "user",
+      "quote": "按这个游戏视觉方向继续（推荐）",
+      "text": "采用已展示的手绘交易街、委托单式操作、角色引导与回合结算视觉方向。",
+      "check": {
+        "kind": "visual"
+      }
+    },
+    {
+      "id": "R10",
+      "source": "user",
+      "quote": "continue polishing",
+      "text": "打磨操作反馈、回执、键盘焦点和复盘记录，保持已批准的游戏视觉方向。",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R11",
+      "source": "user",
+      "quote": "不要太学术，不要呆板，要生动活泼",
+      "text": "以阿知的短对白、口语化任务和活泼回执替代讲课式的呈现，关键金额与风险信息清晰可见。",
+      "check": {
+        "kind": "visual"
+      }
+    }
+  ],
+  "ruleSources": [
+    {
+      "id": "diversification",
+      "publisher": "Investopedia",
+      "url": "https://www.investopedia.com/terms/d/diversification.asp",
+      "summary": "分散降低个别资产风险，不能保证无损失。游戏收益与委托金额为原创设定。",
+      "scope": "public",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "orders",
+      "publisher": "U.S. SEC / Investor.gov",
+      "url": "https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders",
+      "summary": "市价单成交价不保证，买入限价单只按限价或更低价格执行。",
+      "scope": "public",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "pe",
+      "publisher": "Investopedia",
+      "url": "https://www.investopedia.com/terms/p/price-earningsratio.asp",
+      "summary": "市盈率为股价除以每股收益；亏损时正市盈率不适用。",
+      "scope": "public",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "call",
+      "publisher": "Investopedia",
+      "url": "https://www.investopedia.com/terms/c/calloption.asp",
+      "summary": "独立买入看涨期权的到期收益结构与权利金成本。",
+      "scope": "public",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "keys",
+      "publisher": "Investopedia",
+      "url": "https://www.investopedia.com/terms/p/private-key.asp",
+      "summary": "私钥控制加密资产，秘密泄露会暴露控制权。",
+      "scope": "public",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "simulation",
+      "publisher": "Kachi original rules",
+      "file": "design/rules.md",
+      "version": "0.1.0",
+      "summary": "虚构委托金额、收益、逐仓维持保证金和转账场景，不代表任何平台或推荐。",
+      "scope": "public"
+    }
+  ]
+}
