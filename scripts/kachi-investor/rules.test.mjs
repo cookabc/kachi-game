@@ -1,0 +1,333 @@
+// Rule and environment tests for Kachi 交易街. Run with `npm run test:kachi`.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath} from 'node:url';
+import { createRuntime } from '../../games/kachi-investor/game/env-runtime.mjs';
+import { act } from '../../games/kachi-investor/agents/informed.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../games/kachi-investor');
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'ga.json'), 'utf8'));
+const context = vm.createContext({ window: {} });
+for (const file of ['ga-kernel.js', 'rules.js']) {
+  vm.runInContext(fs.readFileSync(path.join(root, 'game', file), 'utf8'), context);
+}
+const R = context.window.GAME_RULES;
+const kernel = () => context.window.GAKernel(R);
+const runtime = (identity = { id: manifest.id, version: manifest.version }) =>
+  createRuntime(manifest, identity, (def, reset) => context.window.GAKernel(def, reset), R);
+const json = (value) => JSON.parse(JSON.stringify(value));
+const seeded = (seed) => {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let mixed = Math.imul(state ^ (state >>> 15), state | 1);
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+};
+const ledger = (state) => 1000000 + state.records.reduce((sum, record) => sum + record.delta, 0);
+const stamps = (state) => state.records.filter((record) => record.points === record.maxPoints).length;
+
+/** Play one trip with a chooser; returns the kernel state. */
+function play(seed, choose) {
+  const k = kernel();
+  k.api.reset(seed);
+  while (k.api.status() === 'playing') {
+    const legal = k.api.legalActions();
+    assert.equal(legal.filter((action) => action.idle).length, 1, 'exactly one idle action per decision');
+    assert.equal(k.api.step(choose(k, legal)), true);
+  }
+  return k;
+}
+
+test('K2: limit matching respects price, depth, no fill and exact boundary', () => {
+  const book = [{ price: 10040, qty: 10 }, { price: 10100, qty: 20 }];
+  assert.deepEqual(json(R.matchOrder(book, 30, 10050)),
+    { filled: 10, remaining: 20, spent: 100400, average: 10040, fills: [{ price: 10040, qty: 10 }] });
+  assert.equal(R.matchOrder(book, 30, 10039).filled, 0);
+  assert.equal(R.matchOrder(book, 10, 10040).spent, 100400);
+  assert.equal(R.matchOrder(book, 30, null).spent, 302400);
+  assert.equal(R.matchOrder(book, 100, null).filled, 30);
+});
+
+test('K4: long call expiry, break-even and maximum premium loss', () => {
+  assert.equal(R.callPayoff(9900, 10000, 400, 1).pnl, -40000);
+  assert.equal(R.callPayoff(10200, 10000, 400, 1).pnl, -20000);
+  assert.equal(R.callPayoff(10400, 10000, 400, 1).pnl, 0);
+  assert.equal(R.callPayoff(11000, 10000, 400, 5).pnl, 300000);
+  assert.equal(R.callPayoff(0, 10000, 400, 5).maxLoss, 200000);
+  assert.equal(R.callPayoff(11000, 10000, 400, 0).pnl, 0);
+});
+
+test('K5: liquidation happens along the path, before a rebound', () => {
+  const high = R.marginPath(100000, 5, [-0.03, -0.18, 0.08]);
+  assert.equal(high.liquidated, true);
+  assert.equal(high.equity, 10000);
+  assert.equal(high.pnl, -90000);
+  assert.equal(high.path.length, 3);
+  const low = R.marginPath(100000, 2, [-0.03, -0.18, 0.08]);
+  assert.equal(low.liquidated, false);
+  assert.equal(low.equity, 116000);
+  assert.equal(low.maxDrawdown, 36000);
+  assert.equal(R.marginPath(100000, 5, [-0.18], 0.05).liquidated, true);
+});
+
+test('K6: a seed-phrase request cannot be made safe by simulated investment profits', () => {
+  const k = kernel();
+  k.api.reset(11);
+  k.S.index = 5;
+  k.S.spec.walletCase = 'secret';
+  assert.equal(R.assess(k.S, 'wallet-share').delta, -R.stake(k.S, 5));
+  assert.equal(R.assess(k.S, 'wallet-share').points, 0);
+  assert.equal(R.assess(k.S, 'wallet-reject').delta, 0);
+  assert.equal(R.assess(k.S, 'wallet-reject').points, 15);
+});
+
+test('K3: positive earnings and the stated PE mandate decide the commission, not realized returns', () => {
+  const k = kernel();
+  k.api.reset(11);
+  k.S.index = 2;
+  k.S.spec.profitable = 'nova';
+  assert.equal(R.assess(k.S, 'buy-pine').points, 0);
+  assert.equal(R.assess(k.S, 'buy-nova').points, 15);
+  k.S.spec.hiddenReturnNova = -0.12;
+  assert.equal(R.assess(k.S, 'buy-nova').points, 15);
+  assert.equal(R.assess(k.S, 'buy-nova').delta, -12000);
+});
+
+test('K1: money is conserved across each synthetic settlement', () => {
+  const k = kernel();
+  k.api.reset(11);
+  for (let station = 0; station < 6; station++) {
+    const action = k.api.legalActions()[0];
+    const before = k.S.cash;
+    assert.equal(k.api.step(action.id), true);
+    assert.equal(k.S.cash, before + k.S.result.delta);
+    assert.equal(k.S.cash, ledger(k.S));
+    assert.ok(k.S.cash >= k.S.spec.floor, 'the first choice of each station stays above the risk line');
+  }
+  assert.equal(k.api.legalActions().length, 0);
+  assert.equal(k.S.cash, ledger(k.S));
+});
+
+test('reset is deterministic, snapshots continue exactly, and the informed policy wins every time', () => {
+  for (let seed = 1; seed <= 64; seed++) {
+    const a = kernel();
+    const b = kernel();
+    a.api.reset(seed);
+    b.api.reset(seed);
+    while (a.api.status() === 'playing') {
+      const legal = a.api.legalActions();
+      const move = act({ observation: R.env.observe(a.S), legal });
+      assert.equal(a.api.step(move), true);
+      assert.equal(b.api.step(move), true);
+      assert.deepEqual(json(a.api.state()), json(b.api.state()));
+      const snapshot = a.api.snapshot();
+      const before = JSON.stringify(snapshot);
+      a.api.restore(snapshot);
+      assert.equal(JSON.stringify(a.api.state()), before);
+    }
+    assert.equal(a.api.status(), 'won');
+    assert.equal(a.S.score, 100);
+    assert.equal(stamps(a.S), 6);
+  }
+});
+
+test('256 seeded scenarios: the informed policy wins in six rule actions and never touches the risk line', () => {
+  for (let seed = 100000; seed < 100256; seed++) {
+    const k = kernel();
+    k.api.reset(seed);
+    let turns = 0;
+    while (k.api.status() === 'playing') {
+      const legal = k.api.legalActions();
+      const move = act({ observation: R.env.observe(k.S), legal });
+      assert.ok(legal.some((action) => action.id === move));
+      k.api.step(move);
+      turns++;
+      assert.ok(k.S.cash >= k.S.spec.floor, `seed ${seed}: the informed path stays above the risk line`);
+      assert.equal(k.S.cash, ledger(k.S));
+    }
+    assert.equal(turns, 6);
+    assert.equal(k.S.score, 100);
+    assert.equal(k.api.status(), 'won');
+  }
+});
+
+test('deciding-rule ablation: ignoring a buy limit changes the fill and commission', () => {
+  const k = kernel();
+  k.api.reset(1);
+  k.S.index = 1;
+  k.S.spec.firstAsk = 10040;
+  k.S.spec.askDepth = 10;
+  const proper = R.assess(k.S, 'order-limit');
+  const ignored = R.assess(k.S, { id: 'counterfactual', label: 'ignore limit', type: 'market', limit: null });
+  assert.equal(proper.fill.filled, 10);
+  assert.equal(ignored.fill.filled, 30);
+  assert.equal(proper.points, 15);
+  assert.equal(ignored.points, 6);
+});
+
+test('every mandate decides the outcome: breaking exactly one station loses the standard trip', () => {
+  const informed = (k, legal) => act({ observation: R.env.observe(k.S), legal });
+  let missed = 0;
+  let total = 0;
+  const breaches = new Set();
+  for (let seed = 1; seed <= 24; seed++) {
+    for (let station = 0; station < 6; station++) {
+      const k = kernel();
+      k.api.reset(seed);
+      for (let current = 0; current < 6 && k.api.status() === 'playing'; current++) {
+        const legal = k.api.legalActions();
+        const wrong = current === station ? legal.filter((action) => !action.idle && R.tags(k.S, action).includes(`K${station + 1}:violate`)) : [];
+        const move = wrong.length ? wrong[seed % wrong.length] : informed(k, legal);
+        k.api.step(move);
+        if (k.api.status() === 'playing') k.api.step('continue');
+      }
+      total++;
+      assert.equal(k.api.status(), 'lost', `seed ${seed}, station ${station + 1}`);
+      assert.equal(k.api.progress(), 0);
+      const cause = k.S.events[0].cause;
+      if (cause === 'mandates-missed') {
+        missed++;
+        assert.equal(stamps(k.S), 5);
+      } else {
+        assert.equal(cause, 'loss-limit', 'the only other way to lose is the risk line');
+        breaches.add(k.S.events[0].phase);
+      }
+    }
+  }
+  assert.ok(missed / total > 0.85, `${missed} of ${total} single-mandate breaks were decided by the verdict`);
+  for (const phase of breaches) assert.ok(['options', 'leverage', 'wallet'].includes(phase), `${phase} cannot break the risk line`);
+});
+
+test('random play almost never wins, and careless play is lost later in the trip', () => {
+  const beats = [...R.phases, 'settlement'];
+  const hazard = Object.fromEntries(beats.map((beat) => [beat, { entered: 0, died: 0 }]));
+  let wins = 0;
+  const episodes = 600;
+  for (let seed = 1; seed <= episodes; seed++) {
+    const random = seeded(seed * 7919 + 17);
+    let phase = null;
+    const k = play(seed, (game, legal) => {
+      const now = game.api.phase();
+      if (now !== phase) {
+        phase = now;
+        hazard[now].entered++;
+      }
+      return legal[Math.floor(random() * legal.length)];
+    });
+    if (k.api.status() === 'won') wins++;
+    else hazard[phase].died++;
+  }
+  assert.ok(wins / episodes <= 0.01, `random play won ${wins} of ${episodes}`);
+  const measured = beats.map((beat) => hazard[beat].died / Math.max(1, hazard[beat].entered));
+  for (const beat of ['allocation', 'orders', 'valuation']) assert.equal(hazard[beat].died, 0, `${beat} cannot end the trip`);
+  assert.equal(hazard.settlement.died, 0, 'the trip ends at a decision, not at the closing receipt');
+  assert.ok(measured[3] > 0 && measured[3] <= measured[4] && measured[4] <= measured[5],
+    `hazard rises along the trip: ${measured.map((value) => value.toFixed(3)).join(' ')}`);
+});
+
+test('the risk line ends a trip on the spot, without a receipt to confirm', () => {
+  const k = kernel();
+  k.api.reset(1042);
+  k.S.index = 4;
+  k.S.cash = k.S.spec.floor + 50000;
+  k.S.spec.dip = -0.18;
+  assert.equal(k.api.step('leverage-5'), true);
+  assert.equal(k.S.cash < k.S.spec.floor, true);
+  assert.equal(k.S.outcome, 'lost');
+  assert.equal(k.S.awaiting, false);
+  assert.deepEqual(json(k.S.events), [{ kind: 'lost', cause: 'loss-limit', phase: 'leverage' }]);
+  assert.equal(k.S.reward, -1);
+  assert.equal(k.api.phase(), 'leverage');
+  assert.deepEqual(json(k.api.legalActions()), []);
+  assert.equal(k.S.result.headroom < 0, true);
+  assert.equal(k.S.result.delta, -202500, 'the liquidated position loses 90% of its margin');
+});
+
+test('the first three stations cannot break the risk line, whatever the player chooses', () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) for (let c = 0; c < 3; c++) {
+      const k = kernel();
+      k.api.reset(seed);
+      [a, b, c].forEach((choice, station) => {
+        k.api.step(k.api.legalActions()[choice].id);
+        assert.equal(k.api.status(), 'playing', `seed ${seed}, station ${station + 1}`);
+        assert.ok(k.S.cash >= k.S.spec.floor, `seed ${seed}: ${k.S.cash} stays above ${k.S.spec.floor}`);
+      });
+    }
+  }
+});
+
+test('phase() names the settlement beat for the last receipt', () => {
+  const k = play(1042, (game, legal) => act({ observation: R.env.observe(game.S), legal }));
+  assert.equal(k.api.status(), 'won');
+  assert.equal(k.api.phase(), 'settlement');
+  const partial = kernel();
+  partial.api.reset(1042);
+  for (let station = 0; station < 6; station++) {
+    partial.api.step(station === 0 ? 'allocate-cash' : act({ observation: R.env.observe(partial.S), legal: partial.api.legalActions() }));
+  }
+  assert.equal(partial.api.status(), 'lost');
+  assert.equal(partial.api.phase(), 'settlement');
+});
+
+test('difficulty tiers: the easy tier passes on partial stamps, the standard tier needs all six', () => {
+  const partial = (env) => {
+    env.reset({ seed: 400001, split: 'heldout', difficulty: 0, scenario: 'commissions' });
+    for (let station = 0; station < 6; station++) {
+      const legal = env.legal();
+      env.step({ action: station === 0 ? 'allocate-cash' : act({ observation: env.observe(), legal }) });
+    }
+    return env.verify();
+  };
+  const easy = runtime();
+  const result = partial(easy);
+  assert.equal(result.score, 94);
+  assert.equal(result.metrics.stamps, 5);
+  assert.equal(result.success, true, 'five stamps pass the easy tier');
+  assert.ok(R.tiers[0].passScore <= 94 && R.tiers[0].passScore < 100, 'the easy tier passes on a partial score');
+  assert.ok(R.tiers[0].stamps < 6, 'the easy tier passes on partial stamps');
+  assert.equal(R.tiers[0].stamps, 3);
+  assert.equal(R.tiers[1].passScore, 100);
+  assert.equal(R.tiers[2].passScore, 100);
+  const standard = runtime({ id: manifest.id, version: manifest.version + '-standard' });
+  standard.reset({ seed: 400001, split: 'heldout', difficulty: 1, scenario: 'commissions' });
+  assert.equal(standard.observe().passScore, 100);
+  assert.equal(standard.observe().floor > easy.observe().floor, true);
+  assert.equal(R.tiers[2].floor > R.tiers[1].floor && R.tiers[1].floor > R.tiers[0].floor, true, 'the risk line rises with difficulty');
+});
+
+test('public observations show the risk line and pass score, and leak no hidden price, seed or RNG state', () => {
+  const env = runtime();
+  env.reset({ seed: 400001, split: 'heldout', difficulty: 1, scenario: 'commissions' });
+  const observation = env.observe();
+  assert.deepEqual(Object.keys(observation).sort(), Object.keys(manifest.env.observationSpace.properties).sort());
+  for (const hidden of ['expiry', 'close', 'market', 'seed', '_rng', 'hiddenReturnPine', 'hiddenReturnNova', 'spec']) {
+    assert.equal(hidden in observation, false, `${hidden} must stay private`);
+  }
+  assert.equal(observation.floor, 700000);
+  assert.equal(observation.passScore, 100);
+  const leak = env.leakCheck();
+  assert.deepEqual(leak, { pass: true, variants: 2, leaks: [] });
+});
+
+test('the environment runtime validates observations and verifies terminal results', () => {
+  const env = runtime();
+  const view = env.reset({ seed: 400001, split: 'heldout', difficulty: 1, scenario: 'commissions' });
+  assert.equal(view.status, 'playing');
+  assert.equal(env.verify(), null);
+  while (env.active().length) {
+    env.step({ action: act({ observation: env.observe(), legal: env.legal() }) });
+  }
+  const result = env.verify();
+  assert.equal(result.success, true);
+  assert.equal(result.outcome, 'won');
+  assert.equal(result.score, 100);
+  assert.equal(result.metrics.stamps, 6);
+  assert.equal(result.metrics.decisions, 6);
+  assert.throws(() => env.step({ action: 'continue' }), /Episode has ended/);
+});

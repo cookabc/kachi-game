@@ -56,7 +56,7 @@
     "test": "node scripts/test-run.mjs",
     "test:changed": "node scripts/test-run.mjs --changed",
     "dev": "node harness/cli/ga.mjs serve games/kachi-investor",
-    "test:kachi": "node --test games/kachi-investor/tools/rules.test.mjs",
+    "test:kachi": "node --test scripts/kachi-investor/rules.test.mjs",
     "build": "node games/kachi-investor/tools/export-game.mjs",
     "test:browser": "node games/kachi-investor/tools/browser-smoke.mjs",
     "test:polish": "node games/kachi-investor/tools/polish-regression.mjs"
