@@ -66,6 +66,25 @@ test('K5: liquidation happens along the path, before a rebound', () => {
   assert.equal(R.marginPath(100000, 5, [-0.18], 0.05).liquidated, true);
 });
 
+test('K5: leverage margin is a third of cash, and the $1,000 floor never binds in play', () => {
+  const k = kernel();
+  k.api.reset(1042);
+  assert.equal(R.LEVERAGE_FLOOR, 100000);
+  assert.equal(R.stake(k.S, R.LEVERAGE), Math.round(k.S.cash * R.LEVERAGE_STAKE));
+  assert.equal(R.stake({ ...k.S, cash: 200000 }, R.LEVERAGE), 100000);
+  assert.equal(R.stake({ ...k.S, cash: 400000 }, R.LEVERAGE), 120000);
+  // No tier's risk line lets cash fall low enough for the floor to take over, so the
+  // floor is a guard for an almost-empty account rather than a rule the player meets.
+  assert.ok(R.TIERS.every((tier) => Math.round(tier.floor * R.LEVERAGE_STAKE) >= R.LEVERAGE_FLOOR));
+});
+
+test('every station index reaches its row through the same clamp', () => {
+  assert.equal(R.clampStop(-3), 0);
+  assert.equal(R.clampStop(R.PHASES.length + 4), R.PHASES.length - 1);
+  assert.equal(R.clampStop('2'), 2);
+  assert.equal(R.clampStop(undefined), 0);
+});
+
 test('K6: a seed-phrase request cannot be made safe by simulated investment profits', () => {
   const k = kernel();
   k.api.reset(11);

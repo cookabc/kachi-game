@@ -49,7 +49,7 @@
   var INVEST = 100000;      // valuation commission stake, cents
   var NETWORK_FEE = 100;    // one dollar test transfer
   var LEVERAGE_STAKE = 0.30;      // margin is this share of cash at the leverage stop
-  var LEVERAGE_FLOOR = 1000;      // ... but never below ten dollars
+  var LEVERAGE_FLOOR = 100000;    // ... but never below a thousand dollars
   var MAX_LEVERAGE = 2;           // the leverage the commission allows
   var MAINTENANCE = 0.05;         // maintenance margin, fraction of the running notional
   var HOT_WALLET = 60000;   // the small hot-wallet float used at the last station
@@ -62,6 +62,8 @@
     { id: 'strict', difficulty: 2, floor: 750000, passScore: 85, stamps: 6, reserve: 350000, stockCap: 200000, optionLimit: 40000 }
   ];
 
+  // The one place an index becomes a station row. The rules, the commission sheet, the
+  // route strip and the street all read their row through this clamp.
   function rowIndex(index) {
     return Math.max(0, Math.min(STATIONS.length - 1, Number(index) || 0));
   }
@@ -649,6 +651,7 @@
     SETTLEMENT: SETTLEMENT,
     WEIGHTS: WEIGHTS,
     TIERS: TIERS,
+    clampStop: rowIndex,
     START_CASH: START_CASH,
     // Station positions and the published numbers. The view reads these instead of
     // repeating them in copy, so a rules change cannot leave the page saying the old thing.

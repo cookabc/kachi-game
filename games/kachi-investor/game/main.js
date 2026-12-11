@@ -157,7 +157,11 @@ const STOPS = [
   },
 ];
 
-const stopAt = (S) => STOPS[Math.max(0, Math.min(STOPS.length - 1, S.index))];
+// Every state index reaches a row through the rules' own clamp, so the sheet, the route
+// strip and the street cannot disagree about where the run stands.
+if (STOPS.length !== R.PHASES.length) throw new Error('the copy table has a different number of stops than game/rules.js');
+
+const stopAt = (S) => STOPS[R.clampStop(S.index)];
 
 function requirement(S) { return stopAt(S).requirement(S); }
 
@@ -177,7 +181,7 @@ const VIGNETTE = {
   0: '50% 32.5%', 1: '18% 33.5%', 2: '18% 33.5%', 3: '50% 32.5%', 4: '18% 33.5%', 5: '83% 33.5%',
 };
 function vignetteMarkup(index) {
-  const focus = VIGNETTE[Math.max(0, Math.min(STOPS.length - 1, index))];
+  const focus = VIGNETTE[R.clampStop(index)];
   return '<figure class="vignette" aria-hidden="true">'
     + `<img src="assets/market-town.png" alt="" style="object-position:${focus}"></figure>`;
 }
@@ -215,7 +219,7 @@ function receiptMarkup(S) {
 function endingMarkup(S) {
   const won = S.outcome === 'won';
   const recap = S.records.map((r, i) => `<li><span>${STOPS[i].title}</span><b>${r.points}/${r.maxPoints}</b><i>${sign(r.delta)}</i></li>`).join('');
-  return `<div class="sheet-copy"><p class="kicker">本局结算</p><h2>${won ? '六站走完，回执都盖了章。' : '这趟没过关，原因写在下面。'}</h2>`
+  return `<div class="sheet-copy"><p class="kicker">本局结算</p><h2>${won ? '六站走完了，章也盖够了。' : '这趟没过关，原因写在下面。'}</h2>`
     + `<p class="ledger"><span>委托得分</span><b>${S.score} / ${TOTAL_POINTS}</b></p>`
     + `<p class="ledger"><span>盖章</span><b>${R.stamps(S)} / ${S.needStamps} 站</b></p>`
     + `<p class="ledger"><span>手上的钱</span><b>${money(S.cash)}</b></p>`
@@ -236,7 +240,7 @@ function routeMarkup(S) {
     const record = S.records[i];
     const done = record ? record.points === record.maxPoints : false;
     const visited = !!record;
-    const current = !S.outcome && i === (S.awaiting ? Math.min(STOPS.length - 1, S.index) : S.index);
+    const current = !S.outcome && i === R.clampStop(S.index);
     return `<li class="stop ${done ? 'done' : visited ? 'missed' : ''} ${current ? 'now' : ''}"${current ? ' aria-current="step"' : ''}>`
       + `<span aria-hidden="true">${done ? '✓' : visited ? '−' : i + 1}</span>${esc(COPY.route[i] || station.kicker.split('· ')[1])}</li>`;
   }).join('');
@@ -349,7 +353,7 @@ function render() {
     board.innerHTML = receiptMarkup(K.S);
     tickets.hidden = false;
     tickets.innerHTML = ticketsMarkup(K.S, S.actions, true);
-    if (street) street.setStation(Math.max(0, S.index - 1));
+    if (street) street.setStation(R.clampStop(S.index - 1));
   } else {
     const stop = stopAt(S);
     board.innerHTML = `<div class="sheet-copy"><p class="kicker">${stop.kicker}</p><h2>${stop.title}</h2>`
@@ -363,6 +367,7 @@ function render() {
   document.querySelectorAll('[data-ga-goal]').forEach((node) => {
     if (!node.closest('#commission')) node.textContent = goalLine(S);
   });
+  document.querySelectorAll('[data-ga-stamps]').forEach((node) => { node.textContent = String(S.needStamps); });
 
   // A stamp marks a decision just made, so the street answers the click itself; the
   // opening frame only records where we are and leaves the confetti alone.
@@ -371,7 +376,7 @@ function render() {
     stamped = S.records.length;
   }
   primed = true;
-  $('speech').textContent = speech(K.S, ready);
+  paintSpeech();
   $('recent-runs').hidden = !S.outcome;
   $('guide').dataset.mood = ready ? 'welcome' : S.outcome ? 'rest' : S.awaiting ? 'review' : 'ask';
   document.body.dataset.phase = S.phase;
@@ -393,13 +398,26 @@ function ticketsMarkup(S, list, next) {
     }).join('');
 }
 
+/* A missing line falls back to the stop's own title rather than printing "undefined"; the
+   caller leaves the owl's previous line alone when even that has nothing to say. */
+const line = (value) => (typeof value === 'string' && value.trim() ? value : '');
+
 function speech(S, ready) {
   const C = COPY.character;
-  if (ready) return C.ready;
-  if (S.outcome === 'won') return C.won;
-  if (S.outcome === 'lost') return S.cause === 'loss-limit' ? C.lostLimit : C.lostMissed;
-  if (S.awaiting) return C.receipt;
-  return C.stations[S.index] || STOPS[Math.min(S.index, STOPS.length - 1)].title;
+  if (ready) return line(C.ready);
+  if (S.outcome === 'won') return line(C.won);
+  if (S.outcome === 'lost') return line(S.cause === 'loss-limit' ? C.lostLimit : C.lostMissed);
+  if (S.awaiting) return line(C.receipt);
+  return line((C.stations || [])[R.clampStop(S.index)]) || stopAt(S).title;
+}
+
+/* The owl's line depends on the run state as well as the observation: the opening card is
+   drawn before the kernel settles into `ready`, so the line is repainted whenever that
+   state changes instead of keeping the first stop's hint on the opening card. */
+function paintSpeech() {
+  if (!K || !K.S) return;
+  const said = speech(R.describe(K.S), document.documentElement.dataset.gaState === 'ready');
+  if (said) $('speech').textContent = said;
 }
 
 function focusNext() {
@@ -447,6 +465,7 @@ function boot() {
   $('owl').addEventListener('error', () => { $('owl').hidden = true; });
   $('recent-runs').hidden = !K.S.outcome;
   render();
+  paintSpeech();
 }
 
 try {
@@ -463,6 +482,8 @@ try {
   runtime = createRuntime(manifest, { id: manifest.id, version: manifest.version },
     (def, reset) => { K = window.GAKernel(def, reset); return K; }, R);
   K.on((event, act) => { if (event === 'step' && act) owReaction(act.id); lastKey = ''; render(); });
+  // The kernel settles into `ready` during the reset, so the repaint listens from before it.
+  window.addEventListener('ga:run-state', paintSpeech);
   runtime.reset({ seed });
   window.__GA__ = runtime.api;
   window.__GA__.env = runtime;

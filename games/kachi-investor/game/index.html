@@ -18,14 +18,16 @@
   <div class="tickets" id="tickets"></div>
   <aside id="recent-runs" class="recent" hidden aria-label="最近五局"><section data-ga-history-container hidden></section></aside>
   <figure class="guide" id="guide">
-   <p class="speech" id="speech" data-ga-life-speech role="status" aria-live="polite">本局共六站，全部盖章才算过关。</p>
+   <p class="speech" id="speech" data-ga-life-speech role="status" aria-live="polite">跟我逛六站，章盖齐了才算数。</p>
    <img class="owl" id="owl" data-ga-art-actor src="assets/owl-broker.png" alt="猫头鹰经纪人阿知" width="512" height="512">
   </figure>
   <section class="ready" id="ready" data-ga-run-ready role="dialog" aria-modal="true" aria-labelledby="ready-title">
    <div class="ready-head"><span class="stamp-mini" aria-hidden="true">委</span><span class="kicker">新手委托 · 约 5 分钟</span></div>
    <h2 id="ready-title">揣好一万块，<br>跟阿知逛六站。</h2>
    <p class="ready-line">每站一张小票，守住了就盖章。</p>
-   <p class="ready-line">盖章不满六站，这趟不算过关。</p>
+   <!-- The stamps needed and the pass score are filled from the observation on boot, so a
+        tier change cannot leave the card promising the standard tier's numbers. -->
+   <p class="ready-line">盖章不满 <span data-ga-stamps>6</span> 站，这趟不算过关。</p>
    <div class="ready-goal"><span class="seal" aria-hidden="true">✦</span><div><strong>这趟的目标</strong><p data-ga-goal>盖章 6 站，得分过 70 分线。</p></div></div>
    <button class="go" data-ga-ui="start" type="button">走，逛交易街！<span aria-hidden="true">→</span></button>
    <p class="fine">原创教学情景 · 不连接真实资金或钱包</p>

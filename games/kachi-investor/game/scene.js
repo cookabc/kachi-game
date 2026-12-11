@@ -9,6 +9,9 @@
 
 import { seededRandom } from './env-runtime.mjs';
 
+// rules.js is a plain script that runs before this module, so the shared clamp is there.
+const RULES = window.GAME_RULES;
+
 const PLATE_URL = 'assets/market-town.png';
 
 // Where the painted buildings sit on the plate (u, v in 0..1 of the image).
@@ -403,7 +406,8 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
   return {
     point,
     setStation(next) {
-      station = Math.max(0, Math.min(STATION_LOOK.length - 1, Number(next) || 0));
+      // rules.js loads before this module, and main.js checks the two tables agree.
+      station = RULES.clampStop(next);
     },
     stamp() {
       burstAt = performance.now();

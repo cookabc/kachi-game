@@ -13,7 +13,7 @@ npm run dev
 
 ## 检查
 
-- `npm run test:kachi` —— 规则与环境的单元测试（17 项），测试文件 `scripts/kachi-investor/rules.test.mjs` 位于仓库脚本目录，不进游戏包。
+- `npm run test:kachi` —— 规则与环境的单元测试（19 项），测试文件 `scripts/kachi-investor/rules.test.mjs` 位于仓库脚本目录，不进游戏包。
 - `node harness/cli/ga.mjs verify games/kachi-investor` —— 平台校验：包布局、套件、状态机、截图与评审门槛。报告写进 `games/kachi-investor/qa/`，该目录属于流程目录，不进包。
 
 ## 独立静态包
@@ -40,4 +40,4 @@ npm run dev
 
 ## 更新
 
-0.2.0：六站委托重做为一屏一决策，票据式操作、盖章回执、钱袋风险线与三档难度；桌面排版按 1920×1080 重排（正文 ≥18px）；阿知台词改由 `game/i18n/character.zh-CN.json` 提供；每站证据面板给出一个公开延伸阅读链接。
+0.2.0：六站委托重做为一屏一决策，票据式操作、盖章回执、钱袋风险线与三档难度；桌面排版按 1920×1080 重排（正文 ≥18px）；阿知台词改由 `game/i18n/character.zh-CN.json` 提供；每站证据面板给出一个公开延伸阅读链接；杠杆保证金下限统一为 $1,000（各档现金都在 $6,000 以上，这个下限实际不会触发）。

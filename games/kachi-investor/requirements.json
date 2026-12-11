@@ -157,7 +157,7 @@
       "id": "simulation",
       "publisher": "Kachi original rules",
       "file": "design/rules.md",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "summary": "虚构委托金额、收益、逐仓维持保证金和转账场景，不代表任何平台或推荐。",
       "scope": "public"
     }

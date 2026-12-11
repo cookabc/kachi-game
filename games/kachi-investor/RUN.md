@@ -14,7 +14,7 @@ npm run dev
 
 此包使用系统中文字体和本地素材，不依赖远程字体或真实交易服务。需要通过 HTTP 服务器打开，因为页面会读取同包 ga.json；直接双击 file:// 不受支持。
 
-本地完整规则测试：`npm run test:kachi`（17 项）。自动检查（打开、确定性、可读性、i18n、交互、动效、美术密排、复盘、难度、平衡、规则决定胜负）已全部通过；整体结论仍未通过，因为规格评审还有 10 项没评审，且下列四项需要真人或独立评审：
+本地完整规则测试：`npm run test:kachi`（19 项）。自动检查（打开、确定性、可读性、i18n、交互、动效、美术密排、复盘、难度、平衡、规则决定胜负）已全部通过；整体结论仍未通过，因为规格评审还有 10 项没评审，且下列四项需要真人或独立评审：
 
 ```sh
 node harness/cli/ga.mjs session review games/kachi-investor --host manual   # R1–R11 的评审结论
@@ -22,6 +22,8 @@ npx ga session blind games/kachi-investor --host manual                     # �
 node harness/cli/ga.mjs verify games/kachi-investor --only firstlook        # 独立首屏评审
 node harness/cli/ga.mjs trust games/kachi-investor                          # 审阅 agents/informed.mjs 后签署
 ```
+
+上面四条命令要在完整的 Game-Anything 仓库里运行；独立导出包不含 `harness/`，按文末的静态服务方式打开即可游玩。
 
 人类试玩意见与自动测试分开记录。
 

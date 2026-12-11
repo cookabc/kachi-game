@@ -595,9 +595,12 @@ body > [data-ga-flow-controls] > button[hidden] { display: none; }
   .owl { width: 84px; height: 84px; }
   .foot { position: static; inset: auto; }
   .recent { display: none; }
+  /* The card is a sheet of paper, not a full page: it hugs its copy and stays centred, so
+     the phone shows a commission slip instead of a mostly empty screen. */
   .street > .ready {
-    position: fixed; inset: 10px; z-index: 6;
-    width: auto; max-height: calc(100svh - 20px); overflow: auto;
+    position: fixed; inset: 10px; margin: auto; z-index: 6;
+    width: min(92vw, 620px); height: max-content;
+    max-height: calc(100svh - 20px); overflow: auto;
     align-self: auto; justify-self: auto;
   }
 }

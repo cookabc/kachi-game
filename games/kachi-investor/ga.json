@@ -2,7 +2,7 @@
  "id": "kachi-investor",
  "title": "Kachi 投资练习室",
  "titleZh": "Kachi 交易街",
- "version": "0.1.1",
+ "version": "0.2.0",
  "engine": "plain",
  "entry": "game/index.html",
  "domain": "Original educational investment simulation: stocks, options and digital-asset safety",
@@ -373,7 +373,7 @@
  "firstlook": {
   "zh-CN": {
    "about": "分口袋、下单、买期权、上杠杆、守钱包的街头投资闯关。",
-   "goal": "把六站都盖章，拿到 100 分，钱袋不跌破风险线。",
+   "goal": "盖章 6 站，得分过 70 分线，钱袋一直在 $7,000 风险线以上。",
    "firstAction": "点「三口袋分开」那张票。",
    "confirmed": "这一站盖章了，回执和资金变动出现在左边。",
    "nextAction": "点右边下一站的三张票之一。"
