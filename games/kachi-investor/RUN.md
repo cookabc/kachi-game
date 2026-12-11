@@ -14,6 +14,15 @@ npm run dev
 
 此包使用系统中文字体和本地素材，不依赖远程字体或真实交易服务。需要通过 HTTP 服务器打开，因为页面会读取同包 ga.json；直接双击 file:// 不受支持。
 
-本地完整规则测试：`npm run test:kachi`。目前为可试玩版本；Game-Anything 的高级平衡、难度和规则决定胜负检查尚未通过，未作为 GameHub 上架版本发布。人类试玩意见与自动测试分开记录。
+本地完整规则测试：`npm run test:kachi`。自动检查（打开、确定性、可读性、i18n、交互、动效、美术密排、复盘、难度、平衡、规则决定胜负）已全部通过；下列四项需要真人或独立评审，尚未完成，因此本包仍不是 GameHub 上架版本：
+
+```sh
+node harness/cli/ga.mjs session review games/kachi-investor --host manual   # R1–R11 的评审结论
+npx ga session blind games/kachi-investor --host manual                     # 新手上手试玩
+node harness/cli/ga.mjs verify games/kachi-investor --only firstlook        # 独立首屏评审
+node harness/cli/ga.mjs trust games/kachi-investor                          # 审阅 agents/informed.mjs 后签署
+```
+
+人类试玩意见与自动测试分开记录。
 
 独立导出包无需安装 Node 依赖。在解压后的 `kachi-investor` 目录启动任意静态 HTTP 服务，例如 `python3 -m http.server 8000 --bind 127.0.0.1`，再打开 `http://127.0.0.1:8000/game/index.html`。

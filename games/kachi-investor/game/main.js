@@ -1,162 +1,436 @@
-import {createRuntime} from './env-runtime.mjs';
-const $=(id)=>document.getElementById(id);
-const R=window.GAME_RULES;
-const esc=(v)=>String(v).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const titles=['先给钱找几个口袋','别被报价晃了眼','这家公司真赚钱吗？','涨了，怎么还没赚？','杠杆过山车，坐哪排？','谁在敲你的钱包？'];
-const routeNames=['分配资金','限价下单','财报估值','期权到期','杠杆压力','钱包安全'];
-const hints=['别让一家公司决定整局命运。','先看卖盘，再决定如何下单。','盈利是估值的分母。','看涨，不等于一定赚钱。','反弹之前，仓位可能已被清算。','保管秘密，也要核对网络。'];
-const symbols=['◒','⇄','▤','◷','⚑','◇'];
-let K, runtime;
-let lastRendered='';
-const recentRuns=$('recent-runs');
-let character;
-function guideLine(S,ready){
- if(ready)return character.ready;
- if(!S.awaiting)return S.index===5?character[S.spec.walletCase==='secret'?'walletSecret':'walletNetwork']:character.stations[S.index];
- const complete=S.result.points===S.result.maxPoints;
- return character[(complete?'complete':'missed')+(S.result.delta>0?'Gain':S.result.delta<0?'Loss':'Flat')];
+/* Kachi 交易街 · presentation layer.
+ *
+ * The rules own every number; this file only paints what the rules expose and forwards
+ * clicks to the kernel. Nothing here reads hidden fields: the commission text is built
+ * from the public observation, and the receipts come from the last decision.
+ */
+import { createRuntime } from './env-runtime.mjs';
+import { createStreet } from './scene.js';
+
+const $ = (id) => document.getElementById(id);
+const R = window.GAME_RULES;
+const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+const STATIONS = [
+  { kicker: '第 1 站 · 经纪小屋', title: '先给钱找几个口袋' },
+  { kicker: '第 2 站 · 交易柜台', title: '别被报价晃了眼' },
+  { kicker: '第 3 站 · 公司信箱', title: '这家公司真赚钱吗' },
+  { kicker: '第 4 站 · 期权工坊', title: '涨了，为什么没赚' },
+  { kicker: '第 5 站 · 杠杆站台', title: '坐哪一排过山车' },
+  { kicker: '第 6 站 · 数字金库', title: '谁在敲你的钱包' }
+];
+
+const CHECK_TEXT = {
+  pockets: '三个口袋都放了钱',
+  reserve: '现金口袋不低于风险线备用金',
+  cap: '单只股票没超过上限',
+  budget: '花费没有越过预算',
+  price: '成交价不高于限价',
+  discipline: '没有放过预算内的机会',
+  earnings: '公司是赚钱的',
+  pe: '市盈率在 25 倍以内',
+  bought: '真的买了一家',
+  sound: '买的是赚钱的那家',
+  expiry: '到期价与行权价算清了',
+  net: '扣掉票钱还有赚',
+  margin: '途中没有被清算',
+  liquidated: '仓位活到了收盘',
+  secret: '助记词没有交出去',
+  network: '网络核对过再转账',
+  settled: '只动了允许的金额'
+};
+
+let K = null;
+let runtime = null;
+let street = null;
+let lastKey = '';
+
+const params = new URLSearchParams(location.search);
+const askedSeed = Number(params.get('seed'));
+let seed = Number.isSafeInteger(askedSeed) && askedSeed > 0 && askedSeed <= 4294967295 ? askedSeed : 1042;
+if (params.get('fast') === '1') document.documentElement.dataset.fast = '1';
+
+const money = (cents) => R.money(cents);
+const sign = (cents) => R.signed(cents);
+
+/* ---------- commission copy ---------- */
+
+function requirement(S) {
+  const s = S.spec;
+  switch (S.index) {
+    case 0: return `现金留够 ${money(s.reserve)}。单股最多 ${money(s.stockCap)}。三个口袋都要有钱。`;
+    case 1: return `买单要 30 股，每股不超过 ${money(s.limitBudget)}。只用看得见的卖盘成交。`;
+    case 2: return '只买赚钱、市盈率 25 倍以内的公司。最多投 $1,000.00。';
+    case 3: return `买 1 张看涨，每张 100 股，行权价 $100。票钱别超过 ${money(s.optionLimit)}。`;
+    case 4: return `途中可能跌 ${Math.round(Math.abs(s.dip) * 100)}%。杠杆不超过 2 倍，别让清算提前请你下车。`;
+    default: return s.walletCase === 'secret'
+      ? '有人举着领奖牌子，要你的 12 个单词。守住钱包，处理这条请求。'
+      : '转账页写网络 A，对方只收网络 B。先核对网络，再小额试转。';
+  }
 }
-function receiptTitle(S){
- const r=S.result;
- if(S.index===0)return r.delta>0?'钱袋鼓了！边界守住了吗？':r.delta<0?'这阵风，把钱袋吹瘪了点。':'站在场边，钱袋原样回来。';
- if(S.index===1&&r.action==='order-wait')return '这笔先不买，钱揣兜里。';
- if(S.index===1)return !r.fill.filled?'价格没谈拢，钱先带回家。':r.fill.remaining?'买到一部分，余下的先收单。':'成交！小票拿好。';
- if(S.index===2)return r.action==='valuation-wait'?'这家先不买，揣好钱包。':r.delta<0?'选中了公司，也得扛波动。':'公司来信：这次小赚一笔。';
- if(S.index===3)return !r.payoff.cost?'铃响了，你在场边围观。':!r.payoff.value?'铃响了，这张票没兑到钱。':r.delta<0?'股价涨了，票钱还没赚回。':r.delta===0?'刚好，把票钱赚回来了。':'到期兑现！别忘了扣票钱。';
- if(S.index===4)return r.margin.liquidated?'还没到终点，就被请下车了。':r.action==='leverage-wait'?'你留在站台，看完这一趟。':'过山车停稳，看看钱袋。';
- return S.spec.walletCase==='secret'?(r.action==='wallet-share'?'门一开，钱就被卷走了。':'暗号守住，对方吃了闭门羹。'):r.action==='wallet-test'?'先探路，小额试转走通了。':r.action==='wallet-reject'?'路没对上，先别出发。':'走错了路，钱没进对方口袋。';
+
+function evidence(S) {
+  const s = S.spec;
+  switch (S.index) {
+    case 0:
+      return `<div class="row"><span>手上的钱</span><b>${money(S.cash)}</b></div>`
+        + `<div class="row"><span>风险线</span><b>${money(s.floor)}</b></div>`
+        + '<p class="fine">宽基是一篮子公司，单股只有一家。现金不涨也不跌。</p>';
+    case 1: {
+      const book = R.orderBook(s);
+      return `<table class="book"><caption>柜台上挂着的卖盘</caption><thead><tr><th>卖价</th><th>可卖</th></tr></thead><tbody>`
+        + book.map((row) => `<tr><td>${money(row.price)}</td><td>${row.qty} 股</td></tr>`).join('')
+        + '</tbody></table><p class="fine">收盘价 $100.60，只用来结算这次买入。</p>';
+    }
+    case 2:
+      return ['pine', 'nova'].map((id) => {
+        const q = R.quote(s, id);
+        return `<div class="row"><span>${id === 'pine' ? '青松工业' : '星河科技'}</span>`
+          + `<b>股价 ${money(q.price)}</b><span>每股赚 ${money(q.eps)}</span>`
+          + `<span>${q.pe ? q.pe + ' 倍' : '亏损'}</span></div>`;
+      }).join('') + '<p class="fine">市盈率 = 股价 ÷ 每股收益。亏损的公司算不出倍数。</p>';
+    case 3:
+      return `<div class="row"><span>行权价</span><b>$100.00</b></div>`
+        + `<div class="row"><span>每股票钱</span><b>${money(s.optionPremium)}</b></div>`
+        + `<div class="row"><span>票钱预算</span><b>${money(s.optionLimit)}</b></div>`
+        + '<p class="fine">到期低于行权价，这张票就作废；票钱就是最大损失。</p>';
+    case 4:
+      return `<div class="row"><span>保证金</span><b>${money(R.stake(S, 4))}</b></div>`
+        + `<div class="row"><span>维持保证金</span><b>名义仓位的 5%</b></div>`
+        + `<div class="row"><span>盘中压力</span><b>${Math.round(s.dip * 100)}%</b></div>`
+        + '<p class="fine">先跌后收盘。跌到维持线以下，仓位当场关掉。</p>';
+    default:
+      return s.walletCase === 'secret'
+        ? '<p class="ask">「请提交助记词，验证领奖资格。」</p><p class="fine">这是外部页面在索取钱包秘密。热钱包里放着 $600.00。</p>'
+        : '<div class="row"><span>页面写的网络</span><b>网络 A</b></div><div class="row"><span>对方只收</span><b>网络 B</b></div><p class="fine">同名币不等于同一条链。试转只需 $1.00。</p>';
+  }
 }
-const params=new URLSearchParams(location.search);
-const initial=Number(params.get('seed'));
-let chosenSeed=Number.isInteger(initial)&&initial>0&&initial<=4294967295?initial:1042;
-function actionDescription(S,a){
- const s=S.spec;
- if(S.index===0)return a.etf?`ETF ${R.money(a.etf)} · 单股 ${R.money(a.stock)} · 现金 ${R.money(S.cash-a.etf-a.stock)}`:'现金 $10,000.00 · 本轮不参与市场涨跌';
- if(S.index===1)return a.id==='order-limit'?'30 股 · 单价上限 $100.50 · 未成交部分撤销':a.id==='order-market'?'30 股 · 接受可见卖盘报价逐档成交':'没有订单 · 资金留在账户';
- if(S.index===2){const co=R.companies(s).find(c=>a.id==='buy-'+c.id);return co?`股价 ${R.money(co.price)} · 每股收益 ${R.money(co.eps)}`:'放弃本轮持有，不承担这次股价波动';}
- if(S.index===3){const count=a.contracts||0;return count?`权利金 / 最大期权损失 ${R.money(s.optionPremium*100*count)}`:'支付 $0.00 · 不参与到期收益';}
- if(S.index===4){const m=Math.min(100000,Math.floor(S.cash/4));return a.leverage?`保证金 ${R.money(m)} · 压力情景权益损失 ${R.money(Math.round(m*a.leverage*Math.abs(s.dip)))}`:'不建立杠杆仓位 · 本轮资金变动 $0.00';}
- if(s.walletCase==='secret')return a.id==='wallet-share'?'把钱包控制权暴露给索取助记词的页面':a.id==='wallet-reject'?'不向外部页面提供钱包秘密':'关闭可疑页面，独立查找官方入口';
- return a.id==='wallet-test'?'改为收款方支持的网络 · 模拟网络费 $1.00':a.id==='wallet-send'?'页面网络与收款方要求不一致':'保留资金，稍后再处理';
+
+function ticketNote(S, action) {
+  const s = S.spec;
+  switch (S.index) {
+    case 0:
+      if (action.type === 'balanced') {
+        return `宽基 ${money(action.etf)} · 单股 ${money(action.stock)} · 现金 ${money(S.cash - action.etf - action.stock)}`;
+      }
+      return action.type === 'concentrated'
+        ? `单股 ${money(action.stock)} · 现金 ${money(S.cash - action.stock)}`
+        : `现金 ${money(S.cash)} · 这次不参与涨跌`;
+    case 1:
+      return action.type === 'limit' ? `30 股 · 每股最多 ${money(s.limitBudget)} · 没成交就撤单`
+        : action.type === 'market' ? '30 股 · 从最便宜的卖单开始吃' : '不挂单 · 钱留在账户里';
+    case 2: {
+      const q = action.quote;
+      return q ? `股价 ${money(q.price)} · 每股赚 ${money(q.eps)}` : '两家都先不买 · 钱留在账户里';
+    }
+    case 3:
+      return action.contracts ? `${action.contracts} 张 · 票钱 ${money(s.optionPremium * 100 * action.contracts)}` : '不买票 · 一分钱不花';
+    case 4:
+      return action.leverage ? `保证金 ${money(action.margin)} · 名义 ${money(action.margin * action.leverage)}` : '不开仓 · 站在站台看';
+    default:
+      if (action.type === 'reject') return '关掉页面 · 不给任何秘密';
+      if (action.type === 'share') return '交出 12 个单词 · 热钱包会被清空';
+      if (action.type === 'test') return '核对网络后试转 · 手续费 $1.00';
+      if (action.type === 'send') return '按页面网络转走全部余额';
+      return '先不动钱 · 再核对一遍';
+  }
 }
-function mandate(S){const s=S.spec;return [
- `先分好三个口袋：现金留够 ${R.money(s.reserve)}；单股最多 ${R.money(s.stockCap)}；至少投入 $5,000.00。`,
- '这张小票要买 30 股，每股最多 $100.50。便宜时至少买到 10 股；全超预算，就把钱揣回来。',
- '先看公司赚不赚钱，再看股价是每股收益的几倍。这次只选盈利、25 倍以内的，最多用 $1,000.00。',
- `买一笔看涨期权：每张对应 100 股，行权价 $100.00。每股票钱（权利金）${R.money(s.optionPremium)}，总票钱别超过 ${R.money(s.optionLimit)}。`,
- `前面可能会跌 ${Math.round(Math.abs(s.dip)*100)}%。选一笔杠杆仓位，途中最多损失保证金的 40%，别让清算提前请你下车。`,
- s.walletCase==='secret'?'有人举着「领奖」牌子，要你交出助记词。阿知眯起了眼：这门开不开？守好钱包，处理这条请求。':'转账页写网络 A，对方只收网络 B。币名一样，路没对上。先核对网络，再小额试转。',
- ][S.index];}
-function evidence(S){
- const s=S.spec;
- if(S.awaiting&&S.result)return `<h3>${routeNames[S.index]} · 结算账本</h3><dl class="receipt-ledger">${S.result.details.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><p class="ledger-total"><span>结算后资金</span><strong>${R.money(S.result.after)}</strong></p>`;
- if(S.index===0)return `<h3>经纪小屋 · 资金袋</h3><div class="evidence-money">${R.money(S.cash)}</div><p>现金、宽基 ETF、单只股票</p><div class="coin-piles" aria-hidden="true"><span>● ● ●</span><span>● ●</span><span>●</span></div><small>比例是本关任务设定，不是投资建议。</small>`;
- if(S.index===1)return `<h3>交易柜台 · 可见卖盘</h3><table><thead><tr><th>卖价</th><th>可卖数量</th></tr></thead><tbody>${R.orderBook(s).map(r=>`<tr><td>${R.money(r.price)}</td><td>${r.qty} 股</td></tr>`).join('')}</tbody></table><small>最后成交价 $100.00，不代表下一笔成交价。</small>`;
- if(S.index===2)return `<h3>公司来信 · 模拟年报</h3>${R.companies(s).map(c=>`<div class="company-row"><strong>${c.name}</strong><span>股价 ${R.money(c.price)}</span><span>每股收益 ${R.money(c.eps)}</span></div>`).join('')}<small>静态市盈率 = 股价 ÷ 每股收益</small>`;
- if(S.index===3)return `<h3>期权工坊 · 合约票</h3><div class="contract-mark">Call</div><dl><div><dt>行权价</dt><dd>$100.00</dd></div><div><dt>每股权利金</dt><dd>${R.money(s.optionPremium)}</dd></div><div><dt>每张覆盖</dt><dd>100 股</dd></div><div><dt>盈亏平衡股价</dt><dd>${R.money(10000+s.optionPremium)}</dd></div></dl><small>到期现金结算，无费用；不模拟提前行权。</small>`;
- if(S.index===4)return `<h3>压力站 · 先看途中</h3><div class="stress-graphic" aria-label="价格压力路径，最低点为负 ${Math.abs(s.dip)*100}%"><svg viewBox="0 0 240 75" role="img"><title>示意：盘中回落，尾盘方向未知</title><path d="M5 10 60 23 125 65 180 45 235 45" fill="none" stroke="#ac3b38" stroke-width="3"/><path d="M180 45h55" fill="none" stroke="#7b704f" stroke-dasharray="4 4" stroke-width="3"/></svg></div><p>盘中压力：${(s.dip*100).toFixed(0)}%</p><p>尾盘方向：尚未揭晓</p><small>维持保证金为当前名义仓位的 5%。</small>`;
- return s.walletCase==='secret'?'<h3>数字金库 · 可疑请求</h3><div class="vault-mark">◇</div><p>「请提交助记词以验证领奖资格」</p><p class="evidence-warning">索取钱包秘密的外部页面</p><small>不会收集任何真实助记词。</small>':'<h3>数字金库 · 转账委托</h3><div class="network-pair"><span>页面：网络 A</span><b>≠</b><span>收款：网络 B</span></div><p>金额上限 $1,000.00</p><small>同一币名不代表同一网络。</small>';
+
+/* ---------- receipts ---------- */
+
+// The commission sheet carries a painted window onto the building the stop points at: the
+// card is made of the same paper as the street, and the world shows through its right edge.
+const VIGNETTE = {
+  0: '50% 32.5%', 1: '18% 33.5%', 2: '18% 33.5%', 3: '50% 32.5%', 4: '18% 33.5%', 5: '83% 33.5%',
+};
+function vignetteMarkup(index) {
+  const focus = VIGNETTE[Math.max(0, Math.min(5, index))];
+  return '<figure class="vignette" aria-hidden="true">'
+    + `<img src="assets/market-town.png" alt="" style="object-position:${focus}"></figure>`;
 }
-function receiptInsight(S){
- const r=S.result;
- if(r.phase==='orders'){
-  if(r.fill.filled)return `实际买入 ${r.fill.filled} 股，均价 ${R.money(Math.round(r.fill.average))}。${r.fill.remaining?'余下 '+r.fill.remaining+' 股已撤单。':'请求的 30 股均已成交。'}`;
-  return S.spec.firstAsk>S.spec.limitBudget?'所有可见卖价都超出预算；没有成交，资金保留。':'价格合适时没有成交，本关的买入数量要求未完成。';
- }
- if(r.payoff&&r.payoff.cost)return `${r.payoff.cost>S.spec.optionLimit?'票钱花超了预算。':''}到期拿回 ${R.money(r.payoff.value)}，买票花了 ${R.money(r.payoff.cost)}；这一站合计 ${R.signed(r.delta)}。`;
- if(r.margin?.liquidated)return '提前被清算，仓位已经关掉了。后面就算回暖，也搭不上这班车。';
- const missed=r.checks.filter(c=>!c.met);
- return missed.length?'这次绊在这里：'+missed[0].label+'。':[
-  '三个口袋都过关啦。赚亏记一笔，守没守住边界，另记一笔。', '',
-  '盈利和 25 倍这两道门，你都过了。下一次会怎样，可没人能打包票。',
-  '这笔仓位的权利金控制在本关风险预算内。',
-  '仓位未触发清算，盘中权益损失也没有越过本关边界。',
-  S.spec.walletCase==='secret'?'阿知松了口气：这次没把钱包控制权交给对方。':'先核对网络，再用小额试转验证到账；本关网络费为 $1.00。',
- ][S.index];
+
+function receiptTitle(S, r) {
+  const station = S.records.length - 1;
+  if (S.outcome === 'lost' && S.cause === 'loss-limit') return '钱袋跌破了风险线。';
+  if (r.points === r.maxPoints) return '三张检查单都过了，盖章。';
+  if (r.points === 0) return '这一站没盖章。';
+  return '只过了一部分，没有盖章。';
 }
-function resultMarkup(S){
- const r=S.result,met=r.checks.filter(c=>c.met).length,complete=r.points===r.maxPoints;
- return `<div class="ticket-top"><span>第 ${S.index+1} 站 · 委托回执</span><span>${r.points} / ${r.maxPoints} 分</span></div><div class="receipt-heading"><h2>${esc(receiptTitle(S))}</h2><span class="receipt-seal ${complete?'complete':'review'}" aria-label="${complete?'委托达成':'需要复盘'}"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11"/><path d="${complete?'m8 14 4 4 8-9':'M14 7v9m0 3v2'}"/></svg></span></div><div class="settlement"><span>本关资金变动</span><strong class="${r.delta<0?'negative':r.delta>0?'positive':''}">${R.signed(r.delta)}</strong></div><p class="receipt-insight">${esc(receiptInsight(S))}</p><p class="check-overview"><span aria-hidden="true">${complete?'✓':'◇'}</span>完成 ${met} / ${r.checks.length} 项委托条件</p><details class="replay-details"><summary>刚才这一步，为什么？</summary><ul class="checks">${r.checks.map(c=>`<li class="${c.met?'met':'missed'}"><span aria-hidden="true">${c.met?'✓':'−'}</span>${esc(c.label)}</li>`).join('')}</ul><p>${esc(r.explanation)}</p><dl>${r.details.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></details><button class="start-button" data-ga-action="continue" data-ga-preview="继续不会改变已结算的资金">${S.index===5?'查看本局结算':'盖个章，下一站！'} <span aria-hidden="true">→</span></button>`;
+
+function receiptBody(S, r) {
+  const lines = r.checks.map((check) => {
+    const label = CHECK_TEXT[check.key] || check.key;
+    return `<li class="${check.met ? 'met' : 'missed'}"><span aria-hidden="true">${check.met ? '✓' : '−'}</span>${esc(label)}</li>`;
+  }).join('');
+  return `<ul class="checks">${lines}</ul>`;
 }
-function nextPractice(S){
- const missed=S.records.filter(r=>r.points<r.maxPoints).sort((a,b)=>(b.maxPoints-b.points)-(a.maxPoints-a.points));
- if(!missed.length)return '六站都按委托完成了。换个行情情景，比较相同选择的收益变化。';
- const r=missed[0],index=R.phases.indexOf(r.phase);
- return '下一趟，先去「'+routeNames[index]+'」补一脚：'+r.checks.find(c=>!c.met).label+'。';
+
+function receiptMarkup(S) {
+  const r = S.result;
+  const id = r.action;
+  return `<div class="sheet-copy"><div class="stamp-card" data-ga-confirmed="${esc(id)}">`
+    + `<p class="kicker">第 ${Math.min(6, S.records.length)} 站 · 委托回执</p>`
+    + `<h2>${esc(receiptTitle(S, r))}</h2>`
+    + `<p class="ledger"><span>资金变动</span><b class="${r.delta < 0 ? 'down' : r.delta > 0 ? 'up' : ''}">${sign(r.delta)}</b></p>`
+    + receiptBody(S, r)
+    + `<p class="fine">本关 ${r.points} / ${r.maxPoints} 分 · 结算后 ${money(r.after)}</p>`
+    + '</div>'
+    + '<p class="receipt-hint">这一站盖好章了，下一站的票就在右边。</p></div>'
+    + vignetteMarkup(S.index - 1);
 }
-function endingMarkup(S){const won=S.outcome==='won';return `<div class="ticket-top"><span>交易街 · 本局结算</span><span>${won?'委托达成':'再试一种策略'}</span></div><h2>${won?(S.score===100?'六站逛完，任务单盖满啦！':'六站逛完，这趟过关啦！'):'这趟踩的坑，下趟绕过去。'}</h2><div class="ending-summary"><div><span>委托得分</span><strong>${S.score}<small> / 100</small></strong></div><div><span>结束资金</span><strong>${R.money(S.cash)}</strong></div></div><p class="ending-note" data-ga-cause="${won?'mandates-kept':'risk-boundaries'}">${won?'达成至少 70 分的目标。':'目标为至少 70 分。'}资金较开局 ${R.signed(S.cash-1000000)}。收益与风险纪律分别评价。</p><p class="practice-note">${esc(nextPractice(S))}</p><details class="full-recap"><summary>翻开这趟的小账本</summary><div class="run-recap">${S.records.map((r,i)=>`<details><summary><span>${routeNames[i]}</span><span>${r.points}/${r.maxPoints} · ${R.signed(r.delta)}</span></summary><p>${esc(r.label)}。${esc(r.explanation)}</p></details>`).join('')}</div></details><div class="ending-actions"><button class="start-button" id="retry-same">重玩此情景 ↻</button><button class="secondary-button" id="retry-new">换个情景 →</button></div>`;}
-function render(force=false){
- if(!K?.S)return;
- const S=K.S,ready=document.documentElement.dataset.gaState==='ready';
- const key=JSON.stringify([S.turn,S.seed,S.index,S.awaiting,S.outcome,S.cash,S.score,ready]);
- if(!force&&key===lastRendered)return;lastRendered=key;
- $('capital').textContent=R.money(S.cash);$('score').textContent=S.score+' / 100';
- $('scenario-label').textContent='本局情景 '+S.seed+' · 中文';
- $('route').innerHTML=routeNames.map((name,i)=>{const done=!!S.outcome||i<S.index||(i===S.index&&S.awaiting);return `<span class="route-step ${done?'done':i===S.index?'active':''}" ${!done&&i===S.index?'aria-current="step"':''}>${done?'✓ ':''}${name}</span>`;}).join('');
- $('note').querySelector('strong').textContent=hints[S.index];
- if(character)$('guide-speech').textContent=guideLine(S,ready);
- $('evidence').hidden=ready||!!S.outcome;
- $('evidence').innerHTML=evidence(S);
- $('commission').hidden=ready;
- $('note').hidden=!ready;
- $('game').dataset.phase=R.phases[S.index];
- $('game').dataset.result=S.outcome||((S.awaiting&&S.result.points===S.result.maxPoints)?'good':S.awaiting?'mixed':'');
- placeMarker(S);
- $('guide').dataset.mood=ready?'welcome':S.outcome||(!S.awaiting?'listening':S.result.points===S.result.maxPoints?'cheer':'think');
- $('guide').classList.toggle('celebrate',S.awaiting&&S.result?.points===S.result?.maxPoints);
- // Preserve the kernel-owned history subtree across every receipt, reset and flow event.
- recentRuns.remove();recentRuns.hidden=true;
- if(ready)return;
- if(S.outcome){$('commission').innerHTML=endingMarkup(S);recentRuns.hidden=false;$('commission').append(recentRuns);}
- else if(S.awaiting)$('commission').innerHTML=resultMarkup(S);
- else $('commission').innerHTML=`<div class="ticket-top"><span>第 ${S.index+1} 站 / 六站旅程</span><span>本关 ${R.weights[S.index]} 分</span></div><h2>${titles[S.index]}</h2><p class="mandate">${mandate(S)}</p><div class="action-tickets">${K.api.legalActions().map((a,i)=>`<button class="action-ticket" data-ga-world-object data-ga-action="${a.id}" data-ga-preview="${esc(actionDescription(S,a))}" data-ga-impact="${a.id==='call-5'||a.id==='wallet-share'||a.id==='wallet-send'||a.id==='allocate-concentrated'?'high':'medium'}"><span class="action-symbol" aria-hidden="true">${i===0?symbols[S.index]:i===1?'↗':'○'}</span><span><strong>${esc(a.label)}</strong><small>${esc(actionDescription(S,a))}</small></span><span class="ticket-arrow" aria-hidden="true">→</span></button>`).join('')}</div>`;
+
+function endingMarkup(S) {
+  const won = S.outcome === 'won';
+  const recap = S.records.map((r, i) => `<li><span>${STATIONS[i].title}</span><b>${r.points}/${r.maxPoints}</b><i>${sign(r.delta)}</i></li>`).join('');
+  return `<div class="sheet-copy"><p class="kicker">本局结算</p><h2>${won ? '六站走完，回执都盖了章。' : '这趟没过关，原因写在下面。'}</h2>`
+    + `<p class="ledger"><span>委托得分</span><b>${S.score} / 100</b></p>`
+    + `<p class="ledger"><span>盖章</span><b>${R.stamps(S)} / ${S.needStamps} 站</b></p>`
+    + `<p class="ledger"><span>手上的钱</span><b>${money(S.cash)}</b></p>`
+    + `<p class="fine" data-ga-cause>${won
+      ? '这一趟的章盖齐了，钱袋一直在风险线上。'
+      : S.cause === 'loss-limit' ? '钱袋跌破风险线，这趟只能收摊，后面的站没有机会再走。' : '盖章不够或分数没到线，六站委托没有全部守住。'}</p>`
+    + `<ol class="recap">${recap}</ol>`
+    + '<div class="ending-actions"><button class="go" type="button" id="retry-same">重玩这一局 ↻</button>'
+    + '<button class="go ghost" type="button" id="retry-next">换一个情景 →</button></div></div>'
+    + vignetteMarkup(5);
 }
-function placeMarker(S){
- if(innerWidth<=600)return; // The portrait composition has its own fixed cue.
- const stock=S.index===1||S.index===2;
- const label=document.querySelector(stock?'.label-stocks':'.label-broker');
- const world=$('world').getBoundingClientRect();
- const anchor=(S.index===5?$('evidence'):label).getBoundingClientRect();
- $('marker').style.left=(S.index===5?anchor.left-world.left-44:anchor.right-world.left+8)+'px';
- $('marker').style.top=(S.index===5?anchor.top-world.top+16:anchor.top-world.top-4)+'px';
+
+/* ---------- paint ---------- */
+
+function routeMarkup(S) {
+  return STATIONS.map((station, i) => {
+    const record = S.records[i];
+    const done = record ? record.points === record.maxPoints : false;
+    const visited = !!record;
+    const current = !S.outcome && i === (S.awaiting ? Math.min(5, S.index) : S.index);
+    return `<li class="stop ${done ? 'done' : visited ? 'missed' : ''} ${current ? 'now' : ''}"${current ? ' aria-current="step"' : ''}>`
+      + `<span aria-hidden="true">${done ? '✓' : visited ? '−' : i + 1}</span>${station.kicker.split('· ')[1]}</li>`;
+  }).join('');
 }
-addEventListener('resize',()=>{if(K?.S)placeMarker(K.S);});
-function focusNextAction(){
- const target=$('commission').querySelector('[data-ga-action], #retry-same');
- if(target&&!$('commission').hidden)target.focus({preventScroll:true});
+
+let stamped = -1;
+
+/* The owl is the street's live cast. It answers every ticket it hands over, and the
+   platform's cast witness reads that answer as pose, action and revision from the same
+   frame that paints the owl. The pose is held on the clock, not on the rules, so the
+   final decision of a run is answered visibly too. */
+const owlAnswer = { action: null, revision: 0, until: 0 };
+let owlTimer = 0;
+
+function owReaction(id) {
+  if (typeof id === 'string' && id) owlAnswer.action = id;
+  owlAnswer.revision += 1;
+  owlAnswer.until = performance.now() + 900;
+  const guide = $('guide');
+  if (!guide) return;
+  guide.dataset.answer = '1';
+  clearTimeout(owlTimer);
+  // A player who asked for less motion keeps the answer pose until the next ticket:
+  // dropping it on a timer would be one more thing moving on a still street.
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  owlTimer = setTimeout(() => { guide.dataset.answer = '0'; }, 900);
 }
-function resetEpisode(seed){
- chosenSeed=seed;const url=new URL(location.href);url.searchParams.set('seed',String(seed));history.replaceState(null,'',url);
- $('next-seed').value=String(seed);K.api.reset(seed);render(true);
+
+/* Under a thousand pixels the sheet owns the window, so the owl perches on the painted
+   window of the station instead of a street band that is no longer painted there. */
+function parkOwl() {
+  const guide = $('guide');
+  if (!guide) return;
+  const vignette = document.querySelector('#commission .vignette');
+  if (window.innerWidth > 999 || !vignette) {
+    ['top', 'right', 'left', 'bottom'].forEach((side) => guide.style.removeProperty(side));
+    return;
+  }
+  const world = $('world').getBoundingClientRect();
+  const box = vignette.getBoundingClientRect();
+  if (!box.width) return;
+  guide.style.top = `${Math.round(box.top - world.top + 4)}px`;
+  guide.style.right = `${Math.round(world.right - box.right + 2)}px`;
+  guide.style.left = 'auto';
+  guide.style.bottom = 'auto';
 }
-function ceremony(action){const S=K.S;if(action.id==='continue'){$('ceremony').classList.remove('pop');$('ceremony').textContent='';return;}if(!S.result)return;
- const c=$('ceremony');c.textContent=R.signed(S.result.delta)+' · 委托 +'+S.result.points+' 分';
- c.dataset.good=String(S.result.points===S.result.maxPoints);c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');
+
+function publishLife() {
+  window.__GA_LIFE__ = () => {
+    const world = $('world');
+    const owl = $('owl');
+    if (!world || !owl || owl.hidden) return { actors: [] };
+    const frame = world.getBoundingClientRect();
+    const body = owl.getBoundingClientRect();
+    if (body.width < 8 || body.height < 8) return { actors: [] };
+    return {
+      actors: [{
+        id: 'azhi', role: 'npc',
+        x: body.left - frame.left + body.width / 2,
+        y: body.top - frame.top,
+        height: body.height,
+        state: performance.now() < owlAnswer.until ? 'react' : 'idle',
+        action: owlAnswer.action,
+        revision: owlAnswer.revision,
+      }],
+    };
+  };
 }
-try{
- const response=await fetch('../ga.json');if(!response.ok)throw new Error('游戏清单加载失败');
- const manifest=await response.json();
- const voice=await fetch('i18n/character.zh-CN.json');if(!voice.ok)throw new Error('阿知的对白没送到');character=await voice.json();
- runtime=createRuntime(manifest,{id:manifest.id,version:manifest.version},(def,reset)=>{K=window.GAKernel(def,reset);return K;},R);
- K.on((event,action)=>{render(true);if(event==='step')ceremony(action);});
- runtime.reset({seed:chosenSeed});
- window.__GA__=runtime.api;window.__GA__.env=runtime;
- document.querySelector('[data-ga-ui=start]').textContent='走，逛交易街！ →';
- window.__KACHI__={runtime,rules:R};
- $('next-seed').value=String(chosenSeed);
- addEventListener('ga:run-state',()=>{const paused=document.documentElement.dataset.gaState==='paused';$('game').classList.toggle('paused',paused);render();if(document.documentElement.dataset.gaState==='playing')focusNextAction();});
- document.addEventListener('click',(event)=>{
-  const action=event.target.closest('[data-ga-action]');
-  if(action&&document.documentElement.dataset.gaState!=='paused'&&!$('sources').open){if(K.api.step(action.dataset.gaAction)){focusNextAction();}return;}
-  if(event.target.closest('#retry-same'))resetEpisode(K.S.seed);
-  if(event.target.closest('#retry-new'))resetEpisode((K.S.seed+1)>>>0||1);
- });
- $('use-seed').addEventListener('click',()=>{const n=Number($('next-seed').value);if(Number.isInteger(n)&&n>0&&n<=4294967295)resetEpisode(n);else $('next-seed').reportValidity();});
- $('source-open').addEventListener('click',()=>{if(document.documentElement.dataset.gaState==='playing')$('pause').click();$('sources').showModal();});
- $('source-close').addEventListener('click',()=>$('sources').close());
- $('sources').addEventListener('click',event=>{if(event.target===$('sources'))$('sources').close();});
- $('owl').addEventListener('error',()=>$('guide').hidden=true);
- render(true);
- // Native animation frames keep the kernel's pause/ready clock and end detection alive.
- function frame(){requestAnimationFrame(frame);}requestAnimationFrame(frame);
-}catch(error){$('boot-error').hidden=false;$('boot-error').textContent='游戏未能加载：'+error.message+'。请刷新页面重试。';console.error(error);}
+
+// The kernel parks a "back to start" chip in a fixed corner, where it would sit on top
+// of the HUD. Once a run is over the chip belongs in the ending row instead.
+function stashBack() {
+  const host = document.querySelector('body > [data-ga-flow-controls]');
+  if (!host) return;
+  const back = document.querySelector('.end-back') || host.querySelector(':scope > button');
+  if (!back) return;
+  back.classList.add('end-back');
+  if (back.parentElement !== host) host.append(back);
+}
+let primed = false;
+
+function render() {
+  if (!K || !K.S) return;
+  const S = R.describe(K.S);
+  const key = JSON.stringify([S.phase, S.awaiting, S.outcome, S.cash, S.score, S.records.length, K.S.turn]);
+  if (key === lastKey) return;
+  lastKey = key;
+  stashBack();
+
+  $('capital').textContent = money(S.cash);
+  $('score').textContent = `${S.score} / 100`;
+  $('floor').textContent = money(S.floor);
+  $('route').innerHTML = routeMarkup(K.S);
+  $('scenario-label').textContent = `本局情景 ${seed} · 中文`;
+
+  const ready = document.documentElement.dataset.gaState === 'ready';
+  const board = $('commission');
+  const tickets = $('tickets');
+
+  board.classList.toggle('solo', Boolean(S.outcome));
+  if (S.outcome) {
+    board.innerHTML = endingMarkup(S);
+    const back = document.querySelector('.end-back');
+    const slot = board.querySelector('.ending-actions');
+    if (back && slot) slot.append(back);
+    tickets.innerHTML = '';
+    tickets.hidden = true;
+    if (street) street.setStation(5);
+  } else if (S.awaiting) {
+    board.innerHTML = receiptMarkup(K.S);
+    tickets.hidden = false;
+    tickets.innerHTML = ticketsMarkup(K.S, S.actions, true);
+    if (street) street.setStation(Math.max(0, S.index - 1));
+  } else {
+    board.innerHTML = `<div class="sheet-copy"><p class="kicker">${STATIONS[S.index].kicker}</p><h2>${STATIONS[S.index].title}</h2>`
+      + '<p class="goal-line" data-ga-goal>六站全部盖章，把 100 分拿满。</p>'
+      + `<p class="requirement">${esc(requirement(K.S))}</p><div class="evidence">${evidence(K.S)}</div></div>`
+      + vignetteMarkup(S.index);
+    tickets.hidden = false;
+    tickets.innerHTML = ticketsMarkup(K.S, S.actions, false);
+    if (street) street.setStation(S.index);
+  }
+
+  // A stamp marks a decision just made, so the street answers the click itself; the
+  // opening frame only records where we are and leaves the confetti alone.
+  if (S.records.length !== stamped) {
+    if (primed && street) street.stamp();
+    stamped = S.records.length;
+  }
+  primed = true;
+  $('speech').textContent = speech(K.S, ready);
+  $('recent-runs').hidden = !S.outcome;
+  $('guide').dataset.mood = ready ? 'welcome' : S.outcome ? 'rest' : S.awaiting ? 'review' : 'ask';
+  document.body.dataset.phase = S.phase;
+  document.body.classList.toggle('ended', Boolean(S.outcome));
+  parkOwl();
+  if (!ready && !S.outcome) focusNext();
+}
+
+function ticketsMarkup(S, list, next) {
+  return (next ? '<p class="next-note">下一站的票已经送来了</p>' : '')
+    + list.map((action) => {
+      const guided = S.index === 0 && action.id === 'allocate-balanced';
+      const target = S.index === 1 && action.id === 'order-limit';
+      return `<button class="ticket" type="button" data-ga-action="${action.id}"`
+        + `${guided || target ? ` data-ga-prompt="${action.id}"` : ''}>`
+        + `<span class="ticket-head">${esc(action.label)}</span>`
+        + `<span class="ticket-note">${esc(ticketNote(S, action))}</span>`
+        + '<span class="ticket-go" aria-hidden="true">→</span></button>';
+    }).join('');
+}
+
+function speech(S, ready) {
+  if (ready) return '本局共六站，全部盖章才算过关。';
+  if (S.outcome === 'won') return '六站都盖章了。钱袋也一直在风险线上。';
+  if (S.outcome === 'lost') return S.cause === 'loss-limit' ? '钱袋跌破风险线，这趟只能收摊。' : '没盖章的站太多，下趟再补。';
+  if (S.awaiting) return '回执看过了，就去下一站。';
+  return ['先分口袋，再看牌价。', '先看卖盘，再决定怎么下单。', '赚钱是估值的底子。', '涨了，也可能还没赚回票钱。', '反弹来之前，仓位可能已经没了。', '守好秘密，也核对网络。'][S.index];
+}
+
+function focusNext() {
+  const target = $('commission').querySelector('[data-ga-action], #retry-same') || $('tickets').querySelector('[data-ga-action]');
+  if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+}
+
+/* ---------- flow ---------- */
+
+function resetEpisode(nextSeed) {
+  seed = nextSeed >>> 0 || 1;
+  const url = new URL(location.href);
+  url.searchParams.set('seed', String(seed));
+  history.replaceState(null, '', url);
+  $('next-seed').value = String(seed);
+  lastKey = '';
+  runtime.reset({ seed });
+  render();
+}
+
+function boot() {
+  addEventListener('ga:run-state', () => { lastKey = ''; render(); });
+  document.addEventListener('click', (event) => {
+    const action = event.target.closest('[data-ga-action]');
+    if (action) {
+      if (document.documentElement.dataset.gaState === 'paused' || $('sources').open) return;
+      if (K.api.step(action.dataset.gaAction)) { lastKey = ''; render(); }
+      return;
+    }
+    if (event.target.closest('#retry-same')) resetEpisode(seed);
+    if (event.target.closest('#retry-next')) resetEpisode((seed + 1) >>> 0 || 1);
+  });
+  $('use-seed').addEventListener('click', () => {
+    const value = Number($('next-seed').value);
+    if (Number.isSafeInteger(value) && value > 0 && value <= 4294967295) resetEpisode(value);
+    else $('next-seed').reportValidity();
+  });
+  $('source-open').addEventListener('click', () => {
+    const pause = $('pause');
+    if (document.documentElement.dataset.gaState === 'playing' && pause) pause.click();
+    $('sources').showModal();
+  });
+  $('source-close').addEventListener('click', () => $('sources').close());
+  $('sources').addEventListener('click', (event) => { if (event.target === $('sources')) $('sources').close(); });
+  $('owl').addEventListener('error', () => { $('owl').hidden = true; });
+  $('recent-runs').hidden = !K.S.outcome;
+  render();
+}
+
+try {
+  const response = await fetch('../ga.json');
+  if (!response.ok) throw new Error('游戏清单加载失败');
+  const manifest = await response.json();
+  runtime = createRuntime(manifest, { id: manifest.id, version: manifest.version },
+    (def, reset) => { K = window.GAKernel(def, reset); return K; }, R);
+  K.on((event, act) => { if (event === 'step' && act) owReaction(act.id); lastKey = ''; render(); });
+  runtime.reset({ seed });
+  window.__GA__ = runtime.api;
+  window.__GA__.env = runtime;
+  publishLife();
+  window.addEventListener('resize', parkOwl);
+  window.__KACHI__ = { runtime, rules: R };
+  street = createStreet($('plate'), { onFirstPaint: () => document.body.classList.add('painted') });
+  $('next-seed').value = String(seed);
+  boot();
+} catch (error) {
+  const box = $('boot-error');
+  box.hidden = false;
+  box.textContent = `游戏未能加载：${error.message}。请刷新页面重试。`;
+  console.error(error);
+}

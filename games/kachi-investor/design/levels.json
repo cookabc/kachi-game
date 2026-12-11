@@ -6,55 +6,64 @@
       "id": "allocation",
       "kind": "teach",
       "intendedDifficulty": 1,
-      "rules": [
-        "K1"
-      ],
-      "goal": "根据现金保留与单股上限分配资金，分散不能消除整体市场风险。"
+      "rules": ["K1"],
+      "newConcepts": ["三个资金口袋", "现金下限与单股上限"],
+      "goal": "按现金下限和单股上限分好三个口袋",
+      "minutes": 1.5
     },
     {
       "id": "orders",
       "kind": "practise",
       "intendedDifficulty": 1,
-      "rules": [
-        "K2"
-      ],
-      "goal": "买入限价单只接受限价或更低价格；市场深度决定成交量和平均价。"
+      "rules": ["K2"],
+      "newConcepts": ["可见卖盘", "限价单与市价单"],
+      "goal": "用限价单在预算内买入 30 股",
+      "minutes": 1
     },
     {
       "id": "valuation",
       "kind": "practise",
-      "intendedDifficulty": 2,
-      "rules": [
-        "K3"
-      ],
-      "goal": "静态市盈率为股价除以每股收益，亏损时正市盈率不适用。"
+      "intendedDifficulty": 1,
+      "rules": ["K3"],
+      "newConcepts": ["每股收益", "静态市盈率"],
+      "goal": "只买入盈利且市盈率不超过 25 倍的公司",
+      "minutes": 1
     },
     {
       "id": "options",
       "kind": "practise",
-      "intendedDifficulty": 2,
-      "rules": [
-        "K4"
-      ],
-      "goal": "独立买入看涨期权到期价值扣除权利金后才是净收益。"
+      "intendedDifficulty": 3,
+      "rules": ["K4"],
+      "newConcepts": ["权利金", "到期价值"],
+      "goal": "在风险预算内建立一笔看涨期权仓位",
+      "minutes": 1.5
     },
     {
       "id": "leverage",
       "kind": "practise",
-      "intendedDifficulty": 2,
-      "rules": [
-        "K5"
-      ],
-      "goal": "保证金权益随初始名义敞口放大变化，路径中的清算会终止仓位。"
+      "intendedDifficulty": 4,
+      "rules": ["K5"],
+      "newConcepts": ["保证金", "清算"],
+      "goal": "让杠杆仓位穿过盘中压力而不被清算",
+      "minutes": 1
     },
     {
       "id": "wallet",
+      "kind": "practise",
+      "intendedDifficulty": 4,
+      "rules": ["K6"],
+      "newConcepts": ["助记词", "转账网络"],
+      "goal": "守住钱包秘密，或核对网络后再转账",
+      "minutes": 1
+    },
+    {
+      "id": "settlement",
       "kind": "climax",
-      "intendedDifficulty": 2,
-      "rules": [
-        "K6"
-      ],
-      "goal": "钱包秘密泄露会暴露控制权；转账前核对网络与收款支持情况。"
+      "intendedDifficulty": 5,
+      "rules": ["K1", "K2", "K3", "K4", "K5", "K6"],
+      "newConcepts": [],
+      "goal": "六站全部盖章，且钱袋没有跌破风险线",
+      "minutes": 1
     }
   ]
 }

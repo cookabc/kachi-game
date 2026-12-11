@@ -1,34 +1,694 @@
-:root{--ink:#173e42;--deep:#103339;--paper:#fff8e6;--edge:#a8793a;--gold:#edbe58;--teal:#23686c;--danger:#ac3b38;--positive:#266d4c;--body-font:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);font-family:var(--body-font);font-variant-numeric:tabular-nums;background:#b1cfca;font-synthesis:none}
-*{box-sizing:border-box}body{margin:0}button,a,input{font:inherit}button{cursor:pointer;color:inherit;touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #147e9b;outline-offset:4px}button:active{transform:translateY(2px)}a{color:inherit;text-decoration:none}[hidden]{display:none!important}.game-shell{min-height:800px;height:100dvh;position:relative;overflow:hidden;isolation:isolate}.scene{position:absolute;inset:0;z-index:-2;background:#bad1cf;overflow:hidden}.town{height:100%;width:100%;object-fit:cover;object-position:center 48%;display:block}.game-hud{position:absolute;top:22px;left:28px;right:28px;display:flex;align-items:center;gap:12px;z-index:3}.wordmark{display:flex;align-items:center;gap:10px;background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:8px 18px 8px 10px;box-shadow:0 4px 0 var(--ink);font-size:24px;font-weight:800;line-height:1}.wordmark small{font-size:17px;margin-left:6px}.coin-mark{width:36px;height:36px;border:2px solid #8e6226;background:var(--gold);border-radius:50%;box-shadow:inset 0 0 0 3px #ffe6a1;display:grid;place-items:center;font-size:23px;font-weight:800}.hud-stat{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:10px;background:var(--paper);padding:9px 20px;display:flex;align-items:center;gap:14px;min-height:58px}.hud-stat:first-of-type{margin-left:auto}.hud-stat>span{font-size:12px}.hud-stat strong{font-size:20px;letter-spacing:-.3px}.round-button{border:3px solid var(--ink);background:var(--paper);width:58px;height:58px;border-radius:10px;box-shadow:0 4px 0 var(--ink);font-size:21px;font-weight:800}.round-button:hover{background:#fff}.route{position:absolute;top:102px;right:28px;left:28px;display:flex;justify-content:center;gap:8px;z-index:2}.route-step{background:#fff8e6;border:2px solid var(--ink);border-radius:18px;font-size:12px;font-weight:650;padding:8px 14px;box-shadow:0 2px 0 #284941;white-space:nowrap}.route-step.active{background:var(--teal);color:#fff8e6}.route-step.done{background:#d6ead6}.game-board{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:0 7px 0 var(--ink),inset 0 0 0 4px #e6d7ad;padding:28px}.welcome{position:absolute;bottom:82px;left:36px;width:390px;z-index:3;transform:rotate(-1deg)}.ticket-top{display:flex;gap:16px;justify-content:space-between;font-size:12px;font-weight:650;color:#6a5b3e}.welcome h1{font-size:34px;letter-spacing:-1.3px;font-weight:800;line-height:1.3;margin:20px 0 14px}.welcome>p{font-size:14px;line-height:1.8;margin:0}.mission-summary{display:flex;align-items:center;gap:16px;margin:20px 0;padding:16px 0;border-top:2px dashed #bdab80;border-bottom:2px dashed #bdab80}.mission-summary p{margin:0;font-size:13px;line-height:1.8}.seal{border:2px solid #a57a2c;color:#79511e;background:#f5d783;width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:50%;font-size:27px}.start-button{background:var(--teal);color:#fffdf2;min-height:52px;border:2px solid var(--ink);border-radius:8px;box-shadow:0 4px 0 var(--deep);padding:12px 16px;font-size:16px;font-weight:750;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px}.start-button:hover{background:#18565d}.welcome .fine-print{font-size:11px;text-align:center;margin:14px 0 0;color:#695e46;line-height:1.4}.street-note{position:absolute;right:80px;bottom:160px;width:228px;background:#fff0bc;border:2px solid #856539;box-shadow:4px 5px 0 #3c514759;padding:20px;transform:rotate(3deg);z-index:1}.street-note p{font-size:12px;margin:0 0 12px;color:#75613c}.street-note strong{font-size:18px;font-weight:650;line-height:1.7}.note-pin{position:absolute;top:-7px;left:50%;width:13px;height:13px;border:2px solid #6d4b20;background:#d2a348;border-radius:50%}.guide-slot{position:absolute;left:52%;bottom:9%;width:200px;height:255px;z-index:2;pointer-events:none}.guide-slot img{height:100%;width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 9px 2px #233e4430);animation:breathe 3s ease-in-out infinite}.building-label{position:absolute;z-index:1;background:var(--teal);border:2px solid #f7dc92;color:#fff5d4;border-radius:5px;box-shadow:0 3px 0 #183d3b;padding:7px 18px;font-size:13px;font-weight:650}.label-stocks{left:12%;top:37%}.label-broker{left:47%;top:36%}.label-wallet{right:12%;top:37%}.station-marker{position:absolute;top:54%;left:49%;color:#ffe38e;font-size:32px;text-shadow:0 3px 0 #634d21;animation:bob 2s ease-in-out infinite}.game-footer{position:absolute;bottom:16px;left:28px;right:28px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:5;font-size:12px;color:var(--paper);text-shadow:0 1px 3px #103339;background:#173e42;padding:7px 14px;border-radius:7px}.game-footer button{color:var(--paper);background:none;border:0;min-height:30px;text-decoration:underline;text-underline-offset:3px;font-size:12px}.sun-motes i{width:6px;height:9px;background:#ffe292;position:absolute;left:38%;top:20%;border-radius:8px 0;animation:leaf 11s linear infinite}.sun-motes i:nth-child(2){left:68%;top:30%;animation-delay:-4s}.sun-motes i:nth-child(3){left:23%;top:46%;animation-delay:-7s}.sun-motes i:nth-child(4){left:87%;top:55%;animation-delay:-2s}@keyframes bob{50%{transform:translateY(-10px)}}@keyframes breathe{50%{transform:translateY(-4px) rotate(1deg)}}@keyframes leaf{from{transform:translate(0,-30px) rotate(0);opacity:0}20%{opacity:1}to{transform:translate(80px,240px) rotate(200deg);opacity:0}}
-@media(min-width:1500px){.welcome{left:5%;bottom:10%;width:410px}.street-note{right:10%;bottom:22%}.guide-slot{width:240px;height:300px;bottom:10%}}
-@media(max-width:900px){.game-hud{top:16px;left:16px;right:16px;gap:8px}.wordmark{font-size:21px;padding-right:12px}.hud-stat{padding:9px 12px;display:block;min-height:58px}.hud-stat>span{display:block;font-size:11px;margin-bottom:2px}.hud-stat strong{font-size:18px}.route{left:16px;right:16px;top:96px;gap:5px}.route-step{padding:6px 10px;font-size:11px}.welcome{left:24px;width:360px}.street-note{right:35px;bottom:130px;width:190px}.street-note strong{font-size:16px}.guide-slot{left:52%;bottom:12%;width:160px;height:210px}}
-@media(max-width:600px){.game-shell{min-height:844px}.game-hud{top:12px;left:12px;right:12px;gap:8px;flex-wrap:wrap}.wordmark{font-size:20px;padding:7px 10px;min-height:48px;border-radius:9px;box-shadow:0 3px 0 var(--ink)}.wordmark small{font-size:14px}.coin-mark{width:28px;height:28px;font-size:18px}.hud-stat{padding:6px 10px;border-width:2px;border-radius:8px;box-shadow:0 3px 0 var(--ink);min-height:48px;display:flex;gap:8px}.hud-stat>span{font-size:11px;margin:0}.hud-stat strong{font-size:15px}.hud-stat:first-of-type{margin-left:auto}.hud-stat.score{position:absolute;top:58px;right:0;min-height:32px;padding:4px 8px}.hud-stat.score strong{font-size:13px}.round-button{position:absolute;top:58px;left:0;width:40px;height:34px;border-width:2px;font-size:14px;box-shadow:0 3px 0 var(--ink)}.route{top:118px;left:12px;right:12px;gap:5px;justify-content:start;display:grid;grid-template-columns:repeat(3,1fr)}.route-step{font-size:11px;padding:5px 6px;text-align:center;border-radius:6px;box-shadow:none}.town{object-fit:cover;object-position:49% 0;width:100%;height:540px}.scene{background:#afc7be}.building-label{padding:5px 9px;font-size:11px}.label-stocks{left:6%;top:32%}.label-broker{left:39%;top:30%}.label-wallet{right:3%;top:32%}.station-marker{top:42%;left:50%;font-size:26px}.welcome{width:auto;left:16px;right:16px;bottom:67px;padding:22px;transform:none}.welcome h1{font-size:29px;margin:15px 0 10px;letter-spacing:-1px;line-height:1.3}.welcome>p{font-size:13px;line-height:1.7}.ticket-top{font-size:11px}.mission-summary{margin:14px 0;padding:12px 0;gap:12px}.mission-summary p{font-size:12px}.start-button{min-height:48px;font-size:15px}.welcome .fine-print{font-size:10px;margin-top:12px}.street-note{display:none}.guide-slot{left:auto;right:22px;top:33%;bottom:auto;width:100px;height:135px;z-index:2}.game-footer{bottom:12px;left:12px;right:12px;padding:6px 10px;font-size:10px;gap:8px}.game-footer button{font-size:11px}.sun-motes i{top:26%}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-.wordmark h1{font-size:24px;line-height:1;margin:0;font-weight:800}.welcome h3{font-size:34px;letter-spacing:-1.3px;font-weight:800;line-height:1.3;margin:20px 0 14px}.mission-summary>div{font-size:13px;line-height:1.8}.mission-summary>div p{margin:0}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.commission{position:absolute;left:36px;bottom:82px;width:450px;z-index:4;max-height:calc(100dvh - 260px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.commission h2{font-size:23px;line-height:1.4;margin:16px 0 12px;letter-spacing:-.5px}.mandate{font-size:13px;line-height:1.8;margin:0 0 16px}.action-tickets{display:grid;gap:10px}.action-ticket{display:flex;align-items:center;gap:13px;text-align:left;width:100%;min-height:68px;border:2px solid #b2a17a;border-radius:7px;background:#fffcf3;padding:12px;box-shadow:0 3px 0 #bca97d}.action-ticket:hover{border-color:#23686c;background:#f1f5df}.action-ticket:active{box-shadow:none}.action-ticket strong{font-size:14px;display:block;font-weight:750}.action-ticket small{font-size:11px;line-height:1.65;display:block;margin-top:4px;color:#63593f}.action-symbol{font-size:25px;font-weight:700;flex:none;width:31px;text-align:center;color:#9c742c}.ticket-arrow{margin-left:auto;font-size:20px}.station-evidence{position:absolute;right:46px;top:190px;width:275px;background:#fff2c8;border:3px solid var(--ink);border-radius:10px;box-shadow:0 5px 0 var(--ink),inset 0 0 0 3px #d6c08a;padding:20px;z-index:2;transform:rotate(1deg)}.station-evidence h3{font-size:14px;line-height:1.5;margin:0 0 16px}.station-evidence p{font-size:13px;line-height:1.7;margin:8px 0}.station-evidence small{display:block;font-size:11px;line-height:1.7;color:#6a5b3e;margin-top:12px}.evidence-money{font-size:27px;font-weight:800;letter-spacing:-.5px}.coin-piles{display:flex;align-items:end;justify-content:space-around;color:#b07a20;margin:16px 0 6px;font-size:17px}.coin-piles span{writing-mode:vertical-rl;letter-spacing:-4px}.station-evidence table{border-collapse:collapse;width:100%;font-size:14px;line-height:2.2}.station-evidence th{font-size:11px;font-weight:500;text-align:right}.station-evidence td{text-align:right;border-top:1px solid #dac699}.station-evidence th:first-child,.station-evidence td:first-child{text-align:left}.company-row{display:grid;gap:4px;padding:10px 0;border-top:1px solid #d6c08a;font-size:12px}.company-row strong{font-size:14px}.contract-mark{font-size:35px;letter-spacing:-1px;font-weight:800;color:#98702a}.station-evidence dl,.replay-details dl{font-size:12px;line-height:1.7;margin:10px 0}.station-evidence dl>div,.replay-details dl>div{display:flex;gap:16px;justify-content:space-between;margin:7px 0}.station-evidence dd,.replay-details dd{margin:0;text-align:right}.station-evidence dt,.replay-details dt{color:#6a5b3e}.stress-graphic svg{width:100%;height:80px;display:block}.vault-mark{font-size:60px;text-align:center;line-height:1;color:#a67d26}.evidence-warning{color:var(--danger)}.network-pair{font-size:14px;display:grid;gap:8px;text-align:center;padding:10px}.network-pair b{font-size:28px;color:var(--danger)}.settlement{display:flex;align-items:center;gap:16px;justify-content:space-between;margin:16px 0;padding:12px 0;border-top:2px dashed #b9a77a;border-bottom:2px dashed #b9a77a}.settlement span{font-size:12px}.settlement strong{font-size:25px;letter-spacing:-.7px}.positive{color:var(--positive)}.negative{color:var(--danger)}.checks{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}.checks li{font-size:12px;line-height:1.6;display:flex;gap:8px}.checks li>span{font-size:15px;flex:none}.checks .met>span{color:var(--positive)}.checks .missed>span{color:var(--danger)}.replay-details{font-size:12px;margin:12px 0 18px}.replay-details summary,.run-recap summary{cursor:pointer;min-height:40px;line-height:1.5;padding:8px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}.replay-details summary:after{content:'＋';font-size:16px}.replay-details[open] summary:after{content:'−'}.replay-details p,.run-recap p{font-size:12px;line-height:1.8;margin:6px 0 14px}.ceremony{position:absolute;left:52%;top:48%;background:#fff1ba;border:3px solid #a1772d;border-radius:8px;padding:12px 20px;box-shadow:0 4px 0 #2b5149;white-space:nowrap;font-size:19px;font-weight:800;opacity:0;transform:translateY(15px);pointer-events:none;z-index:3}.ceremony[data-good=false]{border-color:#9e533a}.ceremony.pop{animation:stamp 2.1s ease both}.guide-slot.celebrate img{animation:cheer .75s ease-in-out 2,breathe 3s 1.5s infinite}.ending-summary{display:flex;gap:26px;justify-content:space-between;margin:18px 0}.ending-summary>div>span{display:block;font-size:12px;margin-bottom:6px}.ending-summary strong{font-size:26px;letter-spacing:-.8px}.ending-summary small{font-size:14px;font-weight:500}.ending-note{font-size:12px;line-height:1.8}.run-recap{margin:10px 0 16px}.run-recap details{border-top:1px solid #cabb98}.run-recap summary{font-size:12px}.run-recap summary span+span{white-space:nowrap}.ending-actions{display:grid;gap:12px}.secondary-button{width:100%;min-height:44px;border:2px solid #b2a17a;border-radius:7px;background:#f6e9c9;font-size:14px;padding:10px 16px;box-shadow:0 2px 0 #bca97d}.secondary-button:hover{background:#efdbab}.modal{position:fixed;inset:0;background:#102f3bd9;display:grid;place-items:center;z-index:20;padding:20px}.menu-board{width:min(430px,100%);max-height:90dvh;overflow:auto}.menu-board h2{font-size:26px;margin:0 0 16px}.menu-board>p{font-size:14px;line-height:1.8}.menu-board label{display:block;font-size:13px;margin:20px 0 8px}.menu-board input{width:100%;min-height:44px;border:2px solid #b2a17a;border-radius:6px;background:#fffcf3;padding:10px 12px;color:var(--ink)}.menu-board .small-note{font-size:11px;margin:8px 0 16px}.menu-board button+button{margin-top:12px}.source-dialog{max-width:700px;width:calc(100% - 32px);max-height:85dvh;overflow:auto;color:var(--ink);z-index:100}.source-dialog::backdrop{background:#102f3bd9}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.dialog-head h2{font-size:22px;margin:0}.dialog-head button{font-size:30px;border:0;background:none;min-width:44px;min-height:44px}.source-dialog h3{font-size:16px;margin:22px 0 10px}.source-dialog p,.source-dialog li{font-size:13px;line-height:1.9}.source-dialog li{margin:8px 0}.source-dialog ul{padding-left:20px}.source-dialog a{text-decoration:underline;text-underline-offset:3px}.boot-error{position:fixed;inset:20% 10% auto;background:var(--paper);border:3px solid var(--danger);padding:24px;z-index:100}.paused *{animation-play-state:paused!important}.game-shell[data-result=won] .seal{background:#edbe58}.game-shell[data-result=lost] .station-marker{color:#c65b46}.game-shell[data-result=won] .station-marker{font-size:50px}.game-shell[data-result=won] .commission,.game-shell[data-result=lost] .commission{width:520px}.game-shell[data-result=won] .guide-slot{transform:scale(1.1)}html[data-ga-state=ready] .sun-motes i,html[data-ga-state=ready] .station-marker,html[data-ga-state=ready] .guide-slot img{animation-play-state:paused}html[data-ga-state=paused] .sun-motes i,html[data-ga-state=paused] .station-marker,html[data-ga-state=paused] .guide-slot img{animation-play-state:paused}@keyframes stamp{0%{opacity:0;transform:translateY(15px) scale(.85)}12%,70%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-25px)}}@keyframes cheer{0%,100%{transform:translateY(0)}35%{transform:translateY(-20px) rotate(-6deg)}65%{transform:translateY(-10px) rotate(5deg)}}
-@media(max-width:1000px){.commission{left:24px;width:410px;padding:22px}.station-evidence{right:24px;width:235px;padding:16px}.guide-slot{left:52%;width:160px;height:215px}.ceremony{left:51%;font-size:16px;padding:10px 14px}.wordmark h1{font-size:21px}}
-@media(max-width:700px){.commission{width:380px}.station-evidence{width:210px;right:16px}.guide-slot{left:auto;right:24px;width:140px;height:180px}.game-shell[data-result=won] .commission,.game-shell[data-result=lost] .commission{width:450px}}
-@media(max-width:600px){.wordmark h1{font-size:20px}.welcome h3{font-size:29px;margin:15px 0 10px;letter-spacing:-1px}.mission-summary>div{font-size:12px}.commission{left:12px;right:12px;width:auto;bottom:64px;padding:20px;max-height:440px;box-shadow:0 5px 0 var(--ink),inset 0 0 0 3px #e6d7ad}.commission h2{font-size:21px;margin:12px 0 10px;line-height:1.4}.mandate{font-size:12px;line-height:1.7;margin-bottom:13px}.action-tickets{gap:8px}.action-ticket{padding:9px 10px;gap:10px;min-height:62px}.action-ticket strong{font-size:13px}.action-ticket small{font-size:10px;line-height:1.6;margin-top:3px}.action-symbol{width:24px;font-size:23px}.ticket-arrow{font-size:17px}.station-evidence{top:205px;right:12px;width:205px;padding:13px;max-height:170px;overflow:auto;transform:rotate(1deg);box-shadow:0 3px 0 var(--ink)}.station-evidence h3{font-size:12px;margin:0 0 8px}.station-evidence p{font-size:11px;margin:3px 0}.station-evidence small{font-size:10px;line-height:1.5;margin-top:7px}.station-evidence table{font-size:12px;line-height:1.8}.station-evidence th{font-size:10px}.evidence-money{font-size:22px}.coin-piles{display:none}.company-row{font-size:10px;padding:5px 0;gap:2px}.company-row strong{font-size:11px}.contract-mark{display:none}.station-evidence dl{font-size:11px;margin:0}.station-evidence dl>div{margin:4px 0}.stress-graphic svg{height:48px}.network-pair{display:flex;gap:6px;font-size:10px;padding:4px;align-items:center}.network-pair b{font-size:20px}.vault-mark{display:none}.guide-slot{top:26%;right:auto;left:15px;width:125px;height:163px;bottom:auto}.building-label{display:none}.station-marker{top:34%!important;left:36%!important;font-size:24px}.ceremony{left:20px;top:23%;font-size:14px;padding:9px 12px;max-width:calc(100% - 40px);white-space:normal}.settlement{margin:12px 0;padding:10px 0}.settlement strong{font-size:23px}.checks{gap:6px;margin-bottom:10px}.checks li{font-size:11px}.replay-details{margin:8px 0 12px;font-size:11px}.replay-details summary{min-height:36px}.replay-details p,.replay-details dl{font-size:11px}.game-shell[data-result=won] .commission,.game-shell[data-result=lost] .commission{width:auto;max-height:550px}.ending-summary{gap:14px;margin:12px 0}.ending-summary strong{font-size:23px}.ending-summary>div>span{font-size:11px}.ending-note{font-size:11px}.run-recap summary{font-size:11px;min-height:36px}.run-recap{margin:10px 0 12px}.game-shell[data-result=won] .guide-slot,.game-shell[data-result=lost] .guide-slot{top:24%;height:120px}.source-dialog{padding:20px}.source-dialog p,.source-dialog li{font-size:12px}.dialog-head h2{font-size:18px}.modal{padding:16px}}
-@media(max-width:360px){.wordmark{padding:6px;font-size:17px}.wordmark h1{font-size:17px}.wordmark small{font-size:12px}.hud-stat{padding:6px 8px;gap:5px}.hud-stat strong{font-size:14px}.hud-stat>span{font-size:10px}.commission{padding:16px}.action-ticket strong{font-size:12px}}
-.game-hud>.hud-stat:nth-child(2){margin-left:auto}.round-button{padding:0 12px;width:auto;min-width:58px;white-space:nowrap;font-size:14px}.full-recap{margin:14px 0 18px}.full-recap>summary{font-size:13px;min-height:40px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;border-top:2px dashed #bdab80;padding-top:8px}.full-recap>summary:after{content:'＋'}.full-recap[open]>summary:after{content:'−'}.game-shell[data-result=lost] .town{filter:saturate(.55) brightness(.8)}.game-shell[data-result=lost] .commission{border-color:#914037;box-shadow:0 7px 0 #914037,inset 0 0 0 4px #e6d7ad}
-@media(max-width:600px){.round-button{min-width:40px;padding:0 9px;font-size:12px}.game-hud>.hud-stat:nth-child(2){margin-left:auto}.full-recap{margin:10px 0 16px}.full-recap>summary{font-size:12px}.wordmark h1{font-size:20px}.welcome .fine-print,.game-footer{font-size:11px}.action-ticket small{font-size:11px}}
-@media(min-width:601px){.label-stocks{top:22%}html:not([data-ga-state=ready]) .label-wallet{display:none}}
-details:not([open])>:not(summary){display:none}
-/* Authored menus own their surfaces; an empty full-screen flow host must not mask the scene. */
-[data-ga-flow-controls]{display:contents!important}[data-ga-flow-controls]::before{display:none!important}
-@media(max-width:600px){.ceremony{top:185px;left:16px;font-size:12px;max-width:150px;padding:9px 10px}}
-@media(min-width:601px) and (max-width:1000px){.guide-slot{left:auto;right:28px}}
-@media(max-width:360px){.wordmark{padding:6px;gap:5px}.wordmark h1{font-size:17px;white-space:nowrap}.wordmark small{font-size:11px;margin-left:3px}.coin-mark{width:24px;height:24px;font-size:16px}.hud-stat:not(.score){padding:6px;gap:4px;display:block;min-height:44px}.hud-stat:not(.score)>span{font-size:10px;display:block;margin-bottom:2px}.hud-stat:not(.score) strong{font-size:14px;white-space:nowrap}}
-/* Polish round 1: stamped receipts, a legible cause, and a persistent history ledger. */
-.receipt-heading{display:flex;align-items:center;gap:14px;margin:14px 0 10px}.receipt-heading h2{flex:1;min-width:0;margin:0;font-size:22px}.receipt-seal{flex:none;display:grid;place-items:center;width:44px;height:44px;border:2px solid #a8793a;border-radius:50%;color:#936322;background:#f5e3ad;box-shadow:inset 0 0 0 3px var(--paper);transform:rotate(-9deg);animation:seal-in .35s ease-out}.receipt-seal svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.receipt-seal.review{color:#9c4a32;background:#fae6ca;border-color:#ad6848}.receipt-insight{font-size:13px;line-height:1.8;margin:12px 0;color:var(--ink)}.check-overview{font-size:12px;display:flex;gap:8px;align-items:center;margin:12px 0 8px;color:#4d624c}.check-overview>span{font-size:16px}.receipt-ledger dt{min-width:0;overflow-wrap:anywhere}.receipt-ledger dd{flex:none;max-width:55%;overflow-wrap:anywhere}.station-evidence .ledger-total{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:16px 0 0;padding-top:12px;border-top:1px solid #d6c08a;font-size:11px}.ledger-total strong{font-size:16px}.practice-note{font-size:12px;line-height:1.8;padding:12px 14px;border-left:3px solid #b69245;background:#f3e9ca;margin:14px 0}.recent-runs{margin-top:18px;font-size:12px}.recent-runs>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;border-top:1px solid #bba97c;padding:8px 0}.recent-runs>summary:after{content:'＋'}.recent-runs[open]>summary:after{content:'−'}.commission [data-ga-history-container]{width:100%;max-height:240px;margin:4px 0 0;padding:10px 12px;border:1px solid #d6c08a;border-radius:6px;background:#fffcf3;color:var(--ink);font-size:12px}.commission [data-ga-history-label]{display:none}.commission [data-ga-history]{margin:0}.commission [data-ga-history] li{min-height:34px;align-items:center;gap:8px}.commission .rh-outcome{font-weight:650}.commission .rh-score{font-variant-numeric:tabular-nums}.commission .rh-age{font-size:11px;color:#695e46}.replay-details .checks{margin:12px 0 16px}.action-ticket:focus-visible,.start-button:focus-visible{outline:3px solid #147e9b;outline-offset:3px}.route-step.done{border-color:#446959}
-@keyframes seal-in{from{transform:rotate(-24deg) scale(1.2);opacity:.3}to{transform:rotate(-9deg) scale(1);opacity:1}}
-@media(max-width:600px){.receipt-heading{gap:10px;margin:12px 0 10px}.receipt-heading h2{font-size:20px;line-height:1.4}.receipt-seal{width:36px;height:36px}.receipt-seal svg{width:25px;height:25px}.receipt-insight{font-size:12px;line-height:1.75;margin:10px 0}.check-overview{font-size:11px;margin:10px 0 6px}.station-evidence .ledger-total{margin-top:8px;padding-top:7px;font-size:10px}.ledger-total strong{font-size:13px}.practice-note{font-size:11px;padding:10px 12px;margin:10px 0}.recent-runs{margin-top:12px;font-size:11px}.commission [data-ga-history-container]{padding:8px;font-size:11px}.commission .rh-age{font-size:10px}}
-html[data-input=pointer] :is(button,a,input,select):focus-visible{outline:none}
-.game-shell:is([data-result=won],[data-result=lost]) .station-marker{display:none}
-@media(max-width:600px){.ending-actions{grid-template-columns:1.1fr 1fr;gap:8px}.ending-actions .start-button,.ending-actions .secondary-button{font-size:13px;min-height:48px;padding:10px 8px;justify-content:center;white-space:nowrap}.game-shell:is([data-result=won],[data-result=lost]) .commission{max-height:460px}.game-shell:is([data-result=won],[data-result=lost]) .guide-slot{top:190px;height:115px;width:120px}}
-/* 阿知 speaks in short, state-driven bubbles; speech never delays a decision. */
-.guide-speech{position:absolute;z-index:1;left:50%;bottom:calc(100% - 48px);transform:translateX(-50%);width:210px;margin:0;padding:12px 15px;background:#fff9e8;border:2px solid var(--ink);border-radius:14px 14px 14px 3px;box-shadow:0 3px 0 #31534a;font-size:13px;line-height:1.6;font-weight:600;pointer-events:none;text-align:left}.guide-speech:after{content:'';position:absolute;bottom:-8px;left:34px;width:12px;height:12px;background:#fff9e8;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}.guide-slot[data-mood=think] img{transform-origin:50% 90%;animation:owl-tilt .65s ease-out,breathe 3s .65s ease-in-out infinite}.game-shell:is([data-result=won],[data-result=lost]) .guide-speech{display:none}
-@keyframes owl-tilt{0%,100%{transform:rotate(0)}40%{transform:rotate(-5deg)}70%{transform:rotate(2deg)}}
-@media(max-width:1000px) and (min-width:601px){.guide-speech{width:190px;left:25%;font-size:12px}}
-@media(max-width:600px){.guide-slot{top:245px;height:130px;width:120px}.guide-speech{width:145px;left:0;bottom:calc(100% + 8px);transform:none;font-size:12px;line-height:1.5;padding:8px 10px;border-radius:11px 11px 11px 3px}.guide-speech:after{left:25px;bottom:-7px;width:10px;height:10px}.game-shell:is([data-result=good],[data-result=mixed]) .guide-slot{height:115px;top:245px}.game-shell:is([data-result=won],[data-result=lost]) .guide-slot{top:190px;height:115px}}
-@media(max-width:360px){.station-evidence{width:175px}.guide-slot{width:105px}.guide-speech{width:110px;font-size:11px;padding:8px;line-height:1.5}}
-@media(max-width:360px){.station-marker{display:none}}
+/* Kachi 交易街 · painted street, paper slips and brass stamps.
+ *
+ * Layout rules of thumb:
+ *  - every line of text sits on its own opaque paper plate, so contrast is measurable;
+ *  - the street fills the viewport and all panels float on top with transparent gaps,
+ *    which keeps the world readable behind the desk;
+ *  - one art direction, three size steps: desktop (≥1000), large desktop (≥1500), phone.
+ *  - nothing is smaller than 18px, and state is always spelled out in words or a glyph,
+ *    never by colour alone.
+ */
+
+:root {
+  /* project palette (design/palette.json) — keep these values byte-identical */
+  --ink: #173e42;
+  --deep: #103339;
+  --paper: #fff8e6;
+  --edge: #a8793a;
+  --gold: #edbe58;
+  --teal: #23686c;
+  --red: #ac3b38;
+  --green: #266d4c;
+  --body-font: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  /* working tones derived from the palette above */
+  --ink-soft: #2f4a42;
+  --paper-2: #fbeed0;
+  --slip: #fdf3dc;
+  --gold-lite: #f7de9f;
+  --font: var(--body-font);
+  --radius: 16px 12px 18px 11px;
+  --shadow: 0 5px 0 rgba(15, 47, 51, 0.24);
+  --focus: 0 0 0 3px #fff8e6, 0 0 0 6px #103034;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: #b3cdc7;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 19px;
+  line-height: 1.42;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-synthesis-weight: none;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure, table { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: #14504f; text-decoration-thickness: 2px; }
+img { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+:focus-visible { outline: none; box-shadow: var(--focus); }
+
+/* ---------- the street ---------- */
+.shell { position: fixed; inset: 0; overflow: hidden; }
+.street {
+  position: absolute; inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 12px 18px;
+  padding: 14px 18px 150px;
+  background: #b3cdc7;
+  isolation: isolate;
+}
+.plate {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  z-index: 0;
+}
+body:not(.painted) .plate { opacity: 0; }
+.street::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(255, 246, 214, 0.2), rgba(255, 246, 214, 0) 60%),
+    linear-gradient(to bottom, rgba(16, 48, 52, 0.18), rgba(16, 48, 52, 0) 26%, rgba(16, 48, 52, 0) 74%, rgba(16, 48, 52, 0.22));
+}
+.street > :not(.plate) { position: relative; z-index: 2; }
+
+/* ---------- shared paper ---------- */
+.pad, .sheet, .ticket, .speech, .ready, .sign, .stop, .menu-card {
+  background: var(--paper);
+  border: 2px solid rgba(18, 51, 47, 0.16);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+
+/* ---------- street signs ---------- */
+.signs { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+
+/* ---------- hud ---------- */
+.hud { grid-column: 1 / -1; display: flex; gap: 12px; align-items: stretch; }
+.brand { display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 10px; width: fit-content; align-self: center; }
+.brand-mark {
+  display: grid; place-items: center;
+  width: 44px; height: 44px;
+  font-size: 24px; font-weight: 800;
+  color: var(--paper);
+  background: var(--deep);
+  border-radius: 50% 46% 52% 44%;
+}
+.hud h1 { font-size: 24px; line-height: 1.14; font-weight: 800; letter-spacing: 0.01em; }
+.hud h1 small { display: block; font-size: 18px; font-weight: 600; color: var(--ink-soft); letter-spacing: 0.02em; }
+.stats { display: flex; gap: 2px; padding: 4px 12px; margin-left: auto; align-items: center; width: fit-content; align-self: center; }
+.stats > div { min-width: 0; padding: 0 9px; border-left: 2px dashed rgba(18, 51, 47, 0.16); }
+.stats > div:first-child { border-left: 0; padding-left: 0; }
+.stats dt { font-size: 18px; font-weight: 600; line-height: 1.16; color: var(--ink-soft); }
+.stats dd { font-size: 23px; font-weight: 800; line-height: 1.16; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.stats .risk dd { color: var(--deep); }
+.pad.ghost {
+  padding: 10px 20px;
+  font-size: 19px;
+  font-weight: 700;
+  background: var(--paper);
+  min-height: 52px;
+}
+
+/* ---------- route ---------- */
+.route { grid-column: 1 / -1; display: flex; gap: 10px; }
+.stop {
+  flex: 1 1 0;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 8px 10px;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  background: var(--paper-2);
+  box-shadow: none;
+}
+.stop span {
+  display: grid; place-items: center;
+  width: 26px; height: 26px;
+  font-size: 18px;
+  font-weight: 800;
+  background: var(--paper);
+  border: 2px solid var(--edge);
+  border-radius: 50%;
+}
+.stop.done { background: var(--paper); border-color: var(--green); }
+.stop.done span { color: var(--paper); background: var(--green); border-color: var(--green); }
+.stop.missed { background: var(--paper); border-style: dashed; border-color: var(--red); }
+.stop.missed span { color: var(--red); border-color: var(--red); }
+.stop.now { background: #fff2c9; border-color: var(--deep); border-width: 3px; }
+
+/* ---------- the commission sheet ---------- */
+.brief {
+  grid-column: 1; grid-row: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 460px;
+  gap: 10px 18px;
+  align-items: stretch;
+  justify-self: start;
+  width: min(100%, 940px);
+  padding: 12px 12px 12px 16px;
+  overflow: auto;
+  min-height: 0;
+  align-self: start;
+}
+/* At the ending the sheet is the whole report: it takes the tickets' place so the
+   receipt, the score and the replay buttons read as one page. */
+.brief.solo { grid-column: 1 / -1; }
+/* The final sheet is the whole report, so its copy runs in two columns and the page
+   stays a single readable spread instead of a scroll. */
+@media (min-width: 761px) {
+  .brief.solo .sheet-copy { column-count: 2; column-gap: 26px; }
+}
+.sheet-copy { min-width: 0; }
+/* A painted window onto the stop's own building: the sheet is paper from the same street,
+   and the world shows through the edge of the page. */
+.vignette {
+  margin: 0; border-radius: 10px; overflow: hidden;
+  border: 2px solid rgba(18, 51, 47, 0.18);
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 230, 0.5);
+}
+.vignette img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kicker { font-size: 18px; font-weight: 700; letter-spacing: 0.06em; color: var(--ink-soft); }
+.brief h2, .stamp-card h2 { margin-top: 4px; font-size: 30px; line-height: 1.2; font-weight: 800; }
+.requirement {
+  display: block;
+  margin-top: 10px;
+  padding: 2px 0 2px 12px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--deep);
+  border-left: 6px solid var(--edge);
+}
+.evidence { margin-top: 14px; display: grid; gap: 8px; font-size: 19px; }
+.evidence .row {
+  display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgba(18, 51, 47, 0.2);
+}
+.evidence .row > span { color: var(--ink-soft); font-weight: 600; }
+.evidence .row > b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.ask { font-size: 20px; font-weight: 700; padding: 2px 0 2px 12px; border-left: 6px solid var(--edge); }
+.fine { font-size: 18px; line-height: 1.5; color: var(--ink-soft); }
+.book { width: 100%; border-collapse: collapse; font-size: 19px; font-variant-numeric: tabular-nums; }
+.book caption { text-align: left; font-size: 18px; font-weight: 700; color: var(--ink-soft); padding-bottom: 4px; }
+.book th, .book td { text-align: left; padding: 5px 8px; border-bottom: 1px dashed rgba(18, 51, 47, 0.22); }
+.book th { font-size: 18px; color: var(--ink-soft); }
+
+/* ---------- tickets ---------- */
+.tickets {
+  grid-column: 2; grid-row: 3;
+  display: flex; flex-direction: column; gap: 12px;
+  overflow: auto; min-height: 0;
+  align-self: stretch;
+  padding-right: 2px;
+}
+.next-note { font-size: 18px; font-weight: 700; color: var(--paper); text-shadow: 0 2px 0 rgba(16, 48, 52, 0.5); }
+.ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: center;
+  width: 100%;
+  padding: 14px 18px;
+  text-align: left;
+  background: var(--slip);
+  border-left: 10px solid var(--edge);
+  border-radius: 10px;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+.ticket:active { transform: translateY(1px); box-shadow: 0 2px 0 rgba(15, 47, 51, 0.22); }
+.ticket-head { grid-column: 1; font-size: 22px; font-weight: 800; line-height: 1.25; }
+.ticket-note { grid-column: 1; font-size: 18px; line-height: 1.4; color: var(--ink-soft); }
+.ticket-go { grid-column: 2; grid-row: 1 / span 2; font-size: 24px; font-weight: 800; color: var(--deep); }
+.ticket[data-ga-prompt] { border-left-color: var(--deep); box-shadow: 0 0 0 3px #ffe9a8, var(--shadow); }
+
+/* ---------- the next station's tickets open beside the stamped receipt ---------- */
+.next-note {
+  align-self: flex-start;
+  margin: 0; padding: 4px 10px;
+  font-size: 18px; font-weight: 800; letter-spacing: .06em;
+  color: var(--ink); background: var(--paper);
+  border: 2px solid rgba(18, 51, 47, 0.16); border-radius: 8px;
+}
+
+/* ---------- receipt ---------- */
+.receipt-hint { margin: 14px 0 4px; font-size: 18px; font-weight: 700; color: var(--ink-soft); }
+
+.stamp-card { border-top: 3px dashed rgba(18, 51, 47, 0.24); padding-top: 12px; margin-top: 12px; }
+.stamp-card .kicker { color: var(--red); }
+/* A receipt line: label on the left, figure on the right, ruled under like a tally. */
+.ledger {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  width: 100%;
+  margin-top: 10px; padding: 2px 0 6px;
+  font-size: 20px; font-weight: 700;
+  border-bottom: 2px dashed rgba(18, 51, 47, 0.22);
+  font-variant-numeric: tabular-nums;
+}
+.ledger b { font-size: 24px; white-space: nowrap; }
+.ledger b.down { color: var(--red); }
+.ledger b.up { color: var(--green); }
+.checks { margin-top: 12px; display: grid; gap: 6px; font-size: 19px; }
+.checks li { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; border-bottom: 1px dashed rgba(18, 51, 47, 0.16); }
+.checks li span { font-weight: 800; font-size: 20px; }
+.checks li.met span { color: var(--green); }
+.checks li.missed span { color: var(--red); }
+.checks li.missed { color: var(--ink); }
+.go {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  margin-top: 16px;
+  padding: 14px 26px;
+  min-height: 58px;
+  font-size: 21px; font-weight: 800;
+  color: var(--paper);
+  background: var(--deep);
+  border: 2px solid var(--deep);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 rgba(15, 47, 51, 0.35);
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+.go:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(15, 47, 51, 0.35); }
+.go.ghost { color: var(--deep); background: var(--paper); border-color: var(--deep); }
+.ending-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.ending-actions [data-ga-ui="reset"] {
+  min-height: 48px; padding: 10px 20px;
+  font: inherit; font-size: 19px; font-weight: 700; color: var(--deep);
+  background: var(--paper); border: 2px solid var(--deep); border-radius: 10px;
+  cursor: pointer;
+}
+.recap { margin-top: 14px; display: grid; gap: 4px; font-size: 18px; }
+/* The kernel hands its own "back to start" chip to the ending row; it wears the same
+   paper and ink as our two replay buttons. */
+.end-back {
+  min-height: 44px; padding: 8px 16px;
+  font: inherit; font-size: 19px; font-weight: 700; color: var(--deep);
+  background: var(--paper); border: 2px solid var(--edge); border-radius: 10px;
+  cursor: pointer;
+}
+.recap li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; padding: 5px 0; border-bottom: 1px dashed rgba(18, 51, 47, 0.18); }
+.recap b, .recap i { font-style: normal; font-variant-numeric: tabular-nums; }
+
+/* ---------- the owl ---------- */
+.guide {
+  position: fixed; left: 18px; bottom: 44px; z-index: 4;
+  display: flex; align-items: flex-end; gap: 10px;
+  max-width: min(620px, 46vw);
+  pointer-events: none;
+}
+.owl { width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(15, 47, 51, 0.28)); }
+/* The answer pose: a small, still tilt of the head while a receipt is being read out.
+   It is a held pose, not a looping animation, so it survives reduced motion. */
+.guide[data-answer="1"] .owl { transform: rotate(-5deg) translateY(-2px); }
+.speech {
+  position: relative;
+  width: fit-content;
+  padding: 5px 10px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  background: var(--paper);
+  border-color: var(--edge);
+}
+.speech::after {
+  content: ""; position: absolute; left: -9px; bottom: 18px;
+  width: 16px; height: 16px;
+  background: var(--paper);
+  border-left: 2px solid var(--edge); border-bottom: 2px solid var(--edge);
+  transform: rotate(45deg);
+}
+/* The ending sheet owns the page; the owl keeps its perch but stops talking over it. */
+body.ended #speech { display: none; }
+.guide[data-mood="review"] .speech { border-color: var(--red); }
+.guide[data-mood="rest"] .speech { border-color: var(--green); }
+
+/* The platform kernel appends its own end-of-run reset chip to the body; park it in the
+   slot the pause button leaves empty once the run is over. */
+/* The kernel wraps its flow buttons in a full-screen fixed host whose backdrop would
+   swallow hit tests on the whole street. Ours are authored elsewhere, so the wrapper
+   can drop out of the box tree entirely. */
+body > [data-ga-flow-controls] { display: contents; }
+/* Its fixed backdrop is a hit-test magnet for the whole viewport; we dim with #menu. */
+body > [data-ga-flow-controls]::before { display: none; }
+body > [data-ga-flow-controls] > button {
+  position: fixed; top: 18px; right: 18px;
+  min-height: 44px; padding: 8px 16px;
+  font: inherit; font-size: 18px; font-weight: 700; color: var(--ink);
+  background: var(--paper); border: 2px solid rgba(18, 51, 47, 0.22); border-radius: 10px;
+  cursor: pointer;
+}
+body > [data-ga-flow-controls] > button[hidden] { display: none; }
+
+/* ---------- footer ---------- */
+.foot {
+  position: fixed; left: 18px; right: 18px; bottom: 8px; z-index: 4;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-size: 18px; font-weight: 600;
+}
+.foot > span {
+  padding: 3px 10px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid rgba(18, 51, 47, 0.16);
+  border-radius: 8px;
+}
+.toggles {
+  padding: 4px 12px;
+  font-size: 18px; font-weight: 700;
+  color: var(--deep);
+  background: var(--paper);
+  border: 2px solid var(--edge);
+  border-radius: 10px;
+}
+
+/* ---------- ready overlay ---------- */
+.ready {
+  grid-column: 1 / -1; grid-row: 1 / span 3;
+  align-self: center; justify-self: center;
+  width: min(680px, 92vw);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  padding: 24px 30px 22px;
+  background: var(--paper);
+  border: 3px solid var(--edge);
+  border-radius: 20px;
+  box-shadow: 0 10px 0 rgba(15, 47, 51, 0.3);
+  z-index: 5;
+}
+.ready-head { display: flex; align-items: center; gap: 10px; }
+.stamp-mini {
+  display: grid; place-items: center;
+  width: 38px; height: 38px;
+  font-size: 20px; font-weight: 800; color: var(--paper);
+  background: var(--red); border-radius: 8px;
+}
+.ready h2 { margin-top: 12px; font-size: 34px; line-height: 1.24; font-weight: 800; }
+.ready-line { margin-top: 10px; font-size: 20px; line-height: 1.5; }
+.ready-goal {
+  display: flex; gap: 12px; align-items: flex-start;
+  margin-top: 16px; padding: 14px 16px;
+  background: #fff2c9; border-radius: 10px; border-left: 6px solid var(--edge);
+  font-size: 19px;
+}
+.ready-goal .seal { font-size: 22px; }
+.ready-goal strong { display: block; font-size: 19px; }
+.ready-goal p { font-size: 19px; font-weight: 600; }
+.ready .go { width: 100%; margin-top: 18px; }
+.ready .fine { margin-top: 10px; }
+
+/* ---------- history + menu ---------- */
+/* The run history is a card of the street, so it takes the cell the tickets leave
+   empty instead of floating over the route bar. */
+.recent {
+  grid-column: 2; grid-row: 3; align-self: start; justify-self: start;
+  width: min(340px, 100%); max-height: min(300px, 42vh);
+  overflow: auto;
+  font-size: 18px;
+  padding: 0;
+}
+/* The kernel writes its own box into the history slot; the panel already frames it. */
+.recent [data-ga-history-container] {
+  width: auto; max-height: none; overflow: visible;
+  padding: 0; border: 0; background: transparent;
+}
+.recent [data-ga-history-label] { font-size: 18px; font-weight: 700; }
+.recent section { font-size: 18px; }
+.recent li, .recent p, .recent span, .recent time { font-size: 18px; }
+.recent li { padding: 3px 0; }
+.recent li + li { border-top: 1px dashed rgba(168, 121, 58, 0.45); }
+.menu {
+  position: fixed; inset: 0; z-index: 8;
+  display: grid; place-items: center;
+  background: rgba(16, 48, 52, 0.55);
+}
+.menu-card { width: min(520px, 90vw); padding: 24px 28px; display: grid; gap: 10px; font-size: 19px; }
+.menu-card h2 { font-size: 28px; }
+.menu-card label { font-size: 18px; font-weight: 700; }
+.menu-card input {
+  padding: 10px 12px; font-size: 20px;
+  border: 2px solid var(--edge); border-radius: 8px; background: var(--paper-2);
+}
+.menu-card .go { width: 100%; }
+.ghost-go { color: var(--deep); background: var(--paper); border-color: var(--deep); }
+
+/* ---------- sources dialog ---------- */
+.sources {
+  width: min(760px, 92vw); max-height: 86vh; overflow: auto;
+  padding: 22px 26px;
+  font-size: 19px; line-height: 1.5;
+  color: var(--ink); background: var(--paper);
+  border: 3px solid var(--edge); border-radius: 16px;
+}
+.sources::backdrop { background: rgba(16, 48, 52, 0.6); }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dialog-head h2 { font-size: 28px; }
+.dialog-head button {
+  width: 44px; height: 44px; font-size: 24px; font-weight: 700;
+  background: var(--paper-2); border: 2px solid var(--edge); border-radius: 10px;
+}
+.sources h3 { margin-top: 16px; font-size: 21px; }
+.sources p, .sources li { margin-top: 8px; font-size: 19px; }
+.sources li { padding-left: 4px; }
+.boot-error {
+  position: fixed; left: 20px; right: 20px; bottom: 20px; z-index: 20;
+  padding: 14px 18px; font-size: 19px; font-weight: 700;
+  color: var(--paper); background: var(--red); border-radius: 10px;
+}
+
+/* ---------- large desktop ---------- */
+@media (min-width: 1500px) {
+  body { font-size: 20px; }
+  .brief h2, .stamp-card h2 { font-size: 34px; }
+  .requirement { font-size: 21px; }
+  .evidence, .checks, .book, .fine, .ticket-note, .stop, .kicker, .next-note { font-size: 19px; }
+  .ticket-head { font-size: 24px; }
+  .brief { padding: 22px 26px 24px; }
+  .tickets { gap: 14px; }
+  .ticket { padding: 16px 20px; }
+}
+
+/* ---------- compact heights ---------- */
+@media (max-height: 820px) and (min-width: 1000px) {
+  .street { padding: 10px 14px 96px; gap: 9px 14px; }
+  .brief { padding: 14px 18px 16px; }
+  .brief h2, .stamp-card h2 { font-size: 26px; }
+  .requirement { margin-top: 8px; padding: 10px 14px; font-size: 19px; }
+  .evidence { margin-top: 10px; gap: 6px; }
+  .ticket { padding: 11px 16px; }
+  .ticket-head { font-size: 21px; }
+  .owl { width: 76px; height: 76px; }
+  .guide { bottom: 38px; }
+  .ledger { margin-top: 8px; padding: 6px 12px; font-size: 19px; }
+  .ledger b { font-size: 22px; }
+  .recap { margin-top: 8px; }
+  .recap li { padding: 2px 0; }
+  .ending-actions .go { margin-top: 0; padding: 10px 20px; min-height: 48px; font-size: 19px; }
+  .ending-actions { margin-top: 10px; }
+  .stamp-card { margin-top: 8px; padding-top: 8px; }
+  .receipt-hint { margin: 8px 0 2px; }
+}
+
+/* ---------- laptops: the sheet owns the street, tickets share the bottom ---------- */
+/* Under 1600px wide (or 900px tall) a two-column street squeezes the sheet's copy into a
+   sliver and the sheet runs over the fixed footer. There the sheet becomes one spread with a
+   wide window on the right, its type steps up to a 24px voice so the page fills at arm's
+   length, and the tickets share the last row with the owl. */
+@media (max-width: 1599px), (max-height: 899px) {
+  .street { padding-bottom: 96px; grid-template-rows: auto auto auto auto; }
+  .brief {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) min(430px, 48%);
+    width: min(100%, 920px);
+    justify-self: start;
+    padding: 10px 12px;
+  }
+  .brief .sheet-copy { column-count: 2; column-gap: 26px; }
+  .brief .vignette { max-height: none; height: 100%; }
+  .brief h2 { font-size: 35px; }
+  .brief .kicker { font-size: 20px; }
+  .brief .goal-line { font-size: 22px; }
+  .brief .requirement { margin-top: 6px; font-size: 24px; line-height: 1.4; }
+  .brief .evidence { margin-top: 8px; gap: 4px; font-size: 22px; }
+  .brief .evidence .row > b { font-size: 23px; }
+  .brief .fine { font-size: 20px; }
+  /* The closing sheet is a receipt: one narrow column, tight rows, the station window on
+     top, so the report reads like the stub it is instead of a half-empty spread. */
+  .brief.solo { grid-template-columns: minmax(0, 1fr); width: min(100%, 760px); }
+  .brief.solo .vignette { grid-column: 1; grid-row: 1; max-height: none; height: 210px; }
+  .brief.solo .vignette img { width: 100%; height: 100%; object-fit: cover; }
+  .brief.solo .sheet-copy { grid-column: 1; grid-row: 2; }
+  .brief.solo h2 { font-size: 26px; }
+  /* The three closing numbers sit shoulder to shoulder as one strip, so the payoff reads in
+     a single glance instead of as three half-empty rows. */
+  .brief.solo .ledger {
+    display: inline-flex; align-items: baseline; gap: 6px;
+    margin: 0 16px 0 0; padding: 0; border: 0;
+    font-size: 19px;
+  }
+  .brief.solo .ledger b { font-size: 22px; }
+  .brief.solo .recap { margin-top: 6px; gap: 0; }
+  .brief.solo .recap li { padding: 1px 0; gap: 10px; line-height: 1.25; }
+  .brief.solo .checks { gap: 2px; }
+  .brief.solo .checks li { padding: 1px 0; }
+  .brief.solo .ending-actions { margin-top: 10px; gap: 8px; }
+  .brief.solo .ending-actions .go { margin-top: 0; min-height: 48px; padding: 10px 18px; font-size: 19px; }
+
+  .tickets { grid-column: 2; grid-row: 4; }
+  .recent { grid-row: 4; }
+  .guide {
+    position: static; grid-column: 1; grid-row: 4; align-self: end;
+    max-width: none; bottom: auto;
+  }
+}
+
+/* ---------- one column: tablet and phone ---------- */
+@media (max-width: 999px) {
+  /* The document scrolls on the root element; the body box stays as tall as its content so
+     the fixed art plate is never clipped to a scrolled square. */
+  body { overflow: visible; }
+  .shell { position: static; }
+  .street {
+    position: relative; inset: auto;
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 10px 12px 14px;
+    min-height: 100svh;
+  }
+  .street > * { flex: 0 0 auto; }
+  .brief .sheet-copy, .brief.solo .sheet-copy { column-count: auto; column-gap: normal; }
+  .plate { position: fixed; }
+  .hud {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 10px;
+    align-items: stretch;
+  }
+  .brand { grid-area: 1 / 1; padding: 8px 12px; }
+  #pause { grid-area: 1 / 2; }
+  .stats { grid-area: 2 / 1 / 3 / -1; margin-left: 0; width: fit-content; justify-self: start; padding: 4px 8px; }
+  .stats > div { flex: 0 1 auto; min-width: 0; padding: 0 7px; }
+  .route { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stop { white-space: nowrap; padding: 6px 8px; gap: 6px; }
+  .brief, .tickets { grid-column: auto; grid-row: auto; width: 100%; overflow: visible; }
+  .brief { grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: auto; gap: 8px 10px; padding: 12px 14px; max-width: 760px; }
+  /* Below a thousand pixels the sheet fills the window, so the owl keeps its post on the
+     painted window instead of sitting in a street band that no longer exists. */
+  .street > .guide { position: absolute; inset: auto; z-index: 5; max-width: none; align-items: flex-end; }
+  /* The phone sheet and tickets already use every pixel of the first screen, and the
+     owl's line only repeats what the sheet says, so it steps out of the layout there. */
+  .guide .speech { display: none; }
+  .owl { width: 84px; height: 84px; }
+  .foot { position: static; inset: auto; }
+  .recent { display: none; }
+  .street > .ready {
+    position: fixed; inset: 10px; z-index: 6;
+    width: auto; max-height: calc(100svh - 20px); overflow: auto;
+    align-self: auto; justify-self: auto;
+  }
+}
+
+/* On very short windows the tickets come first: a 568px screen cannot hold the brief and
+   three tappable tickets at once, and the decision has to stay one tap away. */
+@media (max-width: 999px) and (max-height: 620px) {
+  .street > .tickets { order: 2; }
+  .street > .brief { order: 3; }
+}
+
+/* ---------- phone: one readable column inside a 390 x 844 window ---------- */
+@media (max-width: 760px) {
+  .street { padding: 6px 10px 10px; gap: 8px; }
+  .brand { padding: 4px 8px; gap: 8px; }
+  .brand-mark { width: 30px; height: 30px; font-size: 18px; border-radius: 8px; }
+  .hud h1 { font-size: 20px; line-height: 1.2; }
+  .hud h1 small { font-size: 18px; line-height: 1.2; }
+  .pad.ghost { min-height: 44px; padding: 4px 12px; font-size: 18px; }
+  .stats { padding: 5px 6px; gap: 4px; }
+  .stats > div { padding: 0 6px; }
+  .stats dt { font-size: 18px; line-height: 1.2; white-space: nowrap; }
+  .stats dd { font-size: 18px; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .stop { padding: 3px 5px; gap: 5px; font-size: 18px; line-height: 1.2; }
+  .stop span { width: 20px; height: 20px; font-size: 18px; }
+  .brief { padding: 8px 9px; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  /* One column on a phone: the window rides above the receipt so the checks get the
+     full width of the sheet instead of wrapping beside a 132 px picture. */
+  .brief .vignette { grid-column: 1; grid-row: 1; max-height: 80px; }
+  /* The phone closing sheet keeps the same short window as every other phone sheet: the
+     laptop rule's taller banner would push the replay buttons under the thumb line. */
+  .brief.solo .vignette { height: 80px; max-height: 80px; }
+  .brief.solo .ledger { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; }
+  .brief .sheet-copy { grid-column: 1; grid-row: 2; }
+  .kicker { font-size: 18px; line-height: 1.2; }
+  .brief h2, .stamp-card h2 { font-size: 22px; line-height: 1.25; }
+  /* The goal line keeps its ink on paper here: a filled chip that wraps to two short
+     lines would be mostly empty, and the ready card already states the goal in full. */
+  .brief .goal-line { display: block; width: auto; padding: 0; color: var(--ink); background: none; border-radius: 0; }
+  .figures { margin-top: 6px; }
+  .requirement { margin-top: 6px; padding: 8px 10px; font-size: 19px; line-height: 1.35; }
+  /* The header already carries cash and risk line, so the phone sheet drops the
+     repeated figures and spends the height on the tickets. */
+  .evidence { display: none; }
+  .prose { margin-top: 6px; line-height: 1.35; }
+  /* The receipt and all three tickets share one phone screen: rule the tall blocks in
+     tighter, then give the tickets back the height they need to stay thumb-sized. */
+  .tickets { gap: 8px; }
+  .ticket { padding: 5px 12px; min-height: 54px; }
+  /* The route strip already marks the station that just opened, so the phone drops
+     the extra line and keeps all three tickets on the first screen. */
+  .next-note { display: none; }
+  .stamp-card { padding: 8px 10px; }
+  .checks { gap: 4px; font-size: 18px; }
+  .checks li { padding: 2px 0; line-height: 1.3; }
+  /* On a phone the next stop's tickets sit right below the receipt, so the hint
+     that points across the page would only point at nothing. */
+  .receipt-hint { display: none; }
+  .ticket-head { font-size: 19px; line-height: 1.2; }
+  .ticket-note { font-size: 18px; line-height: 1.2; }
+  .guide { gap: 8px; }
+  .owl { width: 64px; height: 64px; }
+  .speech { font-size: 18px; padding: 4px 8px; line-height: 1.2; }
+  .foot { gap: 6px; font-size: 18px; flex-wrap: wrap; }
+  .chip { font-size: 18px; padding: 3px 8px; }
+  .ready { padding: 14px; }
+  .ready h2 { font-size: 26px; }
+  .ending-actions { display: flex; flex-direction: column; gap: 8px; }
+  .ending-actions .go { width: 100%; margin-top: 0; min-height: 44px; padding: 8px 14px; font-size: 19px; }
+  .recap { gap: 0; }
+  .recap li { padding: 1px 0; gap: 8px; line-height: 1.25; white-space: nowrap; border-bottom-style: dotted; }
+  .fine { line-height: 1.4; }
+  .ledger { margin-top: 8px; padding-bottom: 4px; font-size: 19px; }
+}
+
+/* ---------- short motion for ?fast=1 ---------- */
+html[data-fast="1"] .ticket, html[data-fast="1"] .go { transition: none; }
+/* The lift is a motion cue, so it only exists for players who did not ask for less motion.
+   Everyone else gets the same invitation in ink. */
+@media (prefers-reduced-motion: no-preference) {
+  .ticket:hover { transform: translate(-1px, -1px); box-shadow: 0 8px 0 rgba(15, 47, 51, 0.26); background: #fff6e0; }
+  .go:hover { background: #17454a; transform: translateY(-1px); box-shadow: 0 6px 0 rgba(15, 47, 51, 0.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket, .go { transition: none; }
+  .ticket:hover .ticket-head, .ticket:hover .ticket-go { color: var(--deep); }
+}
+
+/* ---------- goal line ---------- */
+.goal-line {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--paper);
+  background: var(--deep);
+  border-radius: 8px;
+}

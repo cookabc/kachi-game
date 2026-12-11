@@ -1,21 +1,68 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#173e42"><title>Kachi 交易街 · 投资冒险</title><link rel="icon" href="assets/coin.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12332f"><title>Kachi 交易街 · 六站投资冒险</title><link rel="icon" href="assets/coin.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
 <body>
-<main class="game-shell" id="game">
- <div class="scene" id="world" data-ga-world data-ga-art-stage data-ga-world-surface><img class="town" src="assets/market-town.png" alt="手绘交易街：证券交易所、经纪小屋和数字金库"><div class="sun-motes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
- <div class="building-label label-stocks">证券交易所</div><div class="building-label label-broker">经纪小屋</div><div class="building-label label-wallet">数字金库</div><div class="station-marker" id="marker" aria-hidden="true">◆</div><div id="ceremony" class="ceremony" role="status" aria-live="polite"></div></div>
- <header class="game-hud" data-ga-hud><div class="wordmark"><span class="coin-mark" aria-hidden="true">K</span><h1>Kachi <small>交易街</small></h1></div><div class="hud-stat"><span>虚拟资金</span><strong id="capital">$10,000.00</strong></div><div class="hud-stat score"><span>委托得分</span><strong id="score">0 / 100</strong></div><button id="pause" class="round-button" aria-label="暂停游戏">暂停</button><button id="end-reset" class="round-button" hidden>重开</button></header>
- <nav class="route" id="route" aria-label="六站旅程"></nav><div class="station-evidence" id="evidence" hidden></div>
- <p id="goal" hidden>完成六段委托，获得至少 70 分。</p>
- <section class="welcome game-board" id="ready" data-ga-run-ready><h2 hidden>Kachi 交易街</h2><div class="ticket-top"><span>新手委托</span><span>约 5–8 分钟</span></div><h3>第一趟投资冒险，<br>阿知带路！</h3><p>揣好 $10,000 虚拟资金，跟阿知逛六站。做几笔选择，看看风浪来时，钱袋会怎样。</p><div class="mission-summary"><span class="seal" aria-hidden="true">✦</span><div><strong>这一趟的目标</strong><p data-ga-goal>完成六段委托，获得至少 70 分。</p></div></div><button class="start-button" data-ga-ui="start">领取委托，开始冒险 →</button><p class="fine-print">原创教学情景 · 不连接真实资金或钱包</p><p hidden id="rules"></p></section>
- <section id="commission" class="commission game-board" aria-live="polite" hidden></section>
- <details id="recent-runs" class="recent-runs" hidden><summary>最近五局 · 对照这次的选择</summary><section data-ga-history-container hidden></section></details>
- <aside class="street-note" id="note"><span class="note-pin" aria-hidden="true"></span><p>经纪人的提醒</p><strong>先想最坏的结果，<br>再决定投入多少。</strong></aside>
- <div class="guide-slot" id="guide"><p class="guide-speech" id="guide-speech" role="status" aria-live="polite"></p><img src="assets/owl-broker.png" alt="猫头鹰经纪人阿知" id="owl"></div>
- <footer class="game-footer"><span id="scenario-label">本局情景 1042 · 中文</span><button id="source-open" class="toggles" type="button">资料与模型边界 ↗</button></footer>
+<main class="shell" id="game">
+ <div class="street" id="world" data-ga-world data-ga-art-stage data-ga-world-surface>
+  <canvas class="plate" id="plate" data-ga-art-stage role="img" aria-label="手绘交易街：左边是证券交易所，中间是经纪小屋，右边是数字金库"></canvas>
+  <header class="hud" data-ga-hud>
+   <div class="pad brand"><span class="brand-mark" aria-hidden="true">K</span><h1><span data-ga-copy="title">Kachi 交易街</span><small data-ga-copy="subtitle">六站投资冒险</small></h1></div>
+   <dl class="pad stats">
+    <div><dt>虚拟资金</dt><dd id="capital">$10,000.00</dd></div>
+    <div><dt>委托得分</dt><dd id="score">0 / 100</dd></div>
+    <div class="risk"><dt>钱袋风险线</dt><dd id="floor">$7,000.00</dd></div>
+   </dl>
+   <button id="pause" class="pad ghost" type="button" aria-label="暂停游戏">暂停</button>
+  </header>
+  <nav class="route" id="route" aria-label="六站旅程"></nav>
+  <section class="sheet brief" id="commission" aria-label="这一站的委托单"></section>
+  <div class="tickets" id="tickets"></div>
+  <aside id="recent-runs" class="recent" hidden aria-label="最近五局"><section data-ga-history-container hidden></section></aside>
+  <figure class="guide" id="guide">
+   <p class="speech" id="speech" data-ga-life-speech role="status" aria-live="polite">本局共六站，全部盖章才算过关。</p>
+   <img class="owl" id="owl" data-ga-art-actor src="assets/owl-broker.png" alt="猫头鹰经纪人阿知" width="512" height="512">
+  </figure>
+  <section class="ready" id="ready" data-ga-run-ready role="dialog" aria-modal="true" aria-labelledby="ready-title">
+   <div class="ready-head"><span class="stamp-mini" aria-hidden="true">委</span><span class="kicker">新手委托 · 约 5 分钟</span></div>
+   <h2 id="ready-title">揣好一万块，<br>跟阿知逛六站。</h2>
+   <p class="ready-line">每站一张小票，守住了就盖章。</p>
+   <p class="ready-line">盖章不满六站，这趟不算过关。</p>
+   <div class="ready-goal"><span class="seal" aria-hidden="true">✦</span><div><strong>这趟的目标</strong><p data-ga-goal>六站全部盖章，把 100 分拿满。</p></div></div>
+   <button class="go" data-ga-ui="start" type="button">走，逛交易街！<span aria-hidden="true">→</span></button>
+   <p class="fine">原创教学情景 · 不连接真实资金或钱包</p>
+   <p class="fine" id="rules" hidden></p>
+  </section>
+ </div>
+ <footer class="foot">
+  <span id="scenario-label">本局情景 1042 · 中文</span>
+  <button id="source-open" class="toggles" type="button">资料与模型边界 ↗</button>
+ </footer>
 </main>
-<div class="modal" id="menu" hidden><section class="game-board menu-board"><h2>已暂停</h2><p>这条街会等你回来。暂停期间不会提交交易。</p><label for="next-seed">下一局情景编号</label><input id="next-seed" type="number" min="1" max="4294967295" step="1" value="1042"><p class="small-note">相同编号可复跑同一情景。</p><button class="start-button" data-ga-ui="resume">继续</button><button class="secondary-button" data-ga-ui="reset">重玩当前情景</button><button class="secondary-button" id="use-seed" data-ga-ui="reset">使用上面的情景编号</button></section></div>
-<dialog id="sources" class="game-board source-dialog toggles"><div class="dialog-head"><h2>资料与模型边界</h2><button id="source-close" aria-label="关闭资料">×</button></div><p>原创教学模拟，规则核对日期：2026-12-10。所有行情、公司、金额、委托与评分均为虚构设定。分数检验是否遵守关卡委托，不评价真实投资能力。</p><h3>延伸阅读</h3><ul><li><a href="https://github.com/xuchonglang/investing-for-beginners" target="_blank" rel="noopener noreferrer">徐冲浪：投资入门指南（原仓库）↗</a> — 仅链接，未复制文章或资源。</li><li><a href="https://www.investopedia.com/terms/d/diversification.asp" target="_blank" rel="noopener noreferrer">Investopedia：分散投资 ↗</a></li><li><a href="https://www.investopedia.com/terms/l/limitorder.asp" target="_blank" rel="noopener noreferrer">Investopedia：限价单 ↗</a></li><li><a href="https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders" target="_blank" rel="noopener noreferrer">Investor.gov：订单类型 ↗</a></li><li><a href="https://www.investopedia.com/terms/p/price-earningsratio.asp" target="_blank" rel="noopener noreferrer">Investopedia：市盈率 ↗</a></li><li><a href="https://www.investopedia.com/terms/c/calloption.asp" target="_blank" rel="noopener noreferrer">Investopedia：看涨期权 ↗</a></li><li><a href="https://www.investopedia.com/terms/p/private-key.asp" target="_blank" rel="noopener noreferrer">Investopedia：私钥 ↗</a></li></ul><h3>模型简化</h3><p>每关持仓在结算时关闭。现货无税费，限价撮合使用固定可见盘口；期权为独立买入看涨、每张 100 股、到期现金结算，不模拟提前行权。杠杆采用逐仓模型，维持保证金为当前名义仓位的 5%，无清算费、滑点、借款或资金费。钱包为本地情景，不接收真实地址、私钥或助记词。</p><p>画面与角色使用内置 imagegen 生成，界面、动效、场景与规则实现为本项目原创。Game-Anything 内核依 MIT 许可使用。中文使用系统字体。</p></dialog>
+<div class="menu" id="menu" hidden><section class="menu-card">
+ <h2>歇一会儿</h2>
+ <p>街口的风也停了。暂停期间不会提交任何交易。</p>
+ <label for="next-seed">下一局情景编号</label>
+ <input id="next-seed" type="number" min="1" max="4294967295" step="1" value="1042">
+ <p class="fine">同一个编号，可以复跑同一场风浪。</p>
+ <button class="go" data-ga-ui="resume" type="button">继续逛</button>
+ <button class="go ghost-go" id="use-seed" data-ga-ui="reset" type="button">用这个编号重开</button>
+</section></div>
+<dialog id="sources" class="sources toggles">
+ <div class="dialog-head"><h2>资料与模型边界</h2><button id="source-close" type="button" aria-label="关闭资料">×</button></div>
+ <p>原创教学模拟，规则核对日期：2026-12-11。所有行情、公司、金额、委托与评分均为虚构设定。分数检验是否遵守关卡委托，不评价真实投资能力。</p>
+ <h3>延伸阅读</h3>
+ <ul>
+  <li><a href="https://github.com/xuchonglang/investing-for-beginners" target="_blank" rel="noopener noreferrer">徐冲浪：投资入门指南（原仓库）↗</a> — 仅链接，未复制文章或资源。</li>
+  <li><a href="https://www.investopedia.com/terms/d/diversification.asp" target="_blank" rel="noopener noreferrer">Investopedia：分散投资 ↗</a></li>
+  <li><a href="https://www.investopedia.com/terms/l/limitorder.asp" target="_blank" rel="noopener noreferrer">Investopedia：限价单 ↗</a></li>
+  <li><a href="https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders" target="_blank" rel="noopener noreferrer">Investor.gov：订单类型 ↗</a></li>
+  <li><a href="https://www.investopedia.com/terms/p/price-earningsratio.asp" target="_blank" rel="noopener noreferrer">Investopedia：市盈率 ↗</a></li>
+  <li><a href="https://www.investopedia.com/terms/c/calloption.asp" target="_blank" rel="noopener noreferrer">Investopedia：看涨期权 ↗</a></li>
+  <li><a href="https://www.investopedia.com/terms/p/private-key.asp" target="_blank" rel="noopener noreferrer">Investopedia：私钥 ↗</a></li>
+ </ul>
+ <h3>模型简化</h3>
+ <p>每站持仓在结算时关闭。现货无税费；限价撮合使用固定可见盘口。期权为独立买入看涨、每张 100 股、到期现金结算，不模拟提前行权。杠杆采用逐仓模型，维持保证金为当前名义仓位的 5%，无清算费、滑点、借款或资金费。钱包为本地情景，不接收真实地址、私钥或助记词。</p>
+ <p>画面与角色使用内置 imagegen 生成；界面、动效、场景与规则实现为本项目原创。Game-Anything 内核依 MIT 许可使用。中文使用系统字体。</p>
+</dialog>
 <div id="boot-error" class="boot-error" role="alert" hidden></div>
 <script src="dialog-keys.js"></script><script src="ga-kernel.js"></script><script src="rules.js"></script><script type="module" src="main.js"></script>
 </body></html>

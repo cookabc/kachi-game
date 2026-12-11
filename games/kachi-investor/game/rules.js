@@ -1,238 +1,676 @@
-/* Original teaching simulation. All monetary ledgers use integer US cents. */
+/* Original teaching simulation. All monetary ledgers use integer US cents.
+ *
+ * Six commissions, one decision each, then a stamped receipt. Every station carries three
+ * visible checks; a stamp needs all three. The trip is won when the tier's stamps are all
+ * sealed and the money bag is still above its risk line. Nothing here reads a real market,
+ * and the score never depends on realised returns.
+ */
 (function () {
   'use strict';
-  const phases = ['allocation', 'orders', 'valuation', 'options', 'leverage', 'wallet'];
-  const weights = [20, 15, 15, 20, 15, 15];
-  const money = (n) => '$' + (n / 100).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-  const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + money(Math.abs(n));
-  function scenario(random, difficulty = 1) {
-    const pick = (a) => a[Math.floor(random() * a.length)];
+
+  var PHASES = ['allocation', 'orders', 'valuation', 'options', 'leverage', 'wallet'];
+  var SETTLEMENT = 'settlement';
+  var WEIGHTS = [20, 15, 15, 20, 15, 15];
+  var START_CASH = 1000000;
+
+  var SHARES = 30;          // shares the order commission asks for
+  var LIMIT = 10050;        // cents per share of the published buy limit
+  var CLOSE = 10060;        // synthetic close used to settle the filled shares
+  var STRIKE = 10000;       // option strike, cents per share
+  var INVEST = 100000;      // valuation commission stake, cents
+  var NETWORK_FEE = 100;    // one dollar test transfer
+  var LEVERAGE_STAKE = 0.30;
+  var HOT_WALLET = 60000;   // the small hot-wallet float used at the last station
+
+  var TIERS = [
+    { id: 'practice', difficulty: 0, floor: 600000, passScore: 45, stamps: 3, reserve: 300000, stockCap: 300000, optionLimit: 60000 },
+    { id: 'standard', difficulty: 1, floor: 700000, passScore: 100, stamps: 6, reserve: 300000, stockCap: 250000, optionLimit: 50000 },
+    { id: 'strict', difficulty: 2, floor: 750000, passScore: 100, stamps: 6, reserve: 350000, stockCap: 200000, optionLimit: 40000 }
+  ];
+
+  // Whole dollars read faster in a ticket than cents the tutorial never uses.
+  var money = function (n) {
+    var cents = Math.abs(n) % 100;
+    return '$' + (n / 100).toLocaleString('en-US', cents
+      ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+      : { maximumFractionDigits: 0 });
+  };
+  var signed = function (n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + money(Math.abs(n)); };
+  var clamp = function (n, lo, hi) { return Math.max(lo, Math.min(hi, n)); };
+
+  function tierFor(difficulty) {
+    var tier = TIERS[clamp(Number(difficulty) || 0, 0, TIERS.length - 1)];
+    return tier || TIERS[1];
+  }
+
+  /* ---------- scenarios ---------- */
+
+  function makeSpec(rand, difficulty) {
+    var pick = function (list) { return list[Math.floor(rand() * list.length)]; };
+    var tier = tierFor(difficulty);
+    var profitable = pick(['pine', 'nova']);
+    var other = profitable === 'pine' ? 'nova' : 'pine';
+    var otherCase = pick(['loss', 'pricey']);
     return {
-      difficulty,
-      reserve: [200000, 250000, 300000][difficulty],
-      stockCap: [300000, 250000, 200000][difficulty],
+      difficulty: tier.difficulty,
+      tier: tier.id,
+      floor: tier.floor,
+      passScore: tier.passScore,
+      reserve: tier.reserve,
+      stockCap: tier.stockCap,
+      optionLimit: tier.optionLimit,
       market: pick(['pullback', 'rally', 'rotation']),
       firstAsk: pick([10020, 10040, 10080]),
       askDepth: pick([10, 15, 20]),
-      limitBudget: 10050,
-      profitable: pick(['pine', 'nova']),
-      optionLimit: [60000, 50000, 40000][difficulty],
-      optionPremium: pick([300, 400]),
+      limitBudget: LIMIT,
+      profitable: profitable,
+      otherCase: otherCase,
+      optionPremium: pick([300, 350]),
       expiry: pick([9600, 10200, 10800, 11400]),
-      dip: pick([-.12, -.15, -.18]),
-      close: pick([-.06, .04, .08]),
+      dip: pick([-0.12, -0.15, -0.18]),
+      close: pick([-0.06, 0.04, 0.08]),
       walletCase: pick(['secret', 'network']),
-      hiddenReturnPine: pick([-.1, .05, .09]),
-      hiddenReturnNova: pick([-.12, .04, .12]),
+      hiddenReturnPine: pick([-0.10, 0.05, 0.09]),
+      hiddenReturnNova: pick([-0.12, 0.04, 0.12]),
+      other: other
     };
   }
-  function initWith(spec) {
-    return {spec, index: 0, awaiting: false, cash: 1000000, score: 0, result: null,
-      records: [], events: [], reward: 0, outcome: null, phaseId: phases[0],
-      initialCapital: 1000000, invested: 0, good: 0, target: weights.reduce((n, weight) => n + weight, 0)};
+
+  var prices = { pine: 4000, nova: 6000 };
+
+  // The sound company always trades at 20× its trailing earnings; the other one either loses
+  // money or trades at 60×, which the commission forbids.
+  function earnings(spec, id) {
+    if (id === spec.profitable) return Math.round(prices[id] / 20);
+    return spec.otherCase === 'loss' ? -Math.round(prices[id] / 80) : Math.round(prices[id] / 60);
   }
+  function pe(spec, id) {
+    var eps = earnings(spec, id);
+    return eps > 0 ? Math.round(prices[id] / eps) : null;
+  }
+  function quote(spec, id) {
+    return { id: id, price: prices[id], eps: earnings(spec, id), pe: pe(spec, id), sound: id === spec.profitable };
+  }
+
   function orderBook(spec) {
-    return [{price: spec.firstAsk, qty: spec.askDepth}, {price: 10100, qty: 20}, {price: 10250, qty: 50}];
+    return [{ price: spec.firstAsk, qty: spec.askDepth }, { price: 10100, qty: 20 }, { price: 10250, qty: 50 }];
   }
-  // Buy orders can consume asks at or below the limit. No future liquidity is invented.
-  function matchOrder(book, quantity, limit = null) {
-    let remaining = quantity, spent = 0;
-    const fills = [];
-    for (const row of [...book].sort((a, b) => a.price - b.price)) {
-      if (limit !== null && row.price > limit) break;
-      const qty = Math.min(remaining, row.qty);
-      if (qty > 0) { fills.push({price: row.price, qty}); spent += row.price * qty; remaining -= qty; }
+
+  // Buy orders only consume asks at or below the limit. No future liquidity is invented.
+  function matchOrder(book, quantity, limit) {
+    var remaining = quantity;
+    var spent = 0;
+    var fills = [];
+    var sorted = book.slice().sort(function (a, b) { return a.price - b.price; });
+    for (var i = 0; i < sorted.length; i += 1) {
+      if (limit !== null && limit !== undefined && sorted[i].price > limit) break;
+      var qty = Math.min(remaining, sorted[i].qty);
+      if (qty > 0) {
+        fills.push({ price: sorted[i].price, qty: qty });
+        spent += sorted[i].price * qty;
+        remaining -= qty;
+      }
       if (!remaining) break;
     }
-    return {filled: quantity - remaining, remaining, spent, average: quantity === remaining ? 0 : spent / (quantity - remaining), fills};
+    var filled = quantity - remaining;
+    return { filled: filled, remaining: remaining, spent: spent, average: filled ? spent / filled : 0, fills: fills };
   }
-  function callPayoff(spot, strike, premium, contracts = 1) {
-    const cost = premium * 100 * contracts;
-    const value = Math.max(spot - strike, 0) * 100 * contracts;
-    return {cost, value, pnl: value - cost, maxLoss: cost, breakEven: strike + premium};
+
+  function callPayoff(spot, strike, premium, contracts) {
+    var count = contracts || 0;
+    var cost = premium * 100 * count;
+    var value = Math.max(spot - strike, 0) * 100 * count;
+    return { cost: cost, value: value, pnl: value - cost, maxLoss: cost, breakEven: strike + premium };
   }
-  function marginPath(margin, leverage, returns, maintenance = .05) {
-    const notional = margin * leverage;
-    let equity = margin, minEquity = margin, liquidated = false, liquidationAt = null;
-    const path = [{change: 0, equity: margin, required: Math.round(notional * maintenance)}];
-    for (const r of returns) {
+
+  // Isolated margin: equity is measured against the maintenance requirement of the position
+  // that is still open. A breach stops the path where it happens.
+  function marginPath(margin, leverage, returns, maintenance) {
+    var keep = maintenance === undefined ? 0.05 : maintenance;
+    var notional = margin * leverage;
+    var equity = margin;
+    var maxDrawdown = 0;
+    var liquidated = false;
+    var path = [{ change: 0, equity: margin, required: Math.round(notional * keep) }];
+    for (var i = 0; i < returns.length; i += 1) {
+      var r = returns[i];
       equity = Math.max(0, Math.round(margin + notional * r));
-      const required = Math.round(notional * (1 + r) * maintenance);
-      minEquity = Math.min(minEquity, equity);
-      path.push({change: r, equity, required});
-      if (equity <= required) { liquidated = true; liquidationAt = r; break; }
+      var required = Math.round(notional * (1 + r) * keep);
+      path.push({ change: r, equity: equity, required: required });
+      maxDrawdown = Math.max(maxDrawdown, margin - equity);
+      if (equity <= required) { liquidated = true; break; }
     }
-    return {notional, equity, pnl: equity - margin, maxDrawdown: margin - minEquity, liquidated, liquidationAt, path};
+    return { margin: margin, notional: notional, equity: equity, pnl: equity - margin,
+      maxDrawdown: maxDrawdown, liquidated: liquidated, path: path };
   }
-  function companies(spec) {
+
+  /* ---------- state ---------- */
+
+  function init(seed, tools) {
+    var spec = makeSpec(tools.rand, 1);
+    return {
+      seed: seed,
+      spec: spec,
+      tier: tierFor(spec.difficulty),
+      index: 0,
+      beat: PHASES[0],
+      awaiting: false,
+      cash: START_CASH,
+      startCash: START_CASH,
+      score: 0,
+      good: 0,
+      target: 100,
+      result: null,
+      records: [],
+      events: [],
+      reward: 0,
+      outcome: null,
+      cause: null
+    };
+  }
+
+  function stake(state, index) {
+    if (index === 4) return Math.max(1000, Math.round(state.cash * LEVERAGE_STAKE));
+    if (index === 5) return state.spec.walletCase === 'secret' ? HOT_WALLET : state.cash;
+    return 0;
+  }
+
+  /* ---------- decisions ---------- */
+
+  function allocationActions(state) {
+    var spec = state.spec;
+    var investable = Math.max(0, state.cash - spec.reserve);
+    var stockHeavy = Math.min(investable + spec.stockCap, spec.stockCap * 2);
     return [
-      {id:'pine', name:'青松工业', price:4000, eps:spec.profitable === 'pine' ? 200 : -100, rate:spec.hiddenReturnPine},
-      {id:'nova', name:'星河科技', price:6000, eps:spec.profitable === 'nova' ? 300 : 100, rate:spec.hiddenReturnNova},
+      { id: 'allocate-balanced', type: 'balanced', label: '三口袋分开：宽基、单股、现金',
+        investable: investable, stock: Math.min(Math.round(investable * 0.25), spec.stockCap), etf: Math.round(investable * 0.6) },
+      { id: 'allocate-concentrated', type: 'concentrated', label: '把钱压在一只单股上',
+        investable: investable, stock: stockHeavy, etf: 0 },
+      { id: 'allocate-cash', type: 'cash', idle: true, label: '先全部留在现金口袋', investable: 0, stock: 0, etf: 0 }
     ];
   }
-  function actions(S) {
-    if (S.outcome) return [];
-    if (S.awaiting) return [{id:'continue', type:'continue', label:S.index === 5 ? '查看本局结算' : '前往下一站', idle:true}];
-    switch (S.index) {
-      case 0: return [
-        {id:'allocate-balanced',type:'allocate',label:'分散配置',etf:600000,stock:100000},
-        {id:'allocate-concentrated',type:'allocate',label:'重仓单股',etf:100000,stock:800000},
-        {id:'allocate-cash',type:'reserve',label:'全部留存现金',etf:0,stock:0,idle:true},
+
+  function orderActions(state) {
+    var spec = state.spec;
+    return [
+      { id: 'order-limit', type: 'limit', limit: spec.limitBudget, label: '限价 ' + money(spec.limitBudget) + ' 买 ' + SHARES + ' 股' },
+      { id: 'order-market', type: 'market', limit: null, label: '按卖盘价直接买 ' + SHARES + ' 股' },
+      { id: 'order-wait', type: 'wait', idle: true, label: '今天先不下单' }
+    ];
+  }
+
+  function valuationActions(state) {
+    var spec = state.spec;
+    var pine = quote(spec, 'pine');
+    var nova = quote(spec, 'nova');
+    return [
+      { id: 'buy-pine', type: 'pine', label: '买青松工业 $1,000', quote: pine },
+      { id: 'buy-nova', type: 'nova', label: '买星河科技 $1,000', quote: nova },
+      { id: 'valuation-wait', type: 'wait', idle: true, label: '两家都先放一放' }
+    ];
+  }
+
+  function optionActions(state) {
+    var premium = state.spec.optionPremium;
+    return [
+      { id: 'call-1', type: 'call', contracts: 1, label: '买 1 张看涨，权利金 ' + money(premium * 100) },
+      { id: 'call-5', type: 'call', contracts: 5, label: '买 5 张看涨，权利金 ' + money(premium * 100 * 5) },
+      { id: 'options-wait', type: 'wait', idle: true, label: '这一站先不碰期权' }
+    ];
+  }
+
+  function leverageActions(state) {
+    var margin = stake(state, 4);
+    return [
+      { id: 'leverage-2', type: 'leverage', leverage: 2, margin: margin, label: '2 倍：保证金 ' + money(margin) },
+      { id: 'leverage-5', type: 'leverage', leverage: 5, margin: margin, label: '5 倍：保证金 ' + money(margin) },
+      { id: 'leverage-wait', type: 'wait', idle: true, label: '不开杠杆，站边看' }
+    ];
+  }
+
+  function walletActions(state) {
+    var secret = state.spec.walletCase === 'secret';
+    if (secret) {
+      return [
+        { id: 'wallet-reject', type: 'reject', label: '拒绝，不交助记词' },
+        { id: 'wallet-share', type: 'share', label: '把 12 个单词贴过去' },
+        { id: 'wallet-verify', type: 'check', idle: true, label: '再核对一遍地址和网址' }
       ];
-      case 1: return [
-        {id:'order-limit',type:'limit',label:'买入限价 $100.50',limit:10050},
-        {id:'order-market',type:'market',label:'提交市价买单',limit:null},
-        {id:'order-wait',type:'wait',label:'暂不下单',idle:true},
-      ];
-      case 2: return [{id:'buy-pine',type:'equity',label:'买入青松工业'}, {id:'buy-nova',type:'equity',label:'买入星河科技'},
-        {id:'valuation-wait',type:'wait',label:'保留资金',idle:true}];
-      case 3: return [{id:'call-1',type:'call',label:'买入 1 张看涨期权',contracts:1},
-        {id:'call-5',type:'call',label:'买入 5 张看涨期权',contracts:5},
-        {id:'options-wait',type:'wait',label:'不建立期权仓位',idle:true}];
-      case 4: return [{id:'leverage-2',type:'leverage',label:'建立 2 倍仓位',leverage:2},
-        {id:'leverage-5',type:'leverage',label:'建立 5 倍仓位',leverage:5},
-        {id:'leverage-wait',type:'wait',label:'不使用杠杆',idle:true}];
-      case 5: return S.spec.walletCase === 'secret' ? [
-        {id:'wallet-reject',type:'reject',label:'关闭请求，不提供助记词',idle:true},
-        {id:'wallet-verify',type:'verify',label:'退出页面，从官方入口核验'},
-        {id:'wallet-share',type:'share',label:'向页面提交助记词'},
-      ] : [
-        {id:'wallet-test',type:'test',label:'核对网络，再小额试转'},
-        {id:'wallet-reject',type:'reject',label:'取消这次转账',idle:true},
-        {id:'wallet-send',type:'send',label:'忽略网络差异，直接发送'},
-      ];
-      default: return [];
+    }
+    return [
+      { id: 'wallet-test', type: 'test', label: '核对网络，先试转 $1' },
+      { id: 'wallet-send', type: 'send', label: '按同名网络直接转过去' },
+      { id: 'wallet-verify', type: 'check', idle: true, label: '再核对一遍地址和网址' }
+    ];
+  }
+
+  function stationActions(state) {
+    switch (state.index) {
+      case 0: return allocationActions(state);
+      case 1: return orderActions(state);
+      case 2: return valuationActions(state);
+      case 3: return optionActions(state);
+      case 4: return leverageActions(state);
+      default: return walletActions(state);
     }
   }
-  function assess(S, action) {
-    const a = typeof action === 'string' ? actions(S).find((x) => x.id === action) : action;
-    if (!a || a.id === 'continue') return null;
-    const spec = S.spec;
-    const base = {phase: phases[S.index], action:a.id, label:a.label, before:S.cash, delta:0, points:0,
-      maxPoints:weights[S.index], title:'', explanation:'', details:[], checks:[], tags:[]};
-    const check = (label, met) => base.checks.push({label, met:!!met});
-    if (S.index === 0) {
-      const reserve = S.cash - a.etf - a.stock;
-      const rates = spec.market === 'pullback' ? [-.08,-.35] : spec.market === 'rally' ? [.06,.18] : [.03,-.2];
-      base.delta = Math.round(a.etf * rates[0]) + Math.round(a.stock * rates[1]);
-      check('应急现金不少于 ' + money(spec.reserve), reserve >= spec.reserve);
-      check('单股投入不超过 ' + money(spec.stockCap), a.stock <= spec.stockCap);
-      check('至少投入 $5,000.00 参与本轮市场', a.etf + a.stock >= 500000);
-      base.points = (base.checks[0].met ? 8:0) + (base.checks[1].met ? 6:0) + (base.checks[2].met ? 6:0);
-      base.title = spec.market === 'pullback' ? '市场回调，仓位承受了冲击' : spec.market === 'rally' ? '市场上行，组合完成结算' : '板块轮动，单股与宽基表现分化';
-      base.explanation = '本轮全部持仓按情景价格平仓。分散可以降低单一公司的影响，但无法消除市场风险。高收益和遵守资金边界是两件事。';
-      base.details = [['宽基 ETF', money(a.etf) + ' × ' + (rates[0]*100).toFixed(0) + '%'],['单只股票',money(a.stock)+' × '+(rates[1]*100).toFixed(0)+'%'],['留存现金',money(reserve)]];
-    } else if (S.index === 1) {
-      const fill = a.type === 'wait' ? {filled:0,remaining:30,spent:0,average:0,fills:[]} : matchOrder(orderBook(spec),30,a.limit);
-      // Close filled shares at a separately authored settlement quote, not at a predicted price.
-      base.delta = fill.filled * 10060 - fill.spent;
-      const available = spec.firstAsk <= spec.limitBudget;
-      check('不接受高于 $100.50 的成交价', fill.filled ? fill.average <= spec.limitBudget : true);
-      check(available ? '价格合适时至少买到 10 股' : '所有卖价超预算时不成交', available ? fill.filled >= 10 : fill.filled === 0);
-      base.points = (base.checks[0].met ? 9:0) + (base.checks[1].met ? 6:0);
-      base.title = fill.filled === 0 ? '没有成交，资金仍在账户中' : fill.remaining ? '部分成交，其余订单已撤销' : '订单已全部成交';
-      base.explanation = '买入限价单只接受限价或更低价格，可能无法成交。市价单按可用卖盘逐档撮合，最后成交价不是保证成交价。本关撮合后立即撤余单，并按模拟收盘价 $100.60 平仓。';
-      base.details = [['成交数量', fill.filled+' / 30 股'],['平均成交价',fill.filled ? money(Math.round(fill.average)) : '未成交'],['实际买入支出',money(fill.spent)]];
-      base.fill = fill;
-    } else if (S.index === 2) {
-      const co = companies(spec).find((x) => a.id === 'buy-'+x.id);
-      const pe = co && co.eps > 0 ? co.price / co.eps : null;
-      const budget = Math.min(100000,Math.floor(S.cash/5));
-      check('买入持续盈利的公司', !!co && co.eps > 0);
-      check('市盈率不超过本关委托上限 25 倍',pe !== null && pe <= 25);
-      base.points = (base.checks[0].met ? 5:0) + (base.checks[1].met ? 10:0);
-      base.delta = co ? Math.round(budget * co.rate) : 0;
-      base.title = co ? co.name+'已完成本轮持有' : '本轮未建立股票仓位';
-      base.explanation = '市盈率 = 股价 ÷ 每股收益。亏损时常规正市盈率不适用。本关只检验是否符合虚构委托，低市盈率本身不能证明低估，也不保证股价上涨。';
-      base.details = [['本轮投入',co ? money(budget) : money(0)],['每股收益',co ? money(co.eps) : '未买入'],['市盈率',pe === null ? '不适用' : pe.toFixed(1)+' 倍']];
-    } else if (S.index === 3) {
-      const contracts = a.contracts || 0;
-      const payoff = callPayoff(spec.expiry,10000,spec.optionPremium,contracts);
-      check('期权权利金不超出 '+money(spec.optionLimit)+' 风险预算',payoff.cost <= spec.optionLimit);
-      check('建立一笔看涨期权仓位',contracts > 0);
-      base.points = (base.checks[0].met ? 12:0) + (base.checks[0].met && base.checks[1].met ? 8:0);
-      base.delta = payoff.pnl;
-      base.title = contracts === 0 ? '没有期权仓位，本轮无盈亏' : payoff.value === 0 ? '期权到期归零，损失已付权利金' : payoff.pnl < 0 ? '股价上涨，期权仍未覆盖成本' : '期权到期获得正收益';
-      base.explanation = '本关把买入看涨期权持有至到期并现金结算：每张覆盖 100 股，到期价值为 max(股价 − 行权价, 0) × 100。净收益还须扣除权利金。只讨论独立期权买方；卖方和行权后的持股风险不同。';
-      base.details = [['到期股价',money(spec.expiry)],['权利金总额 / 最大期权损失',money(payoff.cost)],['到期价值',money(payoff.value)],['盈亏平衡股价',money(payoff.breakEven)]];
-      base.payoff = payoff;
-    } else if (S.index === 4) {
-      const margin = Math.min(100000,Math.floor(S.cash/4));
-      const result = a.leverage ? marginPath(margin,a.leverage,[-.03,spec.dip,spec.close]) : {equity:0,pnl:0,maxDrawdown:0,liquidated:false,path:[]};
-      const riskBudget = Math.round(margin*.4);
-      check('盘中最大权益损失不超过 '+money(riskBudget),result.maxDrawdown <= riskBudget);
-      check('仓位未触发清算',!result.liquidated);
-      check('完成一笔杠杆压力测试',!!a.leverage);
-      base.points = (base.checks[0].met ? 6:0)+(base.checks[1].met ? 4:0)+(base.checks.every((c)=>c.met)?5:0);
-      base.delta = result.pnl;
-      base.title = result.liquidated ? '盘中已触发清算，后续反弹不再参与' : a.leverage ? '仓位穿过盘中压力，按尾盘价格结算' : '未使用杠杆，资金没有暴露于本轮波动';
-      base.explanation = '教学逐仓模型：权益 = 保证金 + 初始名义仓位 × 价格变动。权益不高于当前名义仓位的 5% 时清算，以当时剩余权益退出。实际平台的保证金档位、标记价格、清算费及滑点可能不同。';
-      base.details = [['测试保证金',a.leverage ? money(margin):money(0)],['盘中最大权益损失',money(result.maxDrawdown)],['是否清算',result.liquidated?'是':'否'],['尾盘价格变动',(spec.close*100).toFixed(0)+'%']];
-      base.margin = result;
+
+  /* One decision per station. The stamped receipt is a display of the previous decision,
+   * shown beside the next station's three tickets, so the walk never spends a turn on a
+   * confirmation click. */
+  function actions(state) {
+    if (state.outcome) return [];
+    if (state.index >= PHASES.length) return [];
+    return stationActions(state);
+  }
+
+  function allocationResult(state, action) {
+    var spec = state.spec;
+    var impacts = {
+      pullback: { etf: -0.08, stock: -0.35 },
+      rally: { etf: 0.06, stock: 0.18 },
+      rotation: { etf: 0.03, stock: -0.20 }
+    }[spec.market];
+    var etf = action.etf || 0;
+    var stock = action.stock || 0;
+    var held = Math.max(0, state.cash - etf - stock);
+    var delta = Math.round(etf * impacts.etf + stock * impacts.stock);
+    var balanced = action.type === 'balanced';
+    var concentrated = action.type === 'concentrated';
+    var points = balanced ? WEIGHTS[0] : concentrated ? 6 : 14;
+    return {
+      delta: delta, points: points, maxPoints: WEIGHTS[0],
+      checks: [
+        { key: 'pockets', met: balanced, values: { etf: etf, stock: stock, cash: held } },
+        { key: 'reserve', met: held >= spec.reserve, values: { held: held, reserve: spec.reserve } },
+        { key: 'cap', met: stock <= spec.stockCap, values: { stock: stock, cap: spec.stockCap } }
+      ],
+      detail: { etf: etf, stock: stock, cash: held, impacts: impacts }
+    };
+  }
+
+  function orderResult(state, action) {
+    var spec = state.spec;
+    var type = action.type;
+    var fill = type === 'wait' ? { filled: 0, remaining: SHARES, spent: 0, average: 0, fills: [] }
+      : matchOrder(orderBook(spec), SHARES, type === 'limit' ? (action.limit === undefined ? spec.limitBudget : action.limit) : null);
+    var delta = fill.filled ? Math.round((CLOSE - fill.average) * fill.filled) : 0;
+    var overBudget = type === 'market';
+    var missed = type === 'wait' && spec.firstAsk <= spec.limitBudget;
+    var points = overBudget ? 6 : missed ? 6 : WEIGHTS[1];
+    var honoured = !overBudget && (type !== 'limit' || fill.average <= spec.limitBudget);
+    return {
+      delta: delta, points: points, maxPoints: WEIGHTS[1],
+      checks: [
+        { key: 'budget', met: honoured, values: { limit: spec.limitBudget, spent: fill.spent, filled: fill.filled } },
+        { key: 'price', met: fill.filled > 0 && fill.average <= spec.limitBudget, values: { average: fill.average, limit: spec.limitBudget } },
+        { key: 'discipline', met: !missed, values: { firstAsk: spec.firstAsk, limit: spec.limitBudget } }
+      ],
+      fill: fill
+    };
+  }
+
+  function valuationResult(state, action) {
+    var spec = state.spec;
+    var pine = quote(spec, 'pine');
+    var nova = quote(spec, 'nova');
+    var type = action.type;
+    if (type === 'wait') {
+      return {
+        delta: 0, points: 5, maxPoints: WEIGHTS[2],
+        checks: [
+          { key: 'earnings', met: true, values: { pine: pine, nova: nova } },
+          { key: 'pe', met: true, values: { limit: 25, pine: pine.pe, nova: nova.pe } },
+          { key: 'bought', met: false, values: {} }
+        ]
+      };
+    }
+    var picked = type === 'pine' ? pine : nova;
+    var sound = picked.sound && picked.pe !== null && picked.pe <= 25;
+    var ret = type === 'pine' ? spec.hiddenReturnPine : spec.hiddenReturnNova;
+    return {
+      delta: Math.round(INVEST * ret), points: sound ? WEIGHTS[2] : 0, maxPoints: WEIGHTS[2],
+      checks: [
+        { key: 'earnings', met: picked.eps > 0, values: { eps: picked.eps } },
+        { key: 'pe', met: picked.pe !== null && picked.pe <= 25, values: { pe: picked.pe, limit: 25 } },
+        { key: 'sound', met: sound, values: { pick: type, sound: spec.profitable } }
+      ],
+      quote: picked, return: ret
+    };
+  }
+
+  function optionResult(state, action) {
+    var spec = state.spec;
+    var contracts = action.contracts || 0;
+    var payoff = callPayoff(spec.expiry, STRIKE, spec.optionPremium, contracts);
+    var affordable = payoff.cost <= spec.optionLimit;
+    var points = contracts && affordable ? WEIGHTS[3] : 0;
+    return {
+      delta: payoff.pnl, points: points, maxPoints: WEIGHTS[3],
+      checks: [
+        { key: 'budget', met: affordable, values: { cost: payoff.cost, limit: spec.optionLimit } },
+        { key: 'expiry', met: contracts > 0, values: { expiry: spec.expiry, strike: STRIKE } },
+        { key: 'net', met: payoff.pnl > 0, values: { pnl: payoff.pnl, premium: payoff.cost } }
+      ],
+      payoff: payoff
+    };
+  }
+
+  function leverageResult(state, action) {
+    var spec = state.spec;
+    var margin = action.margin === undefined ? stake(state, 4) : action.margin;
+    var leverage = action.leverage || 0;
+    if (!leverage) {
+      return {
+        delta: 0, points: 5, maxPoints: WEIGHTS[4],
+        checks: [
+          { key: 'budget', met: true, values: { leverage: 0, cap: 2 } },
+          { key: 'margin', met: true, values: {} },
+          { key: 'liquidated', met: false, values: {} }
+        ]
+      };
+    }
+    var walk = marginPath(margin, leverage, [-0.03, spec.dip, spec.close]);
+    var withinBudget = leverage <= 2;
+    return {
+      delta: walk.pnl, points: withinBudget ? WEIGHTS[4] : 0, maxPoints: WEIGHTS[4],
+      checks: [
+        { key: 'budget', met: withinBudget, values: { leverage: leverage, cap: 2 } },
+        { key: 'margin', met: !walk.liquidated, values: { dip: spec.dip, equity: walk.equity } },
+        { key: 'liquidated', met: !walk.liquidated, values: { liquidated: walk.liquidated, close: spec.close } }
+      ],
+      walk: walk
+    };
+  }
+
+  function walletResult(state, action) {
+    var spec = state.spec;
+    var stakeAmount = stake(state, 5);
+    var secret = spec.walletCase === 'secret';
+    var type = action.type;
+    var delta = 0;
+    var points = 0;
+    var kept = true;
+    // The seed-phrase trap drains the small hot wallet; a bridged transfer drags the whole
+    // balance to a chain that does not exist.
+    if (type === 'share' || type === 'send') {
+      delta = -stakeAmount;
+      points = 0;
+      kept = false;
+    } else if (type === 'reject' || type === 'test') {
+      delta = type === 'test' ? -NETWORK_FEE : 0;
+      points = WEIGHTS[5];
     } else {
-      const wallet = Math.min(100000,Math.floor(S.cash/5));
-      if (spec.walletCase === 'secret') {
-        const safe = a.id !== 'wallet-share';
-        base.delta = safe ? 0 : -wallet;
-        base.points = safe ? 15 : 0;
-        check('未把助记词交给索取它的页面',safe);
-        base.title = safe ? '可疑请求被隔离，钱包资金保留' : '助记词泄露，模拟钱包被转走';
-        base.explanation = '助记词可恢复私钥和钱包控制权。把它交给页面会暴露钱包控制权，连接钱包或领取奖励不需要向网站提交助记词。游戏不会收集或连接真实钱包。';
-      } else {
-        const test = a.id === 'wallet-test', reject = a.id === 'wallet-reject';
-        base.delta = test ? -100 : reject ? 0 : -wallet;
-        base.points = test ? 15 : reject ? 8 : 0;
-        check('发送前核对收款网络',test || reject);
-        check('用小额试转验证到账后再继续',test);
-        base.title = test ? '网络已核对，小额试转确认到账' : reject ? '转账已取消，资金保留' : '网络不匹配，模拟转账无法正常入账';
-        base.explanation = '同一资产名称不代表同一转账网络。本关先改为收款方支持的网络，再支付 $1 模拟网络费完成试转。真实转账仍需核对地址、网络、代币合约及平台支持情况，小额试转也不能排除后续所有风险。';
-      }
-      base.details = [['本关模拟钱包金额',money(wallet)],['账户变动',signed(base.delta)]];
+      delta = 0;
+      points = 6;
     }
-    base.after = base.before + base.delta;
-    base.tags = ['K'+(S.index+1)+':' +(base.points === base.maxPoints ? 'follow':'violate'),'content:'+base.phase];
-    return base;
+    return {
+      delta: delta, points: points, maxPoints: WEIGHTS[5],
+      checks: [
+        { key: 'secret', met: kept, values: { case: spec.walletCase } },
+        { key: 'network', met: secret ? true : type === 'test', values: { case: spec.walletCase } },
+        { key: 'settled', met: points === WEIGHTS[5], values: { stake: stakeAmount } }
+      ],
+      stake: stakeAmount
+    };
   }
-  function observe(S) {
-    const spec = S.spec;
-    return {index:S.index,phase:phases[S.index],awaiting:S.awaiting,cash:S.cash,score:S.score,difficulty:spec.difficulty,
-      reserve:spec.reserve,stockCap:spec.stockCap,firstAsk:spec.firstAsk,askDepth:spec.askDepth,
-      limitBudget:spec.limitBudget,profitable:spec.profitable,optionLimit:spec.optionLimit,
-      optionPremium:spec.optionPremium,dip:spec.dip,walletCase:spec.walletCase,
-      lastPoints:S.result ? S.result.points : 0,outcome:S.outcome || 'playing'};
+
+  // Pure: returns what the choice would do, without touching the state.
+  function assess(state, action) {
+    var id = typeof action === 'string' ? action : action && action.id;
+    var found = stationActions(state).filter(function (item) { return item.id === id; })[0];
+    var chosen = found || action || {};
+    var outcome;
+    switch (state.index) {
+      case 0: outcome = allocationResult(state, chosen); break;
+      case 1: outcome = orderResult(state, chosen); break;
+      case 2: outcome = valuationResult(state, chosen); break;
+      case 3: outcome = optionResult(state, chosen); break;
+      case 4: outcome = leverageResult(state, chosen); break;
+      default: outcome = walletResult(state, chosen);
+    }
+    outcome.phase = PHASES[state.index];
+    outcome.action = id;
+    outcome.label = chosen.label || id;
+    outcome.before = state.cash;
+    outcome.after = state.cash + outcome.delta;
+    outcome.headroom = outcome.after - state.spec.floor;
+    return outcome;
   }
-  window.GAME_RULES = {
-    phases,weights,money,signed,orderBook,matchOrder,callPayoff,marginPath,companies,assess,
-    init:(_seed,tools)=>initWith(scenario(tools.rand)),
-    actions,
-    apply(S,a) {
-      S.reward = 0; S.events = [];
-      if (a.id === 'continue') {
-        if (S.index === 5) {
-          S.outcome = S.score >= 70 && S.cash > 0 ? 'won':'lost';
-          S.reward = S.outcome === 'won' ? 1:-1;
-          S.events = [{kind:S.outcome,cause:S.score>=70?'mandates-kept':'risk-boundaries'}];
-        } else {S.index++; S.phaseId = phases[S.index]; S.awaiting = false; S.result = null;}
-        return;
-      }
-      const result = assess(S,a);
-      S.cash = result.after; S.score += result.points; S.reward = result.points / 100;
-      // Compatibility fields consumed by the shared kernel's recent-run score display.
-      S.good = S.score;
-      S.records.push(result); S.result = result; S.awaiting = true;
-      S.events = [{kind:'settled',phase:result.phase,delta:result.delta,points:result.points}];
-    },
-    status:S=>S.outcome || 'playing',
-    progress:S=>S.outcome ? Number(S.outcome==='won') : (S.index + (S.awaiting?.8:0))/6,
-    phase:S=>phases[S.index],
-    tags:(S,a)=>a.id==='continue'?[]:assess(S,a).tags,
-    env:{
-      observe,
-      reward:S=>S.reward,
-      task:({difficulty},random)=>scenario(random,difficulty),
-      setup(S,task){Object.assign(S,initWith(task.spec));},
-      verify(S){return S.outcome ? {success:S.outcome==='won',outcome:S.outcome,score:S.score,metrics:{cash:S.cash,decisions:S.records.length}}:null;},
-      counterfactual(S){return [{...S,seed:((S.seed||1)^1)>>>0},{...S,spec:{...S.spec,expiry:S.spec.expiry+100,close:S.spec.close+.01}}];},
-    },
+
+  /* The one action per station that acts out the named misconception. Weak-but-honest
+   * options (wait, cash-only) are deliberately not tagged: a run that hesitates still learns. */
+  var BAIT = {
+    0: 'allocate-concentrated',
+    1: 'order-market',
+    3: 'call-5',
+    4: 'leverage-5'
   };
-}());
+
+  function misconception(state, index) {
+    if (index === 2) return 'buy-' + (state.spec.profitable === 'pine' ? 'nova' : 'pine');
+    if (index === 5) return state.spec.walletCase === 'secret' ? 'wallet-share' : 'wallet-send';
+    return BAIT[index];
+  }
+
+  function violates(state, action) {
+    var index = Math.min(state.index, PHASES.length - 1);
+    return (typeof action === 'string' ? action : action && action.id) === misconception(state, index);
+  }
+
+  function tags(state, action) {
+    if (state.outcome) return [];
+    var id = typeof action === 'string' ? action : action && action.id;
+    if (!id || id === 'continue') return [];
+    var index = Math.min(state.index, PHASES.length - 1);
+    return [(id === misconception(state, index) ? 'K' + (index + 1) + ':violate' : 'K' + (index + 1) + ':follow'),
+      'content:' + PHASES[index]];
+  }
+
+  /* ---------- flow ---------- */
+
+  function stamps(state) {
+    return state.records.filter(function (record) { return record.points === record.maxPoints; }).length;
+  }
+
+  function lose(state, cause, phase) {
+    if (phase) state.beat = phase;
+    state.outcome = 'lost';
+    state.cause = cause;
+    state.awaiting = false;
+    state.reward = -1;
+    state.events.push({ kind: 'lost', cause: cause, phase: phase });
+  }
+
+  function verdict(state) {
+    var tier = state.tier;
+    var sealed = stamps(state);
+    if (sealed >= tier.stamps && state.score >= tier.passScore && state.cash >= tier.floor) {
+      state.outcome = 'won';
+      state.cause = 'all-stamped';
+      state.reward = 1;
+      state.events.push({ kind: 'won', cause: 'all-stamped', phase: SETTLEMENT });
+      return;
+    }
+    lose(state, state.cash < tier.floor ? 'loss-limit' : 'mandates-missed', SETTLEMENT);
+  }
+
+  function apply(state, action) {
+    var id = typeof action === 'string' ? action : action && action.id;
+    var outcome = assess(state, action);
+    state.cash += outcome.delta;
+    state.score += outcome.points;
+    state.result = outcome;
+    state.awaiting = true;
+    state.records.push({
+      phase: outcome.phase, action: id, label: outcome.label,
+      points: outcome.points, maxPoints: outcome.maxPoints,
+      before: outcome.before, after: outcome.after, delta: outcome.delta,
+      checks: outcome.checks
+    });
+    state.index = Math.min(PHASES.length, state.index + 1);
+    state.beat = state.index >= PHASES.length ? SETTLEMENT : PHASES[state.index];
+    if (state.cash < state.spec.floor) { lose(state, 'loss-limit', outcome.phase); return state; }
+    if (state.index >= PHASES.length) verdict(state);
+    return state;
+  }
+
+  function status(state) {
+    return state.outcome || 'playing';
+  }
+
+  function progress(state) {
+    if (state.outcome === 'lost') return 0;
+    if (state.outcome === 'won') return 1;
+    return Math.min(0.99, Math.round((state.index / PHASES.length) * 1000) / 1000);
+  }
+
+  function phase(state) {
+    return state.beat || PHASES[state.index] || SETTLEMENT;
+  }
+
+  /* ---------- views ---------- */
+
+  function describe(state) {
+    var spec = state.spec;
+    var list = actions(state);
+    return {
+      phase: phase(state),
+      index: state.awaiting ? Math.max(0, state.index - 1) : Math.min(state.index, PHASES.length - 1),
+      next: state.index,
+      of: PHASES.length,
+      awaiting: state.awaiting,
+      cash: state.cash,
+      startCash: state.startCash,
+      score: state.score,
+      floor: spec.floor,
+      passScore: spec.passScore,
+      stamps: stamps(state),
+      needStamps: state.tier.stamps,
+      needScore: state.tier.passScore,
+      tier: state.tier.id,
+      actions: list,
+      spec: spec,
+      records: state.records,
+      result: state.result,
+      outcome: state.outcome,
+      cause: state.cause,
+      events: state.events,
+      active: status(state) === 'playing'
+    };
+  }
+
+  /* ---------- environment ---------- */
+
+  var env = {
+    task: function (descriptor, rand) {
+      return makeSpec(rand, descriptor && descriptor.difficulty);
+    },
+    setup: function (state, task) {
+      var spec = task && task.spec ? task.spec : makeSpec(function () { return 0.5; }, 1);
+      state.spec = spec;
+      state.tier = tierFor(spec.difficulty);
+      state.index = 0;
+      state.beat = PHASES[0];
+      state.awaiting = false;
+      state.cash = START_CASH;
+      state.score = 0;
+      state.result = null;
+      state.records = [];
+      state.events = [];
+      state.reward = 0;
+      state.outcome = null;
+      state.cause = null;
+    },
+    observe: function (state) {
+      var spec = state.spec;
+      return {
+        index: state.index,
+        phase: phase(state),
+        awaiting: state.awaiting,
+        cash: state.cash,
+        score: state.score,
+        difficulty: spec.difficulty,
+        reserve: spec.reserve,
+        stockCap: spec.stockCap,
+        firstAsk: spec.firstAsk,
+        askDepth: spec.askDepth,
+        limitBudget: spec.limitBudget,
+        profitable: spec.profitable,
+        optionLimit: spec.optionLimit,
+        optionPremium: spec.optionPremium,
+        dip: spec.dip,
+        walletCase: spec.walletCase,
+        floor: spec.floor,
+        passScore: spec.passScore,
+        lastPoints: state.result ? state.result.points : 0,
+        outcome: state.outcome || ''
+      };
+    },
+    toText: function (observation) {
+      return 'Station ' + (observation.index + 1) + ' of 6 (' + observation.phase + '), tier ' + observation.difficulty + '. ' +
+        'Cash ' + money(observation.cash) + ', risk line ' + money(observation.floor) +
+        ', score ' + observation.score + '/' + observation.passScore + '.';
+    },
+    verify: function (state) {
+      var outcome = state.outcome === 'won' ? 'won' : state.outcome === 'lost' ? 'lost' : 'playing';
+      return {
+        success: outcome === 'won', outcome: outcome, score: state.score,
+        metrics: { stamps: stamps(state), decisions: state.records.length }
+      };
+    },
+    // Two worlds that differ only in what the player cannot see: same visible observation.
+    counterfactual: function (state) {
+      var copy = function () { return JSON.parse(JSON.stringify(state)); };
+      var calm = copy();
+      var wild = copy();
+      calm.spec.expiry = 9600; calm.spec.close = -0.06;
+      wild.spec.expiry = 11400; wild.spec.close = 0.08;
+      calm.spec.hiddenReturnPine = -0.1; calm.spec.hiddenReturnNova = -0.12;
+      wild.spec.hiddenReturnPine = 0.09; wild.spec.hiddenReturnNova = 0.12;
+      return [{ state: calm }, { state: wild }];
+    }
+  };
+
+  var GAME_RULES = {
+    PHASES: PHASES,
+    phases: PHASES,
+    SETTLEMENT: SETTLEMENT,
+    WEIGHTS: WEIGHTS,
+    TIERS: TIERS,
+    tiers: TIERS,
+    START_CASH: START_CASH,
+    SHARES: SHARES,
+    LIMIT: LIMIT,
+    STRIKE: STRIKE,
+    INVEST: INVEST,
+    prices: prices,
+    money: money,
+    signed: signed,
+    tierFor: tierFor,
+    makeSpec: makeSpec,
+    earnings: earnings,
+    pe: pe,
+    quote: quote,
+    orderBook: orderBook,
+    matchOrder: matchOrder,
+    callPayoff: callPayoff,
+    marginPath: marginPath,
+    init: init,
+    stake: stake,
+    actions: actions,
+    stationActions: stationActions,
+    assess: assess,
+    tags: tags,
+    apply: apply,
+    status: status,
+    progress: progress,
+    phase: phase,
+    stamps: stamps,
+    describe: describe,
+    env: env
+  };
+
+  if (typeof window !== 'undefined') window.GAME_RULES = GAME_RULES;
+  if (typeof globalThis !== 'undefined' && !globalThis.GAME_RULES) globalThis.GAME_RULES = GAME_RULES;
+})();

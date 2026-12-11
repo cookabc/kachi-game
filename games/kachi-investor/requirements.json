@@ -58,14 +58,12 @@
         "seed": 1042,
         "script": [
           "allocate-balanced",
-          "continue",
-          "order-wait",
-          "continue",
+          "order-limit",
           "buy-pine",
-          "continue",
-          "call-1"
+          "call-1",
+          "leverage-2"
         ],
-        "expect": "s.result.payoff.maxLoss === s.spec.optionPremium * 100 && s.cash === 1000000 + s.records.reduce((n,r) => n + r.delta, 0)"
+        "expect": "s.records.length === 5 && s.cash === s.startCash + s.records.reduce((n, r) => n + r.delta, 0) && s.records[1].checks.find((c) => c.key === 'price').met && s.records[3].delta === Math.max(s.spec.expiry - 10000, 0) * 100 - s.spec.optionPremium * 100 && s.records[4].checks.find((c) => c.key === 'liquidated').met"
       }
     },
     {
