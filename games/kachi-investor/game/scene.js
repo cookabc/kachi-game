@@ -7,6 +7,8 @@
  * buildings at any viewport size.
  */
 
+import { seededRandom } from './env-runtime.mjs';
+
 const PLATE_URL = 'assets/market-town.png';
 
 // Where the painted buildings sit on the plate (u, v in 0..1 of the image).
@@ -17,7 +19,7 @@ const ANCHORS = {
 };
 
 // Station 0..5 → the building the commission points at, and the lantern colour.
-const STATIONS = [
+const STATION_LOOK = [
   { anchor: 'broker', tint: [246, 214, 138] },
   { anchor: 'exchange', tint: [238, 196, 132] },
   { anchor: 'exchange', tint: [238, 196, 132] },
@@ -55,18 +57,10 @@ const COINS = [
 // the page and the street would look like it ignored the stamp.
 const BURST_AT = [0.86, 0.44];
 
-function rng(seed) {
-  let state = seed >>> 0;
-  return () => {
-    state = (state * 1664525 + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
-}
-
 export function createStreet(canvas, { onFirstPaint } = {}) {
   const ctx = canvas.getContext('2d', { alpha: false });
   const plate = new Image();
-  const random = rng(20261211);
+  const random = seededRandom(20261211);
   const motes = Array.from({ length: MOTES }, () => ({
     u: random(), v: 0.35 + random() * 0.62, r: 1.4 + random() * 3,
     speed: 0.03 + random() * 0.05, phase: random() * Math.PI * 2, alpha: 0.22 + random() * 0.32,
@@ -145,7 +139,7 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     g.fillStyle = vig;
     g.fillRect(0, 0, width, height);
     // Paper grain: a fixed dot layer keeps large areas from reading as flat colour.
-    const grain = rng(7);
+    const grain = seededRandom(7);
     g.fillStyle = 'rgba(255, 249, 232, 0.05)';
     for (let i = 0; i < 2600; i += 1) {
       g.fillRect(Math.floor(grain() * width), Math.floor(grain() * height), 2, 2);
@@ -178,7 +172,7 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
   function lantern(t) {
     // The station lantern breathes: a warm halo marks the stop the commission points at,
     // so the eye finds the building before it reads a word.
-    const spec = STATIONS[station % STATIONS.length];
+    const spec = STATION_LOOK[station % STATION_LOOK.length];
     const [ax, ay] = point(ANCHORS[spec.anchor]);
     const [r, g, b] = spec.tint;
     const pulse = reducedMotion() ? 0.62 : 0.44 + 0.32 * Math.sin(t * 2.4);
@@ -409,7 +403,7 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
   return {
     point,
     setStation(next) {
-      station = Math.max(0, Math.min(STATIONS.length - 1, Number(next) || 0));
+      station = Math.max(0, Math.min(STATION_LOOK.length - 1, Number(next) || 0));
     },
     stamp() {
       burstAt = performance.now();

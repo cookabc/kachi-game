@@ -13,15 +13,6 @@ const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[c]));
 
-const STATIONS = [
-  { kicker: '第 1 站 · 经纪小屋', title: '先给钱找几个口袋' },
-  { kicker: '第 2 站 · 交易柜台', title: '别被报价晃了眼' },
-  { kicker: '第 3 站 · 公司信箱', title: '这家公司真赚钱吗' },
-  { kicker: '第 4 站 · 期权工坊', title: '涨了，为什么没赚' },
-  { kicker: '第 5 站 · 杠杆站台', title: '坐哪一排过山车' },
-  { kicker: '第 6 站 · 数字金库', title: '谁在敲你的钱包' }
-];
-
 const CHECK_TEXT = {
   pockets: '三个口袋都放了钱',
   reserve: '现金口袋不低于风险线备用金',
@@ -55,88 +46,128 @@ if (params.get('fast') === '1') document.documentElement.dataset.fast = '1';
 const money = (cents) => R.money(cents);
 const sign = (cents) => R.signed(cents);
 
+/* zh-CN is the only language this build ships, so the copy books under game/i18n stay
+ * small: one chip label per stop and the owl's lines. They are loaded at boot so those
+ * strings have a single home instead of a second copy inline in this file. */
+const COPY = { route: [], character: { ready: '', stations: [], receipt: '', won: '', lostLimit: '', lostMissed: '' } };
+
+/* The goal in one line, built from the observation so the tier's own numbers show. */
+const goalLine = (S) => `盖章 ${S.needStamps} 站，得分过 ${S.passScore} 分线。`;
+
 /* ---------- commission copy ---------- */
 
-function requirement(S) {
-  const s = S.spec;
-  switch (S.index) {
-    case 0: return `现金留够 ${money(s.reserve)}。单股最多 ${money(s.stockCap)}。三个口袋都要有钱。`;
-    case 1: return `买单要 30 股，每股不超过 ${money(s.limitBudget)}。只用看得见的卖盘成交。`;
-    case 2: return '只买赚钱、市盈率 25 倍以内的公司。最多投 $1,000.00。';
-    case 3: return `买 1 张看涨，每张 100 股，行权价 $100。票钱别超过 ${money(s.optionLimit)}。`;
-    case 4: return `途中可能跌 ${Math.round(Math.abs(s.dip) * 100)}%。杠杆不超过 2 倍，别让清算提前请你下车。`;
-    default: return s.walletCase === 'secret'
-      ? '有人举着领奖牌子，要你的 12 个单词。守住钱包，处理这条请求。'
-      : '转账页写网络 A，对方只收网络 B。先核对网络，再小额试转。';
-  }
-}
+/* One row per stop, matching the rows in game/rules.js. Each row owns the copy for where
+   the commission is handed over, what the stop asks for, the evidence on the shelf, the
+   note under each ticket and the further reading. Every number printed here comes from
+   the public observation or from GAME_RULES, so a rules change cannot leave the page
+   saying the old thing. */
+const TOTAL_POINTS = R.WEIGHTS.reduce((sum, weight) => sum + weight, 0);
 
-function evidence(S) {
-  const s = S.spec;
-  switch (S.index) {
-    case 0:
-      return `<div class="row"><span>手上的钱</span><b>${money(S.cash)}</b></div>`
-        + `<div class="row"><span>风险线</span><b>${money(s.floor)}</b></div>`
-        + '<p class="fine">宽基是一篮子公司，单股只有一家。现金不涨也不跌。</p>';
-    case 1: {
-      const book = R.orderBook(s);
-      return `<table class="book"><caption>柜台上挂着的卖盘</caption><thead><tr><th>卖价</th><th>可卖</th></tr></thead><tbody>`
-        + book.map((row) => `<tr><td>${money(row.price)}</td><td>${row.qty} 股</td></tr>`).join('')
-        + '</tbody></table><p class="fine">收盘价 $100.60，只用来结算这次买入。</p>';
-    }
-    case 2:
-      return ['pine', 'nova'].map((id) => {
-        const q = R.quote(s, id);
-        return `<div class="row"><span>${id === 'pine' ? '青松工业' : '星河科技'}</span>`
-          + `<b>股价 ${money(q.price)}</b><span>每股赚 ${money(q.eps)}</span>`
-          + `<span>${q.pe ? q.pe + ' 倍' : '亏损'}</span></div>`;
-      }).join('') + '<p class="fine">市盈率 = 股价 ÷ 每股收益。亏损的公司算不出倍数。</p>';
-    case 3:
-      return `<div class="row"><span>行权价</span><b>$100.00</b></div>`
-        + `<div class="row"><span>每股票钱</span><b>${money(s.optionPremium)}</b></div>`
-        + `<div class="row"><span>票钱预算</span><b>${money(s.optionLimit)}</b></div>`
-        + '<p class="fine">到期低于行权价，这张票就作废；票钱就是最大损失。</p>';
-    case 4:
-      return `<div class="row"><span>保证金</span><b>${money(R.stake(S, 4))}</b></div>`
-        + `<div class="row"><span>维持保证金</span><b>名义仓位的 5%</b></div>`
-        + `<div class="row"><span>盘中压力</span><b>${Math.round(s.dip * 100)}%</b></div>`
-        + '<p class="fine">先跌后收盘。跌到维持线以下，仓位当场关掉。</p>';
-    default:
-      return s.walletCase === 'secret'
-        ? '<p class="ask">「请提交助记词，验证领奖资格。」</p><p class="fine">这是外部页面在索取钱包秘密。热钱包里放着 $600.00。</p>'
-        : '<div class="row"><span>页面写的网络</span><b>网络 A</b></div><div class="row"><span>对方只收</span><b>网络 B</b></div><p class="fine">同名币不等于同一条链。试转只需 $1.00。</p>';
-  }
-}
-
-function ticketNote(S, action) {
-  const s = S.spec;
-  switch (S.index) {
-    case 0:
+const STOPS = [
+  {
+    kicker: '第 1 站 · 经纪小屋',
+    title: '先给钱找几个口袋',
+    source: { label: 'Investopedia：分散投资', href: 'https://www.investopedia.com/terms/d/diversification.asp' },
+    requirement: (S) => `现金留够 ${money(S.spec.reserve)}。单股最多 ${money(S.spec.stockCap)}。三个口袋都要有钱。`,
+    evidence: (S) => `<div class="row"><span>手上的钱</span><b>${money(S.cash)}</b></div>`
+      + `<div class="row"><span>风险线</span><b>${money(S.spec.floor)}</b></div>`
+      + '<p class="fine">宽基是一篮子公司，单股只有一家。现金不涨也不跌。</p>',
+    note: (S, action) => {
       if (action.type === 'balanced') {
         return `宽基 ${money(action.etf)} · 单股 ${money(action.stock)} · 现金 ${money(S.cash - action.etf - action.stock)}`;
       }
       return action.type === 'concentrated'
         ? `单股 ${money(action.stock)} · 现金 ${money(S.cash - action.stock)}`
         : `现金 ${money(S.cash)} · 这次不参与涨跌`;
-    case 1:
-      return action.type === 'limit' ? `30 股 · 每股最多 ${money(s.limitBudget)} · 没成交就撤单`
-        : action.type === 'market' ? '30 股 · 从最便宜的卖单开始吃' : '不挂单 · 钱留在账户里';
-    case 2: {
-      const q = action.quote;
-      return q ? `股价 ${money(q.price)} · 每股赚 ${money(q.eps)}` : '两家都先不买 · 钱留在账户里';
-    }
-    case 3:
-      return action.contracts ? `${action.contracts} 张 · 票钱 ${money(s.optionPremium * 100 * action.contracts)}` : '不买票 · 一分钱不花';
-    case 4:
-      return action.leverage ? `保证金 ${money(action.margin)} · 名义 ${money(action.margin * action.leverage)}` : '不开仓 · 站在站台看';
-    default:
+    },
+  },
+  {
+    kicker: '第 2 站 · 交易柜台',
+    title: '别被报价晃了眼',
+    source: { label: 'Investopedia：限价单', href: 'https://www.investopedia.com/terms/l/limitorder.asp' },
+    requirement: (S) => `买单要 ${R.SHARES} 股，每股不超过 ${money(S.spec.limitBudget)}。只用看得见的卖盘成交。`,
+    evidence: (S) => {
+      const book = R.orderBook(S.spec);
+      return '<table class="book"><caption>柜台上挂着的卖盘</caption><thead><tr><th>卖价</th><th>可卖</th></tr></thead><tbody>'
+        + book.map((row) => `<tr><td>${money(row.price)}</td><td>${row.qty} 股</td></tr>`).join('')
+        + `</tbody></table><p class="fine">收盘价 ${money(R.CLOSE)}，只用来结算这次买入。</p>`;
+    },
+    note: (S, action) => (action.type === 'limit' ? `${R.SHARES} 股 · 每股最多 ${money(S.spec.limitBudget)} · 没成交就撤单`
+      : action.type === 'market' ? `${R.SHARES} 股 · 从最便宜的卖单开始吃` : '不挂单 · 钱留在账户里'),
+  },
+  {
+    kicker: '第 3 站 · 公司信箱',
+    title: '这家公司真赚钱吗',
+    source: { label: 'Investopedia：市盈率', href: 'https://www.investopedia.com/terms/p/price-earningsratio.asp' },
+    requirement: () => `只买赚钱、市盈率 25 倍以内的公司。最多投 ${money(R.INVEST)}。`,
+    evidence: (S) => ['pine', 'nova'].map((id) => {
+      const q = R.quote(S.spec, id);
+      return `<div class="row"><span>${id === 'pine' ? '青松工业' : '星河科技'}</span>`
+        + `<b>股价 ${money(q.price)}</b><span>每股赚 ${money(q.eps)}</span>`
+        + `<span>${q.pe ? q.pe + ' 倍' : '亏损'}</span></div>`;
+    }).join('') + '<p class="fine">市盈率 = 股价 ÷ 每股收益。亏损的公司算不出倍数。</p>',
+    note: (S, action) => (action.quote
+      ? `股价 ${money(action.quote.price)} · 每股赚 ${money(action.quote.eps)}`
+      : '两家都先不买 · 钱留在账户里'),
+  },
+  {
+    kicker: '第 4 站 · 期权工坊',
+    title: '涨了，为什么没赚',
+    source: { label: 'Investopedia：看涨期权', href: 'https://www.investopedia.com/terms/c/calloption.asp' },
+    requirement: (S) => `买 1 张看涨，每张 ${R.CONTRACTS} 股，行权价 ${money(R.STRIKE)}。票钱别超过 ${money(S.spec.optionLimit)}。`,
+    evidence: (S) => `<div class="row"><span>行权价</span><b>${money(R.STRIKE)}</b></div>`
+      + `<div class="row"><span>每股票钱</span><b>${money(S.spec.optionPremium)}</b></div>`
+      + `<div class="row"><span>票钱预算</span><b>${money(S.spec.optionLimit)}</b></div>`
+      + '<p class="fine">到期低于行权价，这张票就作废；票钱就是最大损失。</p>',
+    note: (S, action) => (action.contracts
+      ? `${action.contracts} 张 · 票钱 ${money(S.spec.optionPremium * R.CONTRACTS * action.contracts)}`
+      : '不买票 · 一分钱不花'),
+  },
+  {
+    kicker: '第 5 站 · 杠杆站台',
+    title: '坐哪一排过山车',
+    source: { label: 'Investopedia：保证金交易', href: 'https://www.investopedia.com/terms/m/margin.asp' },
+    requirement: (S) => `途中可能跌 ${Math.round(Math.abs(S.spec.dip) * 100)}%。杠杆不超过 ${R.MAX_LEVERAGE} 倍，别让清算提前请你下车。`,
+    evidence: (S) => `<div class="row"><span>保证金</span><b>${money(R.stake(S, R.LEVERAGE))}</b></div>`
+      + `<div class="row"><span>维持保证金</span><b>名义仓位的 ${Math.round(R.MAINTENANCE * 100)}%</b></div>`
+      + `<div class="row"><span>盘中压力</span><b>${Math.round(S.spec.dip * 100)}%</b></div>`
+      + '<p class="fine">先跌后收盘。跌到维持线以下，仓位当场关掉。</p>',
+    note: (S, action) => (action.leverage
+      ? `保证金 ${money(action.margin)} · 名义 ${money(action.margin * action.leverage)}`
+      : '不开仓 · 站在站台看'),
+  },
+  {
+    kicker: '第 6 站 · 数字金库',
+    title: '谁在敲你的钱包',
+    source: { label: 'Investopedia：私钥', href: 'https://www.investopedia.com/terms/p/private-key.asp' },
+    requirement: (S) => (S.spec.walletCase === 'secret'
+      ? '有人举着领奖牌子，要你的 12 个单词。守住钱包，处理这条请求。'
+      : '转账页写网络 A，对方只收网络 B。先核对网络，再小额试转。'),
+    evidence: (S) => (S.spec.walletCase === 'secret'
+      ? `<p class="ask">「请提交助记词，验证领奖资格。」</p><p class="fine">这是外部页面在索取钱包秘密。热钱包里放着 ${money(R.HOT_WALLET)}。</p>`
+      : `<div class="row"><span>页面写的网络</span><b>网络 A</b></div><div class="row"><span>对方只收</span><b>网络 B</b></div>`
+        + `<p class="fine">同名币不等于同一条链。试转只需 ${money(R.NETWORK_FEE)}。</p>`),
+    note: (S, action) => {
       if (action.type === 'reject') return '关掉页面 · 不给任何秘密';
       if (action.type === 'share') return '交出 12 个单词 · 热钱包会被清空';
-      if (action.type === 'test') return '核对网络后试转 · 手续费 $1.00';
+      if (action.type === 'test') return `核对网络后试转 · 手续费 ${money(R.NETWORK_FEE)}`;
       if (action.type === 'send') return '按页面网络转走全部余额';
       return '先不动钱 · 再核对一遍';
-  }
+    },
+  },
+];
+
+const stopAt = (S) => STOPS[Math.max(0, Math.min(STOPS.length - 1, S.index))];
+
+function requirement(S) { return stopAt(S).requirement(S); }
+
+function evidence(S) {
+  const stop = stopAt(S);
+  return `${stop.evidence(S)}<p class="fine source">延伸阅读：<a href="${stop.source.href}" `
+    + 'target="_blank" rel="noopener noreferrer">' + `${esc(stop.source.label)} ↗</a></p>`;
 }
+
+function ticketNote(S, action) { return stopAt(S).note(S, action); }
 
 /* ---------- receipts ---------- */
 
@@ -146,7 +177,7 @@ const VIGNETTE = {
   0: '50% 32.5%', 1: '18% 33.5%', 2: '18% 33.5%', 3: '50% 32.5%', 4: '18% 33.5%', 5: '83% 33.5%',
 };
 function vignetteMarkup(index) {
-  const focus = VIGNETTE[Math.max(0, Math.min(5, index))];
+  const focus = VIGNETTE[Math.max(0, Math.min(STOPS.length - 1, index))];
   return '<figure class="vignette" aria-hidden="true">'
     + `<img src="assets/market-town.png" alt="" style="object-position:${focus}"></figure>`;
 }
@@ -171,7 +202,7 @@ function receiptMarkup(S) {
   const r = S.result;
   const id = r.action;
   return `<div class="sheet-copy"><div class="stamp-card" data-ga-confirmed="${esc(id)}">`
-    + `<p class="kicker">第 ${Math.min(6, S.records.length)} 站 · 委托回执</p>`
+    + `<p class="kicker">第 ${Math.min(STOPS.length, S.records.length)} 站 · 委托回执</p>`
     + `<h2>${esc(receiptTitle(S, r))}</h2>`
     + `<p class="ledger"><span>资金变动</span><b class="${r.delta < 0 ? 'down' : r.delta > 0 ? 'up' : ''}">${sign(r.delta)}</b></p>`
     + receiptBody(S, r)
@@ -183,30 +214,31 @@ function receiptMarkup(S) {
 
 function endingMarkup(S) {
   const won = S.outcome === 'won';
-  const recap = S.records.map((r, i) => `<li><span>${STATIONS[i].title}</span><b>${r.points}/${r.maxPoints}</b><i>${sign(r.delta)}</i></li>`).join('');
+  const recap = S.records.map((r, i) => `<li><span>${STOPS[i].title}</span><b>${r.points}/${r.maxPoints}</b><i>${sign(r.delta)}</i></li>`).join('');
   return `<div class="sheet-copy"><p class="kicker">本局结算</p><h2>${won ? '六站走完，回执都盖了章。' : '这趟没过关，原因写在下面。'}</h2>`
-    + `<p class="ledger"><span>委托得分</span><b>${S.score} / 100</b></p>`
+    + `<p class="ledger"><span>委托得分</span><b>${S.score} / ${TOTAL_POINTS}</b></p>`
     + `<p class="ledger"><span>盖章</span><b>${R.stamps(S)} / ${S.needStamps} 站</b></p>`
     + `<p class="ledger"><span>手上的钱</span><b>${money(S.cash)}</b></p>`
+    + `<p class="fine">过关要盖章 ${S.needStamps} 站、得分不低于 ${S.passScore}、钱袋不低于 ${money(S.floor)}。</p>`
     + `<p class="fine" data-ga-cause>${won
       ? '这一趟的章盖齐了，钱袋一直在风险线上。'
       : S.cause === 'loss-limit' ? '钱袋跌破风险线，这趟只能收摊，后面的站没有机会再走。' : '盖章不够或分数没到线，六站委托没有全部守住。'}</p>`
     + `<ol class="recap">${recap}</ol>`
     + '<div class="ending-actions"><button class="go" type="button" id="retry-same">重玩这一局 ↻</button>'
     + '<button class="go ghost" type="button" id="retry-next">换一个情景 →</button></div></div>'
-    + vignetteMarkup(5);
+    + vignetteMarkup(STOPS.length - 1);
 }
 
 /* ---------- paint ---------- */
 
 function routeMarkup(S) {
-  return STATIONS.map((station, i) => {
+  return STOPS.map((station, i) => {
     const record = S.records[i];
     const done = record ? record.points === record.maxPoints : false;
     const visited = !!record;
-    const current = !S.outcome && i === (S.awaiting ? Math.min(5, S.index) : S.index);
+    const current = !S.outcome && i === (S.awaiting ? Math.min(STOPS.length - 1, S.index) : S.index);
     return `<li class="stop ${done ? 'done' : visited ? 'missed' : ''} ${current ? 'now' : ''}"${current ? ' aria-current="step"' : ''}>`
-      + `<span aria-hidden="true">${done ? '✓' : visited ? '−' : i + 1}</span>${station.kicker.split('· ')[1]}</li>`;
+      + `<span aria-hidden="true">${done ? '✓' : visited ? '−' : i + 1}</span>${esc(COPY.route[i] || station.kicker.split('· ')[1])}</li>`;
   }).join('');
 }
 
@@ -295,7 +327,7 @@ function render() {
   stashBack();
 
   $('capital').textContent = money(S.cash);
-  $('score').textContent = `${S.score} / 100`;
+  $('score').textContent = `${S.score} / ${TOTAL_POINTS}`;
   $('floor').textContent = money(S.floor);
   $('route').innerHTML = routeMarkup(K.S);
   $('scenario-label').textContent = `本局情景 ${seed} · 中文`;
@@ -312,21 +344,25 @@ function render() {
     if (back && slot) slot.append(back);
     tickets.innerHTML = '';
     tickets.hidden = true;
-    if (street) street.setStation(5);
+    if (street) street.setStation(R.WALLET);
   } else if (S.awaiting) {
     board.innerHTML = receiptMarkup(K.S);
     tickets.hidden = false;
     tickets.innerHTML = ticketsMarkup(K.S, S.actions, true);
     if (street) street.setStation(Math.max(0, S.index - 1));
   } else {
-    board.innerHTML = `<div class="sheet-copy"><p class="kicker">${STATIONS[S.index].kicker}</p><h2>${STATIONS[S.index].title}</h2>`
-      + '<p class="goal-line" data-ga-goal>六站全部盖章，把 100 分拿满。</p>'
+    const stop = stopAt(S);
+    board.innerHTML = `<div class="sheet-copy"><p class="kicker">${stop.kicker}</p><h2>${stop.title}</h2>`
+      + `<p class="goal-line" data-ga-goal>${esc(goalLine(S))}</p>`
       + `<p class="requirement">${esc(requirement(K.S))}</p><div class="evidence">${evidence(K.S)}</div></div>`
       + vignetteMarkup(S.index);
     tickets.hidden = false;
     tickets.innerHTML = ticketsMarkup(K.S, S.actions, false);
     if (street) street.setStation(S.index);
   }
+  document.querySelectorAll('[data-ga-goal]').forEach((node) => {
+    if (!node.closest('#commission')) node.textContent = goalLine(S);
+  });
 
   // A stamp marks a decision just made, so the street answers the click itself; the
   // opening frame only records where we are and leaves the confetti alone.
@@ -358,11 +394,12 @@ function ticketsMarkup(S, list, next) {
 }
 
 function speech(S, ready) {
-  if (ready) return '本局共六站，全部盖章才算过关。';
-  if (S.outcome === 'won') return '六站都盖章了。钱袋也一直在风险线上。';
-  if (S.outcome === 'lost') return S.cause === 'loss-limit' ? '钱袋跌破风险线，这趟只能收摊。' : '没盖章的站太多，下趟再补。';
-  if (S.awaiting) return '回执看过了，就去下一站。';
-  return ['先分口袋，再看牌价。', '先看卖盘，再决定怎么下单。', '赚钱是估值的底子。', '涨了，也可能还没赚回票钱。', '反弹来之前，仓位可能已经没了。', '守好秘密，也核对网络。'][S.index];
+  const C = COPY.character;
+  if (ready) return C.ready;
+  if (S.outcome === 'won') return C.won;
+  if (S.outcome === 'lost') return S.cause === 'loss-limit' ? C.lostLimit : C.lostMissed;
+  if (S.awaiting) return C.receipt;
+  return C.stations[S.index] || STOPS[Math.min(S.index, STOPS.length - 1)].title;
 }
 
 function focusNext() {
@@ -413,9 +450,16 @@ function boot() {
 }
 
 try {
-  const response = await fetch('../ga.json');
-  if (!response.ok) throw new Error('游戏清单加载失败');
-  const manifest = await response.json();
+  const load = async (path) => {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(`语料加载失败：${path}`);
+    return response.json();
+  };
+  const [manifest, locale, character] = await Promise.all([
+    load('../ga.json'), load('./i18n/zh-CN.json'), load('./i18n/character.zh-CN.json')
+  ]);
+  COPY.route = locale.route.slice();
+  COPY.character = character;
   runtime = createRuntime(manifest, { id: manifest.id, version: manifest.version },
     (def, reset) => { K = window.GAKernel(def, reset); return K; }, R);
   K.on((event, act) => { if (event === 'step' && act) owReaction(act.id); lastKey = ''; render(); });

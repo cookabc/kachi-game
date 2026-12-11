@@ -36,6 +36,7 @@ harness/kits/genre-templates/*/qa/subsets/
 # local-only outputs
 registry.preview.json
 exports/
+/work/
 .venv/
 __pycache__/
 *.pyc

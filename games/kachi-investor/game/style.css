@@ -200,6 +200,10 @@ body:not(.painted) .plate { opacity: 0; }
 .evidence .row > b { font-size: 20px; font-variant-numeric: tabular-nums; }
 .ask { font-size: 20px; font-weight: 700; padding: 2px 0 2px 12px; border-left: 6px solid var(--edge); }
 .fine { font-size: 18px; line-height: 1.5; color: var(--ink-soft); }
+/* Each shelf ends on one short public source; the footer dialog lists the full set. */
+.evidence .source { margin: 0; }
+.evidence .source a { color: inherit; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+
 .book { width: 100%; border-collapse: collapse; font-size: 19px; font-variant-numeric: tabular-nums; }
 .book caption { text-align: left; font-size: 18px; font-weight: 700; color: var(--ink-soft); padding-bottom: 4px; }
 .book th, .book td { text-align: left; padding: 5px 8px; border-bottom: 1px dashed rgba(18, 51, 47, 0.22); }
@@ -512,7 +516,9 @@ body > [data-ga-flow-controls] > button[hidden] { display: none; }
     justify-self: start;
     padding: 10px 12px;
   }
-  .brief .sheet-copy { column-count: 2; column-gap: 26px; }
+  /* Two columns belong to the closing report. A normal brief keeps one column, or a
+     211px column stacks the requirement a few characters per line. */
+  .brief.solo .sheet-copy { column-count: 2; column-gap: 26px; }
   .brief .vignette { max-height: none; height: 100%; }
   .brief h2 { font-size: 35px; }
   .brief .kicker { font-size: 20px; }
@@ -605,7 +611,7 @@ body > [data-ga-flow-controls] > button[hidden] { display: none; }
 
 /* ---------- phone: one readable column inside a 390 x 844 window ---------- */
 @media (max-width: 760px) {
-  .street { padding: 6px 10px 10px; gap: 8px; }
+  .street { padding: 6px 10px 10px; gap: 6px; }
   .brand { padding: 4px 8px; gap: 8px; }
   .brand-mark { width: 30px; height: 30px; font-size: 18px; border-radius: 8px; }
   .hud h1 { font-size: 20px; line-height: 1.2; }
@@ -617,7 +623,7 @@ body > [data-ga-flow-controls] > button[hidden] { display: none; }
   .stats dd { font-size: 18px; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .stop { padding: 3px 5px; gap: 5px; font-size: 18px; line-height: 1.2; }
   .stop span { width: 20px; height: 20px; font-size: 18px; }
-  .brief { padding: 8px 9px; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .brief { padding: 6px 9px; grid-template-columns: minmax(0, 1fr); gap: 6px; }
   /* One column on a phone: the window rides above the receipt so the checks get the
      full width of the sheet instead of wrapping beside a 132 px picture. */
   .brief .vignette { grid-column: 1; grid-row: 1; max-height: 80px; }
@@ -628,11 +634,12 @@ body > [data-ga-flow-controls] > button[hidden] { display: none; }
   .brief .sheet-copy { grid-column: 1; grid-row: 2; }
   .kicker { font-size: 18px; line-height: 1.2; }
   .brief h2, .stamp-card h2 { font-size: 22px; line-height: 1.25; }
-  /* The goal line keeps its ink on paper here: a filled chip that wraps to two short
-     lines would be mostly empty, and the ready card already states the goal in full. */
-  .brief .goal-line { display: block; width: auto; padding: 0; color: var(--ink); background: none; border-radius: 0; }
+  /* The sheet spends its pixels on type: the goal line and the requirement sit tight so
+     the brief and all three tickets share the phone screen. */
+  .brief .goal-line { margin-top: 4px; }
+  .brief h2 { margin-top: 2px; }
   .figures { margin-top: 6px; }
-  .requirement { margin-top: 6px; padding: 8px 10px; font-size: 19px; line-height: 1.35; }
+  .requirement { margin-top: 4px; padding: 5px 10px; font-size: 19px; line-height: 1.35; }
   /* The header already carries cash and risk line, so the phone sheet drops the
      repeated figures and spends the height on the tickets. */
   .evidence { display: none; }
@@ -682,12 +689,20 @@ html[data-fast="1"] .ticket, html[data-fast="1"] .go { transition: none; }
 }
 
 /* ---------- goal line ---------- */
+/* In the brief the goal is one more line of the commission; the filled chip is for the
+   opening card, where it carries the goal on its own. */
 .goal-line {
+  margin-top: 8px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.ready .goal-line {
   display: inline-block;
   margin-top: 6px;
   padding: 4px 10px;
   font-size: 18px;
-  font-weight: 700;
   color: var(--paper);
   background: var(--deep);
   border-radius: 8px;

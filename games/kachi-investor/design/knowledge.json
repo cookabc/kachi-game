@@ -15,7 +15,7 @@
       "dependsOn": [],
       "misconceptionSource": "hypothesised",
       "mechanic": "在第 1 站提交交易操作，资金和委托得分由同一共享规则结算。",
-      "verification": "tools/rules.test.mjs — money is conserved",
+      "verification": "scripts/kachi-investor/rules.test.mjs — money is conserved",
       "jurisdiction": "Synthetic USD teaching simulation",
       "asOf": "2026-12-10"
     },
@@ -31,7 +31,7 @@
       "dependsOn": [],
       "misconceptionSource": "hypothesised",
       "mechanic": "在第 2 站提交交易操作，资金和委托得分由同一共享规则结算。",
-      "verification": "tools/rules.test.mjs — limit matching",
+      "verification": "scripts/kachi-investor/rules.test.mjs — limit matching",
       "jurisdiction": "Synthetic USD teaching simulation",
       "asOf": "2026-12-10"
     },
@@ -47,7 +47,7 @@
       "dependsOn": [],
       "misconceptionSource": "hypothesised",
       "mechanic": "在第 3 站提交交易操作，资金和委托得分由同一共享规则结算。",
-      "verification": "tools/rules.test.mjs — positive earnings",
+      "verification": "scripts/kachi-investor/rules.test.mjs — positive earnings",
       "jurisdiction": "Synthetic USD teaching simulation",
       "asOf": "2026-12-10"
     },
@@ -63,7 +63,7 @@
       "dependsOn": [],
       "misconceptionSource": "hypothesised",
       "mechanic": "在第 4 站提交交易操作，资金和委托得分由同一共享规则结算。",
-      "verification": "tools/rules.test.mjs — long call expiry",
+      "verification": "scripts/kachi-investor/rules.test.mjs — long call expiry",
       "jurisdiction": "Synthetic USD teaching simulation",
       "asOf": "2026-12-10"
     },
@@ -79,7 +79,7 @@
       "dependsOn": [],
       "misconceptionSource": "hypothesised",
       "mechanic": "在第 5 站提交交易操作，资金和委托得分由同一共享规则结算。",
-      "verification": "tools/rules.test.mjs — liquidation happens",
+      "verification": "scripts/kachi-investor/rules.test.mjs — liquidation happens",
       "jurisdiction": "Synthetic USD teaching simulation",
       "asOf": "2026-12-10"
     },
@@ -95,7 +95,7 @@
       "dependsOn": [],
       "misconceptionSource": "hypothesised",
       "mechanic": "在第 6 站提交交易操作，资金和委托得分由同一共享规则结算。",
-      "verification": "tools/rules.test.mjs — seed-phrase request",
+      "verification": "scripts/kachi-investor/rules.test.mjs — seed-phrase request",
       "jurisdiction": "Synthetic USD teaching simulation",
       "asOf": "2026-12-10"
     }

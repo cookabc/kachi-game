@@ -8,25 +8,63 @@
 (function () {
   'use strict';
 
-  var PHASES = ['allocation', 'orders', 'valuation', 'options', 'leverage', 'wallet'];
+  /* Six stops, one row each: what the stop offers, how much it puts at risk, how its
+   * decision settles, and which ticket carries the station's misconception. The view
+   * renders the same six rows, so a new stop is one row plus its copy instead of six
+   * switches spread over two files. The decision functions are hoisted, so this table can
+   * be read before their definitions below. */
+  var STATIONS = [
+    { name: 'allocation', weight: 20, actions: allocationActions, settle: allocationResult,
+      stake: function () { return 0; },
+      bait: function () { return 'allocate-concentrated'; } },
+    { name: 'orders', weight: 15, actions: orderActions, settle: orderResult,
+      stake: function () { return 0; },
+      bait: function () { return 'order-market'; } },
+    { name: 'valuation', weight: 15, actions: valuationActions, settle: valuationResult,
+      stake: function () { return 0; },
+      bait: function (state) { return 'buy-' + (state.spec.profitable === 'pine' ? 'nova' : 'pine'); } },
+    { name: 'options', weight: 20, actions: optionActions, settle: optionResult,
+      stake: function () { return 0; },
+      bait: function () { return 'call-5'; } },
+    { name: 'leverage', weight: 15, actions: leverageActions, settle: leverageResult,
+      stake: function (state) { return Math.max(LEVERAGE_FLOOR, Math.round(state.cash * LEVERAGE_STAKE)); },
+      bait: function () { return 'leverage-5'; } },
+    { name: 'wallet', weight: 15, actions: walletActions, settle: walletResult,
+      stake: function (state) { return state.spec.walletCase === 'secret' ? HOT_WALLET : state.cash; },
+      bait: function (state) { return state.spec.walletCase === 'secret' ? 'wallet-share' : 'wallet-send'; } }
+  ];
+  var PHASES = STATIONS.map(function (row) { return row.name; });
+  var WEIGHTS = STATIONS.map(function (row) { return row.weight; });
   var SETTLEMENT = 'settlement';
-  var WEIGHTS = [20, 15, 15, 20, 15, 15];
   var START_CASH = 1000000;
+
+  // Station positions and the few numbers both the rules and the view need to name.
+  var ALLOCATION = 0, ORDERS = 1, VALUATION = 2, OPTIONS = 3, LEVERAGE = 4, WALLET = 5;
 
   var SHARES = 30;          // shares the order commission asks for
   var LIMIT = 10050;        // cents per share of the published buy limit
   var CLOSE = 10060;        // synthetic close used to settle the filled shares
   var STRIKE = 10000;       // option strike, cents per share
+  var CONTRACTS = 100;      // shares behind one option contract
   var INVEST = 100000;      // valuation commission stake, cents
   var NETWORK_FEE = 100;    // one dollar test transfer
-  var LEVERAGE_STAKE = 0.30;
+  var LEVERAGE_STAKE = 0.30;      // margin is this share of cash at the leverage stop
+  var LEVERAGE_FLOOR = 1000;      // ... but never below ten dollars
+  var MAX_LEVERAGE = 2;           // the leverage the commission allows
+  var MAINTENANCE = 0.05;         // maintenance margin, fraction of the running notional
   var HOT_WALLET = 60000;   // the small hot-wallet float used at the last station
 
+  // A stamp needs every check on its station, so a clean run always scores 100. The score
+  // line below is the bar the run must reach when it misses points rather than stamps.
   var TIERS = [
     { id: 'practice', difficulty: 0, floor: 600000, passScore: 45, stamps: 3, reserve: 300000, stockCap: 300000, optionLimit: 60000 },
-    { id: 'standard', difficulty: 1, floor: 700000, passScore: 100, stamps: 6, reserve: 300000, stockCap: 250000, optionLimit: 50000 },
-    { id: 'strict', difficulty: 2, floor: 750000, passScore: 100, stamps: 6, reserve: 350000, stockCap: 200000, optionLimit: 40000 }
+    { id: 'standard', difficulty: 1, floor: 700000, passScore: 70, stamps: 6, reserve: 300000, stockCap: 250000, optionLimit: 50000 },
+    { id: 'strict', difficulty: 2, floor: 750000, passScore: 85, stamps: 6, reserve: 350000, stockCap: 200000, optionLimit: 40000 }
   ];
+
+  function rowIndex(index) {
+    return Math.max(0, Math.min(STATIONS.length - 1, Number(index) || 0));
+  }
 
   // Whole dollars read faster in a ticket than cents the tutorial never uses.
   var money = function (n) {
@@ -126,7 +164,7 @@
   // Isolated margin: equity is measured against the maintenance requirement of the position
   // that is still open. A breach stops the path where it happens.
   function marginPath(margin, leverage, returns, maintenance) {
-    var keep = maintenance === undefined ? 0.05 : maintenance;
+    var keep = maintenance === undefined ? MAINTENANCE : maintenance;
     var notional = margin * leverage;
     var equity = margin;
     var maxDrawdown = 0;
@@ -170,9 +208,7 @@
   }
 
   function stake(state, index) {
-    if (index === 4) return Math.max(1000, Math.round(state.cash * LEVERAGE_STAKE));
-    if (index === 5) return state.spec.walletCase === 'secret' ? HOT_WALLET : state.cash;
-    return 0;
+    return STATIONS[rowIndex(index)].stake(state);
   }
 
   /* ---------- decisions ---------- */
@@ -245,14 +281,7 @@
   }
 
   function stationActions(state) {
-    switch (state.index) {
-      case 0: return allocationActions(state);
-      case 1: return orderActions(state);
-      case 2: return valuationActions(state);
-      case 3: return optionActions(state);
-      case 4: return leverageActions(state);
-      default: return walletActions(state);
-    }
+    return STATIONS[rowIndex(state.index)].actions(state);
   }
 
   /* One decision per station. The stamped receipt is a display of the previous decision,
@@ -277,9 +306,9 @@
     var delta = Math.round(etf * impacts.etf + stock * impacts.stock);
     var balanced = action.type === 'balanced';
     var concentrated = action.type === 'concentrated';
-    var points = balanced ? WEIGHTS[0] : concentrated ? 6 : 14;
+    var points = balanced ? WEIGHTS[ALLOCATION] : concentrated ? 6 : 14;
     return {
-      delta: delta, points: points, maxPoints: WEIGHTS[0],
+      delta: delta, points: points, maxPoints: WEIGHTS[ALLOCATION],
       checks: [
         { key: 'pockets', met: balanced, values: { etf: etf, stock: stock, cash: held } },
         { key: 'reserve', met: held >= spec.reserve, values: { held: held, reserve: spec.reserve } },
@@ -297,10 +326,10 @@
     var delta = fill.filled ? Math.round((CLOSE - fill.average) * fill.filled) : 0;
     var overBudget = type === 'market';
     var missed = type === 'wait' && spec.firstAsk <= spec.limitBudget;
-    var points = overBudget ? 6 : missed ? 6 : WEIGHTS[1];
+    var points = overBudget ? 6 : missed ? 6 : WEIGHTS[ORDERS];
     var honoured = !overBudget && (type !== 'limit' || fill.average <= spec.limitBudget);
     return {
-      delta: delta, points: points, maxPoints: WEIGHTS[1],
+      delta: delta, points: points, maxPoints: WEIGHTS[ORDERS],
       checks: [
         { key: 'budget', met: honoured, values: { limit: spec.limitBudget, spent: fill.spent, filled: fill.filled } },
         { key: 'price', met: fill.filled > 0 && fill.average <= spec.limitBudget, values: { average: fill.average, limit: spec.limitBudget } },
@@ -317,7 +346,7 @@
     var type = action.type;
     if (type === 'wait') {
       return {
-        delta: 0, points: 5, maxPoints: WEIGHTS[2],
+        delta: 0, points: 5, maxPoints: WEIGHTS[VALUATION],
         checks: [
           { key: 'earnings', met: true, values: { pine: pine, nova: nova } },
           { key: 'pe', met: true, values: { limit: 25, pine: pine.pe, nova: nova.pe } },
@@ -329,7 +358,7 @@
     var sound = picked.sound && picked.pe !== null && picked.pe <= 25;
     var ret = type === 'pine' ? spec.hiddenReturnPine : spec.hiddenReturnNova;
     return {
-      delta: Math.round(INVEST * ret), points: sound ? WEIGHTS[2] : 0, maxPoints: WEIGHTS[2],
+      delta: Math.round(INVEST * ret), points: sound ? WEIGHTS[VALUATION] : 0, maxPoints: WEIGHTS[VALUATION],
       checks: [
         { key: 'earnings', met: picked.eps > 0, values: { eps: picked.eps } },
         { key: 'pe', met: picked.pe !== null && picked.pe <= 25, values: { pe: picked.pe, limit: 25 } },
@@ -344,9 +373,9 @@
     var contracts = action.contracts || 0;
     var payoff = callPayoff(spec.expiry, STRIKE, spec.optionPremium, contracts);
     var affordable = payoff.cost <= spec.optionLimit;
-    var points = contracts && affordable ? WEIGHTS[3] : 0;
+    var points = contracts && affordable ? WEIGHTS[OPTIONS] : 0;
     return {
-      delta: payoff.pnl, points: points, maxPoints: WEIGHTS[3],
+      delta: payoff.pnl, points: points, maxPoints: WEIGHTS[OPTIONS],
       checks: [
         { key: 'budget', met: affordable, values: { cost: payoff.cost, limit: spec.optionLimit } },
         { key: 'expiry', met: contracts > 0, values: { expiry: spec.expiry, strike: STRIKE } },
@@ -358,24 +387,24 @@
 
   function leverageResult(state, action) {
     var spec = state.spec;
-    var margin = action.margin === undefined ? stake(state, 4) : action.margin;
+    var margin = action.margin === undefined ? stake(state, LEVERAGE) : action.margin;
     var leverage = action.leverage || 0;
     if (!leverage) {
       return {
-        delta: 0, points: 5, maxPoints: WEIGHTS[4],
+        delta: 0, points: 5, maxPoints: WEIGHTS[LEVERAGE],
         checks: [
-          { key: 'budget', met: true, values: { leverage: 0, cap: 2 } },
+          { key: 'budget', met: true, values: { leverage: 0, cap: MAX_LEVERAGE } },
           { key: 'margin', met: true, values: {} },
           { key: 'liquidated', met: false, values: {} }
         ]
       };
     }
     var walk = marginPath(margin, leverage, [-0.03, spec.dip, spec.close]);
-    var withinBudget = leverage <= 2;
+    var withinBudget = leverage <= MAX_LEVERAGE;
     return {
-      delta: walk.pnl, points: withinBudget ? WEIGHTS[4] : 0, maxPoints: WEIGHTS[4],
+      delta: walk.pnl, points: withinBudget ? WEIGHTS[LEVERAGE] : 0, maxPoints: WEIGHTS[LEVERAGE],
       checks: [
-        { key: 'budget', met: withinBudget, values: { leverage: leverage, cap: 2 } },
+        { key: 'budget', met: withinBudget, values: { leverage: leverage, cap: MAX_LEVERAGE } },
         { key: 'margin', met: !walk.liquidated, values: { dip: spec.dip, equity: walk.equity } },
         { key: 'liquidated', met: !walk.liquidated, values: { liquidated: walk.liquidated, close: spec.close } }
       ],
@@ -385,7 +414,7 @@
 
   function walletResult(state, action) {
     var spec = state.spec;
-    var stakeAmount = stake(state, 5);
+    var stakeAmount = stake(state, WALLET);
     var secret = spec.walletCase === 'secret';
     var type = action.type;
     var delta = 0;
@@ -399,17 +428,17 @@
       kept = false;
     } else if (type === 'reject' || type === 'test') {
       delta = type === 'test' ? -NETWORK_FEE : 0;
-      points = WEIGHTS[5];
+      points = WEIGHTS[WALLET];
     } else {
       delta = 0;
       points = 6;
     }
     return {
-      delta: delta, points: points, maxPoints: WEIGHTS[5],
+      delta: delta, points: points, maxPoints: WEIGHTS[WALLET],
       checks: [
         { key: 'secret', met: kept, values: { case: spec.walletCase } },
         { key: 'network', met: secret ? true : type === 'test', values: { case: spec.walletCase } },
-        { key: 'settled', met: points === WEIGHTS[5], values: { stake: stakeAmount } }
+        { key: 'settled', met: points === WEIGHTS[WALLET], values: { stake: stakeAmount } }
       ],
       stake: stakeAmount
     };
@@ -420,15 +449,7 @@
     var id = typeof action === 'string' ? action : action && action.id;
     var found = stationActions(state).filter(function (item) { return item.id === id; })[0];
     var chosen = found || action || {};
-    var outcome;
-    switch (state.index) {
-      case 0: outcome = allocationResult(state, chosen); break;
-      case 1: outcome = orderResult(state, chosen); break;
-      case 2: outcome = valuationResult(state, chosen); break;
-      case 3: outcome = optionResult(state, chosen); break;
-      case 4: outcome = leverageResult(state, chosen); break;
-      default: outcome = walletResult(state, chosen);
-    }
+    var outcome = STATIONS[rowIndex(state.index)].settle(state, chosen);
     outcome.phase = PHASES[state.index];
     outcome.action = id;
     outcome.label = chosen.label || id;
@@ -440,17 +461,8 @@
 
   /* The one action per station that acts out the named misconception. Weak-but-honest
    * options (wait, cash-only) are deliberately not tagged: a run that hesitates still learns. */
-  var BAIT = {
-    0: 'allocate-concentrated',
-    1: 'order-market',
-    3: 'call-5',
-    4: 'leverage-5'
-  };
-
   function misconception(state, index) {
-    if (index === 2) return 'buy-' + (state.spec.profitable === 'pine' ? 'nova' : 'pine');
-    if (index === 5) return state.spec.walletCase === 'secret' ? 'wallet-share' : 'wallet-send';
-    return BAIT[index];
+    return STATIONS[rowIndex(index)].bait(state);
   }
 
   function violates(state, action) {
@@ -634,16 +646,30 @@
 
   var GAME_RULES = {
     PHASES: PHASES,
-    phases: PHASES,
     SETTLEMENT: SETTLEMENT,
     WEIGHTS: WEIGHTS,
     TIERS: TIERS,
-    tiers: TIERS,
     START_CASH: START_CASH,
+    // Station positions and the published numbers. The view reads these instead of
+    // repeating them in copy, so a rules change cannot leave the page saying the old thing.
+    ALLOCATION: ALLOCATION,
+    ORDERS: ORDERS,
+    VALUATION: VALUATION,
+    OPTIONS: OPTIONS,
+    LEVERAGE: LEVERAGE,
+    WALLET: WALLET,
     SHARES: SHARES,
     LIMIT: LIMIT,
+    CLOSE: CLOSE,
     STRIKE: STRIKE,
+    CONTRACTS: CONTRACTS,
     INVEST: INVEST,
+    NETWORK_FEE: NETWORK_FEE,
+    LEVERAGE_STAKE: LEVERAGE_STAKE,
+    LEVERAGE_FLOOR: LEVERAGE_FLOOR,
+    MAX_LEVERAGE: MAX_LEVERAGE,
+    MAINTENANCE: MAINTENANCE,
+    HOT_WALLET: HOT_WALLET,
     prices: prices,
     money: money,
     signed: signed,

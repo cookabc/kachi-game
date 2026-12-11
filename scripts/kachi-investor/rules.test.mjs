@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath} from 'node:url';
-import { createRuntime } from '../../games/kachi-investor/game/env-runtime.mjs';
+import { createRuntime, seededRandom as seeded } from '../../games/kachi-investor/game/env-runtime.mjs';
 import { act } from '../../games/kachi-investor/agents/informed.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../games/kachi-investor');
@@ -19,15 +19,6 @@ const kernel = () => context.window.GAKernel(R);
 const runtime = (identity = { id: manifest.id, version: manifest.version }) =>
   createRuntime(manifest, identity, (def, reset) => context.window.GAKernel(def, reset), R);
 const json = (value) => JSON.parse(JSON.stringify(value));
-const seeded = (seed) => {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let mixed = Math.imul(state ^ (state >>> 15), state | 1);
-    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
-  };
-};
 const ledger = (state) => 1000000 + state.records.reduce((sum, record) => sum + record.delta, 0);
 const stamps = (state) => state.records.filter((record) => record.points === record.maxPoints).length;
 
@@ -204,7 +195,7 @@ test('every mandate decides the outcome: breaking exactly one station loses the 
 });
 
 test('random play almost never wins, and careless play is lost later in the trip', () => {
-  const beats = [...R.phases, 'settlement'];
+  const beats = [...R.PHASES, 'settlement'];
   const hazard = Object.fromEntries(beats.map((beat) => [beat, { entered: 0, died: 0 }]));
   let wins = 0;
   const episodes = 600;
@@ -289,16 +280,18 @@ test('difficulty tiers: the easy tier passes on partial stamps, the standard tie
   assert.equal(result.score, 94);
   assert.equal(result.metrics.stamps, 5);
   assert.equal(result.success, true, 'five stamps pass the easy tier');
-  assert.ok(R.tiers[0].passScore <= 94 && R.tiers[0].passScore < 100, 'the easy tier passes on a partial score');
-  assert.ok(R.tiers[0].stamps < 6, 'the easy tier passes on partial stamps');
-  assert.equal(R.tiers[0].stamps, 3);
-  assert.equal(R.tiers[1].passScore, 100);
-  assert.equal(R.tiers[2].passScore, 100);
+  assert.ok(R.TIERS[0].passScore <= 94 && R.TIERS[0].passScore < 100, 'the easy tier passes on a partial score');
+  assert.ok(R.TIERS[0].stamps < 6, 'the easy tier passes on partial stamps');
+  assert.equal(R.TIERS[0].stamps, 3);
+  assert.ok(R.TIERS[0].passScore < R.TIERS[1].passScore && R.TIERS[1].passScore <= R.TIERS[2].passScore,
+    'the score line climbs with difficulty');
+  assert.equal(R.TIERS[1].passScore, 70);
+  assert.equal(R.TIERS[2].passScore, 85);
   const standard = runtime({ id: manifest.id, version: manifest.version + '-standard' });
   standard.reset({ seed: 400001, split: 'heldout', difficulty: 1, scenario: 'commissions' });
-  assert.equal(standard.observe().passScore, 100);
+  assert.equal(standard.observe().passScore, 70);
   assert.equal(standard.observe().floor > easy.observe().floor, true);
-  assert.equal(R.tiers[2].floor > R.tiers[1].floor && R.tiers[1].floor > R.tiers[0].floor, true, 'the risk line rises with difficulty');
+  assert.equal(R.TIERS[2].floor > R.TIERS[1].floor && R.TIERS[1].floor > R.TIERS[0].floor, true, 'the risk line rises with difficulty');
 });
 
 test('public observations show the risk line and pass score, and leak no hidden price, seed or RNG state', () => {
@@ -310,7 +303,7 @@ test('public observations show the risk line and pass score, and leak no hidden 
     assert.equal(hidden in observation, false, `${hidden} must stay private`);
   }
   assert.equal(observation.floor, 700000);
-  assert.equal(observation.passScore, 100);
+  assert.equal(observation.passScore, 70);
   const leak = env.leakCheck();
   assert.deepEqual(leak, { pass: true, variants: 2, leaks: [] });
 });
