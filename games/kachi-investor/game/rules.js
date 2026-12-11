@@ -35,6 +35,8 @@
   ];
   var PHASES = STATIONS.map(function (row) { return row.name; });
   var WEIGHTS = STATIONS.map(function (row) { return row.weight; });
+  /* The run-history row in ga-kernel.js prints `good / target`, so the game keeps both current. */
+  var TOTAL_POINTS = WEIGHTS.reduce(function (sum, weight) { return sum + weight; }, 0);
   var SETTLEMENT = 'settlement';
   var START_CASH = 1000000;
 
@@ -199,7 +201,7 @@
       startCash: START_CASH,
       score: 0,
       good: 0,
-      target: 100,
+      target: TOTAL_POINTS,
       result: null,
       records: [],
       events: [],
@@ -514,6 +516,7 @@
     var outcome = assess(state, action);
     state.cash += outcome.delta;
     state.score += outcome.points;
+    state.good = state.score;
     state.result = outcome;
     state.awaiting = true;
     state.records.push({
@@ -589,6 +592,8 @@
       state.awaiting = false;
       state.cash = START_CASH;
       state.score = 0;
+      state.good = 0;
+      state.target = TOTAL_POINTS;
       state.result = null;
       state.records = [];
       state.events = [];

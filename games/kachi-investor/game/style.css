@@ -555,6 +555,14 @@ body > [data-ga-flow-controls] > button[hidden] { display: none; }
     position: static; grid-column: 1; grid-row: 4; align-self: end;
     max-width: none; bottom: auto;
   }
+  /* The opening card is taller than its grid row on a laptop, so it centres in the window
+     and keeps its heading on screen instead of hanging off the top edge. */
+  .street > .ready {
+    position: fixed; inset: 12px; margin: auto; z-index: 6;
+    width: min(620px, 92vw); height: max-content;
+    max-height: calc(100svh - 24px); overflow: auto;
+    align-self: auto; justify-self: auto;
+  }
 }
 
 /* ---------- one column: tablet and phone ---------- */

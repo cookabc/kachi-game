@@ -52,7 +52,9 @@ const sign = (cents) => R.signed(cents);
 const COPY = { route: [], character: { ready: '', stations: [], receipt: '', won: '', lostLimit: '', lostMissed: '' } };
 
 /* The goal in one line, built from the observation so the tier's own numbers show. */
-const goalLine = (S) => `盖章 ${S.needStamps} 站，得分过 ${S.passScore} 分线。`;
+/* The pass test has three legs in game/rules.js, so the line names all three: a newcomer who
+   only reads "stamps + score" misses that the money bag can still sink the run. */
+const goalLine = (S) => `盖章 ${S.needStamps} 站，得分过 ${S.passScore} 分线，钱袋不跌破 ${money(S.floor)} 风险线。`;
 
 /* ---------- commission copy ---------- */
 
@@ -103,11 +105,11 @@ const STOPS = [
     evidence: (S) => ['pine', 'nova'].map((id) => {
       const q = R.quote(S.spec, id);
       return `<div class="row"><span>${id === 'pine' ? '青松工业' : '星河科技'}</span>`
-        + `<b>股价 ${money(q.price)}</b><span>每股赚 ${money(q.eps)}</span>`
+        + `<b>股价 ${money(q.price)}</b><span>每股盈利（EPS）${money(q.eps)}</span>`
         + `<span>${q.pe ? q.pe + ' 倍' : '亏损'}</span></div>`;
-    }).join('') + '<p class="fine">市盈率 = 股价 ÷ 每股收益。亏损的公司算不出倍数。</p>',
+    }).join('') + '<p class="fine">市盈率 = 股价 ÷ 每股盈利（EPS）。亏损的公司算不出倍数。</p>',
     note: (S, action) => (action.quote
-      ? `股价 ${money(action.quote.price)} · 每股赚 ${money(action.quote.eps)}`
+      ? `股价 ${money(action.quote.price)} · 每股盈利（EPS）${money(action.quote.eps)}`
       : '两家都先不买 · 钱留在账户里'),
   },
   {

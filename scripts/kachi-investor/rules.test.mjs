@@ -146,6 +146,22 @@ test('reset is deterministic, snapshots continue exactly, and the informed polic
   }
 });
 
+test('the run history reads a live score: good and target follow the trip', () => {
+  const total = R.WEIGHTS.reduce((sum, weight) => sum + weight, 0);
+  for (const seed of [1, 1042, 100000]) {
+    const k = kernel();
+    k.api.reset(seed);
+    assert.equal(k.api.state().good, 0, 'a fresh trip starts at zero');
+    assert.equal(k.api.state().target, total, 'the history denominator is the whole rubric');
+    while (k.api.status() === 'playing') {
+      k.api.step(act({ observation: R.env.observe(k.S), legal: k.api.legalActions() }));
+      // ga-kernel.js prints `good / target` from the state it is handed, so the mirror cannot lag.
+      assert.equal(k.api.state().good, k.api.state().score, 'history score mirrors the commission score');
+    }
+    assert.equal(k.api.state().good, 100, 'a clean trip reaches the full rubric');
+  }
+});
+
 test('256 seeded scenarios: the informed policy wins in six rule actions and never touches the risk line', () => {
   for (let seed = 100000; seed < 100256; seed++) {
     const k = kernel();

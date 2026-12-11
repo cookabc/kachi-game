@@ -14,7 +14,7 @@ npm run dev
 
 此包使用系统中文字体和本地素材，不依赖远程字体或真实交易服务。需要通过 HTTP 服务器打开，因为页面会读取同包 ga.json；直接双击 file:// 不受支持。
 
-本地完整规则测试：`npm run test:kachi`（19 项）。自动检查（打开、确定性、可读性、i18n、交互、动效、美术密排、复盘、难度、平衡、规则决定胜负）已全部通过；整体结论仍未通过，因为规格评审还有 10 项没评审，且下列四项需要真人或独立评审：
+本地完整规则测试：`npm run test:kachi`（20 项）。自动检查（打开、确定性、可读性、i18n、交互、动效、美术密排、复盘、难度、平衡、规则决定胜负）已全部通过；整体结论仍未通过：规格评审、新手上手试玩与首屏评审的结论都与具体构建指纹绑定，本轮改了开场文案后旧结论失效，需要重做。下列四条命令对应的就是这些仍需外部评审的项：
 
 ```sh
 node harness/cli/ga.mjs session review games/kachi-investor --host manual   # R1–R11 的评审结论
@@ -24,6 +24,12 @@ node harness/cli/ga.mjs trust games/kachi-investor                          # �
 ```
 
 上面四条命令要在完整的 Game-Anything 仓库里运行；独立导出包不含 `harness/`，按文末的静态服务方式打开即可游玩。
+
+盲测包由 `ga session blind --out` 生成，包内 `ga.json` 只写 id、version 和 entry；游戏启动要读 `env` 声明，所以打包后先把本包的 `env` 块补进盲测包，再用静态服务试一局确认能开局：
+
+```sh
+node -e "const fs=require('fs');const p='/var/tmp/kachi-blind-pack/ga.json';const r=JSON.parse(fs.readFileSync('games/kachi-investor/ga.json'));const b=JSON.parse(fs.readFileSync(p));b.env=r.env;fs.writeFileSync(p,JSON.stringify(b,null,2))"
+```
 
 人类试玩意见与自动测试分开记录。
 
