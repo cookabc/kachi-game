@@ -56,6 +56,32 @@ async function landscape(page, size, compact) {
   assert.equal(await page.evaluate(() => window.__GA__.snapshot().outcome), 'won', size);
 }
 
+async function shortEnding(page, size, width) {
+  for (const outcome of ['won', 'lost']) {
+    for (let i = 0; i < 6; i++) {
+      const args = await page.evaluate(() => ({
+        observation: window.__GA__.env.observe(), legal: window.__GA__.legalActions(),
+      }));
+      const action = outcome === 'lost' && i === 5 ? 'wallet-send' : act(args);
+      await page.tap(`[data-ga-action="${action}"]`);
+    }
+    const context = size + ' ' + outcome;
+    assert.equal(await page.evaluate(() => window.__GA__.snapshot().outcome), outcome);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    if (width >= 360 || outcome === 'won') {
+      await visible(page, '.recap button', 6, context);
+      await visible(page, '.ending-actions button', 3, context);
+    }
+    if (outcome === 'won') {
+      if (width >= 360) await visible(page, '#letter-open, #mission', 2, context);
+      await page.tap('.recap button[data-compare="1"]');
+      await page.waitForSelector('#compare[open]');
+      await page.tap('#compare-close');
+      await page.tap('#retry-same');
+    }
+  }
+}
+
 async function pauseFocus(page) {
   await page.tap('[data-ga-action="allocate-balanced"]');
   const snapshot = () => page.evaluate(() => window.__GA__.snapshot());
@@ -106,6 +132,7 @@ try {
       await page.locator('#route').scrollIntoViewIfNeeded();
       await visible(page, '.stop', 6, size);
       if (width === 390) await pauseFocus(page);
+      else await shortEnding(page, size, width);
     }
     console.log(size, 'navigation passed');
   }
