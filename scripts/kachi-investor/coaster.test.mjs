@@ -27,7 +27,46 @@ async function walk(seed, choice) {
   await tap('[data-compare="4"]');
 }
 
+// Running through the opening immediately would hide mixed clock origins.
+// Leave the invitation open and pause mid-run before opening the comparison.
+async function delayedStart() {
+  const screen = await browser.newPage({ viewport: { width:375, height:667 }, locale:'zh-CN' });
+  const epoch = Date.UTC(2026, 0, 1);
+  await screen.clock.install({ time: epoch });
+  await screen.clock.pauseAt(epoch + 60000);
+  try {
+    await screen.goto(url.href);
+    await screen.waitForFunction(() => window.__GA__ != null, null, { polling:50, timeout:5000 });
+    const click = selector => screen.evaluate(s => document.querySelector(s).click(), selector);
+    const stage = () => screen.getAttribute('.ride [aria-pressed=true]', 'data-stage');
+    await screen.clock.fastForward(15000);
+    await click('[data-ga-ui=start]');
+    await click('#pause');
+    await screen.clock.fastForward(45000);
+    await click('[data-ga-ui=resume]');
+    for (let i = 0; i < 4; i++) {
+      const args = await screen.evaluate(() => ({
+        observation: window.__GA__.env.observe(), legal: window.__GA__.legalActions(),
+      }));
+      await click('[data-ga-action="' + act(args) + '"]');
+    }
+    await click('[data-ga-action=leverage-5]');
+    await click('[data-compare="4"]');
+    assert.equal(await stage(), '0');
+    const car = screen.locator('.ride .car').first();
+    const start = await car.getAttribute('transform');
+    await screen.clock.runFor(650);
+    assert.notEqual(await car.getAttribute('transform'), start, 'car stayed parked after waiting on the invitation and pause menu');
+    for (const [ms, expected] of [[550,'1'], [1100,'2'], [1100,'3']]) {
+      await screen.clock.runFor(ms);
+      assert.equal(await stage(), expected);
+    }
+    console.log('After 15s on the invitation and 45s paused, cars move by 650ms and finish by 3400ms');
+  } finally { await screen.close(); }
+}
+
 try {
+  await delayedStart();
   await walk(1042,'leverage-5');
   const before = await snapshot();
   const chosen = before.result.walk;

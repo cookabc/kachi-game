@@ -142,7 +142,9 @@ export function mountRide(panel, results, copy) {
     if (instant()) return show(stage === last ? 0 : stage + 1);
     playing = true;
     run.textContent = copy.pause;
-    const at = performance.now();
+    // The kernel subtracts time on the invitation and in the pause menu
+    // from animation-frame timestamps. Start on that same clock.
+    const at = window.GAPlayTime?.() ?? performance.now();
     const advance = now => {
       const elapsed = Math.max(0, now - at);
       const i = start + Math.floor(elapsed / 1100);
