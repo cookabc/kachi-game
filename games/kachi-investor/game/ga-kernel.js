@@ -464,8 +464,30 @@
     translate();
 
     const allowed = '[data-ga-ui="start"], [data-ga-ui="pause"], [data-ga-ui="resume"], [data-ga-ui="reset"], [data-ga-locale-switch], #mute, #sound, .toggles';
+    // A sheet that announces aria-modal owns the keyboard: Tab cycles its own controls
+    // instead of walking the street that is dimmed behind it.
+    function cycle(event, sheet) {
+      const items = [...sheet.querySelectorAll('button, input, a[href], [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => !el.disabled && el.offsetParent !== null);
+      if (!items.length) return false;
+      const active = document.activeElement;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const target = !sheet.contains(active) ? (event.shiftKey ? last : first)
+        : event.shiftKey && active === first ? last
+          : !event.shiftKey && active === last ? first : null;
+      if (!target) return false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      target.focus({ preventScroll: true });
+      return true;
+    }
     function gate(event) {
       const state = root.dataset.gaState;
+      if (event.type === 'keydown' && event.key === 'Tab') {
+        const sheet = state === 'paused' ? menu : state === 'ready' ? ready : null;
+        if (sheet && cycle(event, sheet)) return;
+      }
       const control = event.target.closest?.(allowed);
       let action;
       if (event.type === 'keydown' && !event.ctrlKey && !event.metaKey && !event.altKey) {

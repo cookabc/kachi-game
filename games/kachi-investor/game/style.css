@@ -781,3 +781,11 @@ html[data-fast="1"] .ticket, html[data-fast="1"] .go { transition: none; }
   background: var(--deep);
   border-radius: 8px;
 }
+
+/* ---------- keyboard ring ---------- */
+/* A ticket and a pad carry a panel shadow of their own, which outranks the base
+   `:focus-visible` shadow, so a Tab onto the second ticket looked exactly like the first.
+   The ring is an inset outline instead: the ticket scroller cannot clip it, and it stays
+   distinguishable from the yellow ring that marks a recommended ticket. */
+:focus-visible { outline: 3px solid #103034; outline-offset: -5px; }
+.go:not(.ghost):focus-visible { outline-color: #fff8e6; }

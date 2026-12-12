@@ -406,7 +406,10 @@ function render() {
   document.body.dataset.phase = S.phase;
   document.body.classList.toggle('ended', Boolean(S.outcome));
   parkOwl();
-  if (!ready && !S.outcome) focusNext();
+  // The pause sheet is a modal: it keeps the keyboard until play resumes, so a repaint must
+  // not hand focus back to the street's tickets behind the dimmer.
+  const paused = document.documentElement.dataset.gaState === 'paused';
+  if (!ready && !paused && !S.outcome) focusNext();
 }
 
 function ticketsMarkup(S, list) {
