@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "clips": [
+    {
+      "actor": "azhi",
+      "states": ["idle", "stamp", "miss", "brake", "win", "empty", "loss", "gift"],
+      "facing": "front-left",
+      "viewBox": [0, 0, 200, 184],
+      "pivots": { "head": [100, 121], "wingLocal": [54, 133], "body": [100, 153], "stamp": [38, 145], "letter": [66, 145] },
+      "source": ["game/azhi.js", "game/azhi.css"],
+      "license": "own"
+    },
+    {
+      "actor": "coaster",
+      "states": ["ride", "stopped"],
+      "facing": "right",
+      "viewBox": [0, 0, 420, 178],
+      "pivots": { "carRailContact": [0, 0] },
+      "source": ["game/coaster.js", "game/coaster.css"],
+      "license": "own"
+    },
+    {
+      "actor": "network",
+      "states": ["empty"],
+      "facing": "right",
+      "viewBox": [0, 0, 112, 53],
+      "pivots": { "coin": [35, 27], "barrier": [57, 27] },
+      "source": ["game/reactions.js", "game/reactions.css"],
+      "license": "own"
+    }
+  ]
+}

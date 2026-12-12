@@ -10,10 +10,11 @@
 
 - **操作**　点击、触屏或用 Tab 选票，Enter 或空格提交。Esc 暂停或继续。暂停菜单可以换编号重开。
 - **回执**　得分看有没有按委托办，盈亏看这趟行情。点「换张票看」可以用当时的钱袋和行情试算另两张票，不改成绩。
+- **过山车**　第五站交票后，点「看过山车」。按下「低谷」瞧瞧哪辆车停住了，再看「尾盘」里两辆车各剩多少钱。没上车也能看，结算单里点第五站就能再坐一趟。
 - **复盘**　结算时逐站点开对照。最近五局保存在本机浏览器，禁止本地存储时只在当前页面内保留。
 - **来信**　过关后点阿知或来信。帮面包坊挂一张限价单，给灯塔调出回本价，再替邮局寄一枚测试币。办砸了可以再试，不扣分也不花钱。
 - **集邮**　换个情景，下一家来信。重玩本局会收到同一封信。从开场的「集邮册」可以接着拆信，也可以重玩。每家保留最新一封，三枚邮票集齐就能拿到「金牌邮差」称号。
-- **声音**　音效默认关闭，点击「音效关」可开启。盖章、漏章、过关和收摊各有短音，静音时照样能从回执读懂。画面跟随系统的减少动态效果偏好。
+- **声音**　音效默认关闭，点击「音效关」可开启。急刹车、硬币落地、信纸翻动和邮戳落下各有声音。静音时看阿知的动作和回执就能跟上。开启系统的减少动态效果后，过山车改为手动选站。
 
 | 委托 | 至少盖章 | 最低分 | 风险线 |
 | --- | ---: | ---: | ---: |
@@ -25,7 +26,7 @@
 
 ## 导出和验证
 
-`npm run build` 从交付白名单生成两个版本。直接双击 `exports/kachi-investor.html` 就能离线玩。需要静态托管时使用 `exports/kachi-investor/`，入口为 `game/index.html`。线上阅读链接需要联网，游戏本身无需外部服务。
+`npm run build` 从交付白名单生成两个版本。直接双击 `exports/kachi-investor.html` 就能离线玩。需要静态托管时使用 `exports/kachi-investor/`，打开根目录的 `index.html`。这个入口只需再请求两张插画，适合并发连接数有限的小型服务器。Game-Anything 验证仍走 `game/index.html`，通过 HTTP 读取各个模块。线上阅读链接需要联网，游戏本身无需外部服务。
 
 ```sh
 npm run test:kachi
@@ -34,13 +35,17 @@ npm run test:browser
 npm run test:opening
 npm run test:post
 npm run test:mobile
+npm run test:coaster
+npm run test:motion
 npm run test:sound
 node harness/cli/ga.mjs spec-check games/kachi-investor --lint
 node harness/cli/ga.mjs assets check games/kachi-investor
 node harness/cli/ga.mjs verify games/kachi-investor
 ```
 
-浏览器测试需要 Playwright Chromium。`test:browser` 检查六站流程，`test:post` 连走三局、拆信、重载集邮册，`test:mobile` 检查三档难度下的手机布局。三项默认使用离线 HTML。要检查静态包，先启动 HTTP 服务，再设置 `KACHI_URL` 为该服务的完整游戏入口。测试截图在 `exports/kachi-previews/`。`test:opening` 从静态包模拟慢加载和资源中断。`test:sound` 直接渲染音效模块，检查两种采样率下的信号、静音和中断。平台全量结论还需要独立首屏、盲测与规格评审，不能用自动试玩代替。
+浏览器测试需要 Playwright Chromium。`test:browser` 检查六站流程，`test:post` 连走三局、拆信、重载集邮册，`test:mobile` 检查三档难度下的手机布局。`test:coaster` 检查暂停、跳站、清算停留和账本，`test:motion` 检查角色动作、快速重开和减少动态效果。这五项默认使用离线 HTML。要检查静态包，先启动 HTTP 服务，再设置 `KACHI_URL` 为该服务的完整游戏入口。测试截图在 `exports/kachi-previews/`。
+
+`test:opening` 对比两个静态入口的首站，核对根目录的请求数，在模块版模拟慢加载和资源中断。`test:sound` 直接渲染音效模块，检查两种采样率下的信号、静音和中断。平台全量结论还需要独立首屏、盲测与规格评审，不能用自动试玩代替。
 
 ## 维护入口
 
@@ -48,6 +53,7 @@ node harness/cli/ga.mjs verify games/kachi-investor
 - [委托与回执](games/kachi-investor/game/commissions.js)、[角色对白](games/kachi-investor/game/i18n/character.zh-CN.json)和[界面流程](games/kachi-investor/game/main.js)控制各站的呈现。
 - [街坊来信](games/kachi-investor/game/letters.js)只接收情景编号。[集邮册](games/kachi-investor/game/post-office.js)与[邮票插画](games/kachi-investor/game/postage.js)不写入六站交易记录。
 - [街景](games/kachi-investor/game/scene.js)和[音效](games/kachi-investor/game/sound.js)独立于规则随机数。
+- [阿知](games/kachi-investor/game/azhi.js)与[过山车](games/kachi-investor/game/coaster.js)的状态和时序见[动作与声音](games/kachi-investor/design/animation.md)。
 - [验收脚本](scripts/kachi-investor/)保留在仓库，独立包不包含开发脚本和过程材料。
 
 公司、行情和任务均为虚构教学情景。游戏不提供投资建议，不连接真实资金或钱包。保留[投资入门指南](https://github.com/xuchonglang/investing-for-beginners)与 [Investopedia](https://www.investopedia.com/) 供延伸阅读，未导入原文或插图。
