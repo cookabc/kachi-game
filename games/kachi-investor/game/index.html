@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12332f"><title>Kachi 交易街 · 六站投资冒险</title><link rel="icon" href="assets/coin.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="post-office.css"><link rel="stylesheet" href="coaster.css"><link rel="stylesheet" href="azhi.css"><link rel="stylesheet" href="reactions.css"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12332f"><title>Kachi 交易街 · 六站投资冒险</title><link rel="icon" href="assets/coin.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="post-office.css"><link rel="stylesheet" href="coaster.css"><link rel="stylesheet" href="azhi.css"><link rel="stylesheet" href="reactions.css"><link rel="stylesheet" href="railway.css"></head>
 <body>
 <main class="shell" id="game">
  <div class="street" id="world" data-ga-world data-ga-art-stage data-ga-world-surface>
@@ -8,13 +8,20 @@
    <div class="pad brand"><img class="brand-mark" src="assets/coin.svg" width="42" height="42" alt=""><h1><span data-ga-copy="title">Kachi 交易街</span><small data-ga-copy="subtitle">六站投资冒险</small></h1></div>
    <dl class="pad stats">
     <div><dt>虚拟资金</dt><dd id="capital">$10,000.00</dd></div>
-    <div><dt>委托得分</dt><dd id="score">0 / 100</dd></div>
-    <div class="risk"><dt>钱袋风险线</dt><dd id="floor">$7,000.00</dd></div>
+    <div><dt aria-label="委托得分"><span class="detail">委托</span>得分</dt><dd id="score"><span id="points">0</span><span class="detail"> / 100</span></dd></div>
+    <div class="risk"><dt><span id="warning" class="detail">钱袋</span>风险线</dt><dd id="floor">$7,000.00</dd></div>
    </dl>
-   <button id="sound" class="pad ghost" aria-pressed="false" type="button">音效关</button>
-   <button id="pause" class="pad ghost" type="button" aria-label="暂停游戏">暂停</button>
+   <button id="sound" class="pad ghost" aria-label="音效" aria-pressed="false" type="button">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 10H8L15 4V24L8 18H3Z" fill="currentColor"/>
+     <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path class="quiet" d="M19 11L25 17M25 11L19 17"/><path class="loud" d="M19 10Q23 14 19 18M22 6Q30 14 22 22"/></g>
+    </svg><span>音效关</span></button>
+   <button id="pause" class="pad ghost" type="button" aria-label="暂停游戏">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M9 6V22M19 6V22" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg><span>暂停</span></button>
   </header>
-  <ol class="route" id="route" aria-label="六站旅程"></ol>
+  <div class="railway">
+   <div id="track" aria-hidden="true"></div>
+   <ol class="route" id="route" aria-label="六站旅程"></ol>
+  </div>
   <section class="sheet brief" id="commission" aria-label="这一站的委托单"></section>
   <button type="button" id="letter-open" aria-haspopup="dialog" hidden></button>
   <button type="button" id="mission" aria-haspopup="dialog"><span data-ga-goal></span> ›</button>

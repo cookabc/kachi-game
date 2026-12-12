@@ -1,4 +1,5 @@
 import { createRuntime } from './env-runtime.mjs';
+import { railway } from './railway.js';
 import { createStreet } from './scene.js';
 import { stops, notes, pockets } from './commissions.js';
 import { senderFor, nextSeed } from './letters.js';
@@ -26,7 +27,7 @@ const success = r => r.points === r.maxPoints;
 const ink = delta => delta < 0 ? 'down' : delta > 0 ? 'up' : '';
 const change = delta => `<b class="${ink(delta)}">${signed(delta)}</b>`;
 const state = () => document.documentElement.dataset.gaState;
-let K, runtime, street, lines, route, focusBeforePause, office;
+let K, runtime, street, lines, route, signs, rideTo, focusBeforePause, office;
 let revision = 0, reactionEnd = 0;
 
 function commission(s) {
@@ -72,7 +73,7 @@ function receipt(s) {
   return `<div class="receipt ${success(r) ? 'sealed' : 'missed'}" data-ga-confirmed="${r.action}">
     <div><strong>第 ${i + 1} 站 · ${verdict(r)}</strong><span>${r.points}/${r.maxPoints} 分</span></div>
     <p>${stops[i].reason(r, s.spec)}</p>
-    <div><span>资金变动 ${change(r.delta)}</span>
+    <div><span><span class="origin">资金</span>变动 ${change(r.delta)}</span>
     <button class="compare-link" data-compare="${i}" type="button">${i === R.LEVERAGE ? lines.ride.watch : '换张票看'} ↗</button></div>
   </div>`;
 }
@@ -209,16 +210,20 @@ function render(event) {
     document.querySelector('body > [data-ga-flow-controls]').append(back);
   }
   $('capital').textContent = money(s.cash);
-  $('score').textContent = `${s.score} / 100`;
+  $('points').textContent = s.score;
+  $('score').setAttribute('aria-label', `得分 ${s.score}，满分 100`);
   $('floor').textContent = money(s.floor);
   const nearFloor = s.cash - s.floor < 100000;
   $('capital').classList.toggle('down', nearFloor);
-  $('floor').previousElementSibling.textContent = s.cash < s.floor ? '已破风险线' : nearFloor ? '接近风险线' : '钱袋风险线';
+  $('warning').textContent = s.cash < s.floor ? '已破' : nearFloor ? '接近' : '钱袋';
+  $('floor').parentElement.classList.toggle('down', nearFloor);
   $('scenario-label').textContent = `${levels[s.tier]} · 情景 ${seed}`;
   $('tier-title').textContent = levels[s.tier] + '委托';
   document.querySelectorAll('[data-tier]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tier === s.tier)));
   document.querySelector('.ready-goal [data-ga-goal]').textContent = goal(s);
-  $('mission').querySelector('[data-ga-goal]').textContent = ended ? '查看目标' : goal(s);
+  $('mission').querySelector('[data-ga-goal]').textContent = ended ? '查看目标'
+    : `${s.needStamps} 枚章 · 至少 ${s.passScore} 分 · 守住 ${money(s.floor)}`;
+  $('mission').setAttribute('aria-label', ended ? '查看目标' : goal(s) + ' 查看进度');
   if (ended || event !== 'step') office.render(seed, s.outcome, event);
   $('route').innerHTML = route.map((name, i) => {
     const r = s.records[i];
@@ -226,7 +231,7 @@ function render(event) {
     const mark = r ? success(r) ? '✓' : '×' : i + 1;
     return `<li><button type="button" data-stop="${i}" aria-haspopup="dialog" class="stop ${r ? success(r) ? 'done' : 'missed' : ''}" ${here ? 'aria-current="step"' : ''}
       aria-label="第${i + 1}站 ${name}${r ? success(r) ? ' 已盖章' : ' 未盖章' : ''}">
-      <span>${mark}</span><b>${name}</b></button></li>`;
+      <span>${mark}</span><b>${name}</b><b class="sign">${signs[i]}</b></button></li>`;
   }).join('');
   document.body.classList.toggle('ended', ended);
   board.innerHTML = ended ? ending(s) : (s.result ? receipt(s) : '') + commission(s);
@@ -240,7 +245,9 @@ function render(event) {
     $('last-receipt').textContent = `第 ${index + 1} 站 · ${stops[index].reason(s.result, s.spec)}`;
   }
   $('speech').textContent = speech(s);
-  street?.setStation(R.clampStop(ended ? s.records.length - 1 : s.next));
+  const station = R.clampStop(ended ? s.records.length - 1 : s.next);
+  street.setStation(station);
+  rideTo(station, event === 'step');
   if (event === 'step') {
     answer(s);
     $('announce').textContent = `${verdict(s.result)}，资金变动 ${signed(s.result.delta)}。`
@@ -259,8 +266,12 @@ function focusPlay() {
   const target = document.querySelector('#retry-same, .ticket');
   target?.focus({ preventScroll: true });
   if (scrollY > 0) scrollTo(0, 0);
-  if (innerHeight <= 660 && innerWidth < 740 && !K.S.outcome) {
-    $('guide').scrollIntoView({ block: 'start' });
+  // Only scroll as far as the choices require. On very short screens
+  // keep the receipt in view, even if the final ticket needs a swipe.
+  if (innerWidth < 640 && !K.S.outcome) {
+    const bottom = $('tickets').getBoundingClientRect().bottom;
+    const top = $('commission').getBoundingClientRect().top;
+    if (bottom > innerHeight) scrollTo(0, Math.min(top, bottom - innerHeight + 4));
   }
   if (document.documentElement.dataset.input === 'keyboard' && target?.getBoundingClientRect().bottom > innerHeight) {
     target.scrollIntoView({ block: 'nearest' });
@@ -292,15 +303,18 @@ function bindControls() {
   });
   window.addEventListener('ga:run-state', () => {
     if (state() === 'playing') {
-      if (focusBeforePause?.isConnected) focusBeforePause.focus({ preventScroll: true });
-      else focusPlay();
-      focusBeforePause = null;
+      if (focusBeforePause?.isConnected && focusBeforePause.getClientRects().length) {
+        focusBeforePause.focus({ preventScroll: true });
+        focusBeforePause.scrollIntoView({ block: 'nearest' });
+      } else focusPlay();
     }
     if (state() === 'ready') focusBeforePause = null;
     if (state() === 'paused') $('next-seed').value = String(seed);
   });
   document.addEventListener('focusin', e => {
-    if (e.target.matches('.ticket') && state() === 'playing') focusBeforePause = e.target;
+    if (state() === 'playing' && e.target.matches('#game :is(button,a):not(#pause)')) {
+      focusBeforePause = e.target;
+    }
   });
   document.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -354,8 +368,9 @@ try {
     load('../ga.json'), load('./i18n/zh-CN.json'), load('./i18n/character.zh-CN.json')
   ]);
   route = locale.route;
+  signs = locale.signs;
   lines = character;
-  if (stops.length !== R.PHASES.length || route.length !== stops.length) throw new Error('站点不匹配');
+  if (stops.length !== R.PHASES.length || route.length !== stops.length || signs.length !== route.length) throw new Error('站点不匹配');
   runtime = createRuntime(manifest, { id: manifest.id, version: manifest.version },
     def => {
       K = window.GAKernel({ ...def, init: (n, tools) => R.init(n, tools, tier.difficulty) });
@@ -363,6 +378,7 @@ try {
     }, R);
   runtime.reset({ seed });
   street = createStreet($('plate'), { onFirstPaint: () => document.body.classList.add('painted') });
+  rideTo = railway($('track'));
   $('owl').innerHTML = azhi();
   office = postOffice({
     onNext: () => resetEpisode(nextSeed(seed)),

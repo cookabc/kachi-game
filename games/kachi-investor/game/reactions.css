@@ -91,7 +91,7 @@ html[data-ga-state=paused] :is(#owl *, .just-marked span, .receipt strong) { ani
   .broken-route { width:74px }
   .failed-transfer .seal { font-size:16px; padding:2px 4px }
 }
-@media(max-height:670px) and (min-width:740px) {
+@media(max-height:670px) and (min-width:640px) {
   #owl { width:68px }
   .broken-route { width:78px }
 }

@@ -1,0 +1,152 @@
+/* The same six targets serve as a route board on desktop and shopfronts on
+   phones. The transparent strip never intercepts a tap or keyboard focus. */
+.railway {
+  grid-area:route; position:relative; isolation:isolate;
+  --row:44px; --car:54px; --rim:4px;
+}
+.hud button svg,.kachi-skyline,.stop .sign { display:none }
+#track {
+  position:absolute; inset:var(--rim); pointer-events:none; z-index:1;
+}
+.platform {
+  display:flex; align-items:center; height:100%; width:calc(100% / 6);
+  transform:translateX(var(--to)); padding-left:clamp(0px,1.1vw,24px);
+}
+.kachi-tram { width:var(--car); height:auto; overflow:visible; display:block }
+.railway .route {
+  display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
+  padding:calc(var(--rim) - 2px); gap:0;
+}
+.railway .route li { display:flex }
+.railway .stop { height:100%; min-height:var(--row); gap:7px }
+@media(min-width:1000px) and (min-height:671px) {
+  .railway .stop { justify-content:start; padding-left:calc(clamp(0px,1.1vw,24px) + var(--car) / 2 - 14px); gap:calc(var(--car) / 2 - 6px) }
+  .railway .stop[aria-current] span { visibility:hidden }
+  .railway .stop[aria-current] { background:linear-gradient(105deg,#27675d,#103339) }
+  .railway .stop[aria-current]::before { border:0 }
+  .ended #track { display:none }
+  .railway .route li+li .stop::before { left:0 }
+}
+@media(min-width:1000px) and (max-width:1120px) {
+  .railway { --car:48px }
+}
+@media(min-width:1500px) and (min-height:900px) {
+  .railway { --row:56px; --car:68px }
+}
+
+/* Narrow displays gain a complete, tappable miniature street in the space
+   formerly used by a second header row and the number-only progress bar. */
+@media(max-width:999px), (max-height:670px) {
+  .railway { --scene:clamp(45px,15vw,86px); --sign:33px; --rim:2px }
+  .railway .route { border-radius:14px; background:#fff3cb }
+  .railway .stop {
+    height:calc(var(--scene) + var(--sign)); flex-direction:row; align-items:end;
+    border-radius:10px; gap:2px; line-height:calc(var(--sign) - 5px);
+    padding:0 0 3px; background:none;
+  }
+  .railway .stop span,.railway .stop b { display:none }
+  .railway .stop .sign { display:block; font-weight:750; font-size:17px }
+  .railway .stop:is(.done,.missed) span {
+    display:grid; width:21px; height:21px; font-size:16px; margin-bottom:calc((var(--sign) - 26px) / 2);
+  }
+  .railway .route li+li .stop::before { height:calc(var(--sign) - 8px); left:0; bottom:4px }
+  .railway .stop[aria-current] { background:var(--deep) }
+  .railway .stop[aria-current] .sign { color:#ffe09a }
+  .railway .stop:focus-visible { outline:3px solid #aa391d; outline-offset:1px; z-index:2; box-shadow:inset 0 0 0 3px white }
+  #track {
+    bottom:auto; border-radius:12px 12px 0 0; overflow:hidden;
+    height:var(--scene); background:#c9e3de;
+  }
+  .kachi-skyline { position:absolute; display:block; width:100%; height:100%; inset:0 }
+  .platform { padding:0 0 calc(var(--scene) * .045); justify-content:center; align-items:end }
+  .kachi-tram { width:min(99%,calc(var(--scene) * 1.06)); filter:drop-shadow(0 1px .4px #60392366) }
+}
+@media(min-width:601px) and (max-width:999px) and (min-height:671px) {
+  .hud .stats { flex:1; width:auto; order:0 }
+  .hud button { margin:0 }
+  .street,.ended .street { gap:7px }
+  .sheet,.ended .sheet { padding-block:12px }
+  .station-head { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px }
+  .station-head .kicker span { display:none }
+}
+@media(min-width:601px) and (max-width:739px) and (min-height:671px) {
+  .hud .brand { display:none }
+}
+@media(max-width:600px) {
+  .hud,.ended .hud { flex-wrap:nowrap; gap:6px }
+  #pause { margin-left:2px }
+  .hud .brand { display:none }
+  .hud .stats {
+    order:0; flex:1; padding:3px 5px; margin:0; gap:2px;
+    font-size:clamp(16px,4.22vw,18px); text-align:center;
+  }
+  .hud .stats dd { font-size:clamp(16px,4.55vw,19px); white-space:nowrap }
+  .hud .stats div+div { padding-left:5px }
+  .hud button { flex:none; width:44px; height:46px; padding:5px; margin:0 }
+  .hud button svg { display:block; width:100% }
+  .hud button span { display:none }
+  #sound[aria-pressed=true] { background:#ffe297 }
+  #sound[aria-pressed=true] .quiet,#sound[aria-pressed=false] .loud { display:none }
+}
+@media(max-width:385px) {
+  .railway .stop:is(.done,.missed) .sign { display:none }
+  .railway .stop:is(.done,.missed) span { width:25px; height:25px; margin-bottom:2px }
+}
+@media(max-width:355px) {
+  .hud .stats { padding-inline:1px }
+  .hud .stats div+div { padding-left:2px }
+  .hud .stats dd { letter-spacing:-.04em }
+}
+@media(max-width:600px) and (max-height:830px) {
+  .railway { --scene:clamp(44px,13.5vw,54px); --sign:31px }
+}
+@media(min-width:640px) and (max-height:670px) {
+  .railway { --scene:78px }
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  .platform.travel { animation:tram-trip .67s cubic-bezier(.32,0,.19,1) }
+  .travel .tram-cab { transform-origin:54px 68px; animation:tram-springs .68s ease-in-out }
+  .travel .tram-wheel { transform-box:fill-box; transform-origin:center; animation:tram-roll .67s cubic-bezier(.32,0,.19,1) }
+  .travel .tram-bell { transform-origin:68px 4px; animation:tram-bell .48s .16s ease-out }
+  .sky-clouds { animation:sky-drift 14s ease-in-out infinite alternate }
+  .sky-flag { transform-box:fill-box; transform-origin:left center; animation:sky-flutter 1.35s ease-in-out infinite alternate }
+  .sky-hand { transform-origin:420px 49px; animation:sky-clock 42s steps(60,end) infinite }
+  html:not([data-ga-state=playing]) #track * { animation-play-state:paused }
+  @keyframes tram-trip { from { transform:translateX(var(--from)) } to { transform:translateX(var(--to)) } }
+  @keyframes tram-roll { to { transform:rotate(720deg) } }
+  @keyframes tram-springs {
+    0%,100% { transform:rotate(0) }
+    14% { transform:translateY(1px) rotate(-4deg) }
+    35% { transform:translateY(-2px) rotate(-1deg) }
+    67% { transform:translateY(1px) rotate(4deg) }
+    82% { transform:rotate(-2deg) }
+  }
+  @keyframes tram-bell { 20%,70% { transform:rotate(-18deg) } 45%,85% { transform:rotate(12deg) } }
+  @keyframes sky-drift { from { transform:translateX(-20px) } to { transform:translateX(20px) } }
+  @keyframes sky-flutter { to { transform:skewY(10deg) scaleX(.8) } }
+  @keyframes sky-clock { to { transform:rotate(360deg) } }
+}
+
+/* Keep the full amounts even with five figures and cents. The compact
+   labels are visual only. Screen readers still get the warning and scale. */
+@media(max-width:410px) {
+  .stats .risk:not(.down) .detail { display:none }
+}
+@media(max-width:385px) {
+  .stats :not(.risk) .detail { display:none }
+  .hud .stats dt { font-size:16px }
+  .hud .stats { padding-inline:2px; gap:1px }
+  .hud .stats div+div { padding-left:2px }
+  .hud .stats .risk.down dt { font-size:15px }
+}
+@media(max-width:600px) {
+  #mission { padding-inline:5px }
+}
+@media(max-width:600px) and (max-height:710px) {
+  .railway { --scene:44px; --sign:29px }
+  body:not(.ended) #owl { width:60px }
+  .hud .stats { padding-block:1px }
+  .hud button { height:44px }
+  .railway .stop:is(.done,.missed) span { margin-bottom:1px }
+}

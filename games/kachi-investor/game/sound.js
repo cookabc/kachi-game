@@ -145,8 +145,9 @@ function play(cue) {
 }
 
 export function setupSound(button) {
+  const label = button.querySelector('span') || button;
   function sync() {
-    button.textContent = enabled ? '音效开' : '音效关';
+    label.textContent = enabled ? '音效开' : '音效关';
     button.setAttribute('aria-pressed', String(enabled));
   }
   sync();

@@ -245,7 +245,6 @@ html[data-ga-state="ready"] .street::before { background:linear-gradient(110deg,
   .street,.ended .street { gap:6px; padding:6px 10px }
   .route { border-radius:12px }
   .stop b { display:none }
-  .route li:has([aria-current]) { flex:2.5 }
   .stop[aria-current] { flex-direction:row; gap:4px }
   .stop[aria-current] b { display:block; white-space:nowrap }
   .stats,.hud button { border-radius:12px }
@@ -316,7 +315,6 @@ html[data-ga-state="ready"] .street::before { background:linear-gradient(110deg,
   .hud button { padding:4px 6px }
   .stats { padding:4px }
   .stats div+div { padding-left:4px }
-  .route li:has([aria-current]) { flex:1.8 }
   .stats { gap:3px; font-size:16px }
   .stats dd { font-size:16px }
   .stop[aria-current] span { display:none }
@@ -353,8 +351,8 @@ html[data-ga-state="ready"] .street::before { background:linear-gradient(110deg,
 html[data-fast="1"] * { animation:none!important; transition:none!important }
 /* Landscape phones keep the choices beside the brief. Short screens can
    scroll down to the rest of the ledger without losing any trading facts. */
-@media(min-width:740px) and (max-height:670px) {
-  .street,.ended .street { padding:6px 10px; gap:6px 12px;
+@media(min-width:640px) and (max-height:670px) {
+  .street,.ended .street { padding:6px 10px; gap:6px 12px; grid-template-rows:auto auto auto auto auto;
     grid-template-columns:minmax(0,1fr) minmax(0,1fr);
     grid-template-areas:"hud hud" "sheet guide" "sheet tickets" "sheet mission" "route route" }
   .ended .street { grid-template-areas:"hud hud" "sheet guide" "sheet recent" "sheet mission" "route route" }
@@ -387,14 +385,14 @@ html[data-fast="1"] * { animation:none!important; transition:none!important }
   .ready .fine { grid-column:1/-1 }
   .ready .go { min-height:46px }
 }
-@media(max-height:600px) and (max-width:739px) {
+@media(max-height:600px) and (max-width:639px) {
   .ready { padding-block:12px }
   .invitation { margin:6px 0 10px }
   .ready-goal { margin:8px 0 }
   .ready-head { padding-bottom:6px }
   .ready .fine { margin:6px 0 0 }
 }
-@media(max-width:739px) and (max-height:660px) {
+@media(max-width:639px) and (max-height:660px) {
   .receipt { display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px }
   .receipt>div { display:contents }
   .receipt p { grid-column:1/-1; margin:0 }
@@ -435,4 +433,50 @@ html[data-fast="1"] * { animation:none!important; transition:none!important }
   .ticket-head { font-size:18px }
   .brief-sheet h2 { font-size:21px; margin-block:0 4px }
   body:not(.ended) .owl { width:50px }
+}
+
+@media(min-width:640px) and (max-height:670px) {
+  .ready { padding:10px 14px; gap:8px }
+  .ready-head { padding-bottom:3px }
+  .ready-head strong { font-size:20px }
+  .invitation h2 { font-size:23px }
+  .invitation p,.ready-goal,.ready .fine,.speech,.stats,.ticket,.requirement,.ticket-note,.evidence,.receipt,.receipt strong,#mission { font-size:16px; line-height:1.2 }
+  .stats div { display:grid; gap:0 }
+  .stats dd,.ticket-head { font-size:17px }
+  .hud button { padding:3px 7px }
+  .ticket { padding:4px 6px }
+  .reading { display:none }
+  .compare-link { font-size:16px }
+  .tickets { gap:8px }
+  .pocket { min-height:44px; padding:4px }
+  .sheet { padding:8px 12px }
+  .pockets { gap:6px }
+  .receipt p { margin-block:2px }
+  .ready-goal { padding:6px }
+  .ready .go,.ready .tiers button { min-height:44px }
+}
+@media(max-width:600px) and (max-height:760px) {
+  body:not(.ended) .street { gap:4px; padding-block:4px }
+  .tickets { gap:8px }
+  .ticket { padding-block:2px; line-height:1.15 }
+  .ticket-head { font-size:17px }
+  .evidence { margin-top:3px }
+  .brief-sheet .datum,.brief-sheet td,.brief-sheet th,.evidence p { padding-block:0 }
+  .brief-sheet h2 { margin-bottom:2px }
+  .receipt p { margin-block:0 }
+  .pockets { gap:5px }
+}
+/* A short receipt shares two rows with its comparison button. The reason
+   keeps the full line, including both prices at the options counter. */
+@media(max-width:600px) and (max-height:710px) {
+  .receipt { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:0 4px }
+  .receipt>div { display:contents }
+  .receipt strong { grid-area:1/1/2/3 }
+  .receipt>div:first-child span { grid-area:2/2; white-space:nowrap }
+  .receipt>div:last-child>span { grid-area:2/1 }
+  .receipt .compare-link { grid-area:1/3/3/4; padding-inline:6px; font-size:16px }
+  .receipt .origin { display:none }
+  .receipt p { grid-area:3/1/4/-1; margin-top:2px }
+  .receipt strong,.receipt b { font-size:16px }
+  .receipt { margin-bottom:2px; padding-bottom:2px }
 }
