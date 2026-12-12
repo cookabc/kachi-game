@@ -73,7 +73,8 @@ function receipt(s) {
 }
 
 function cause(s) {
-  if (s.cause === 'loss-limit') return `第 ${s.records.length} 站跌破风险线，差 ${money(s.floor - s.cash)}。这趟先收摊。`;
+  if (s.cash === 0 && s.result.action === 'wallet-send') return '收款方不支持网络 A，余额全损。点第 6 站，换到 B 试试。';
+  if (s.cause === 'loss-limit') return `第 ${s.records.length} 站跌破风险线，还差 ${money(s.floor - s.cash)}。点这站换票试算。`;
   const missing = s.records.flatMap((r, i) => success(r) ? [] : [i + 1]);
   if (!missing.length) return '六枚章都到手了！点任意一站，换张票算算。';
   const gaps = [];
@@ -84,11 +85,16 @@ function cause(s) {
 
 function ending(s) {
   const won = s.outcome === 'won';
+  const broke = s.cause === 'loss-limit';
+  const title = won ? '收工，过关啦！' : s.cash === 0 ? '钱袋空了！' : broke ? '跌破风险线，收摊！' : '这趟没集齐';
+  const seal = won ? '过关' : broke ? '止步' : '缺章';
   const recap = s.records.map((r, i) => `<li><button type="button" data-compare="${i}">
     <span class="${success(r) ? 'up' : 'down'}">${success(r) ? '✓' : '×'} ${route[i]}</span>
     <span>${r.points}/${r.maxPoints}</span>${change(r.delta)}<span aria-hidden="true">›</span></button></li>`).join('');
-  return `<p class="kicker">${levels[s.tier]}委托 · 本局结算</p>
-    <h2>${won ? '收工，过关啦！' : '差一点，下趟再来！'}</h2>
+  return `<div class="finale ${won ? 'cleared' : 'closed'}">
+      <div><p class="kicker">${levels[s.tier]}委托 · 本局结算</p><h2>${title}</h2></div>
+      <strong class="seal" aria-hidden="true">${seal}</strong>
+    </div>
     <p class="total">盖章 ${s.stamps}/${s.of} 站 · 净变化 ${change(s.cash - s.startCash)}</p>
     <p data-ga-cause>${cause(s)}</p>
     <ol class="recap" aria-label="选择一站对比三张票">${recap}</ol>
@@ -139,6 +145,7 @@ function compare(index) {
 
 function speech(s) {
   if (s.outcome === 'won') return s.stamps === s.of ? lines.won : lines.partial;
+  if (s.outcome && s.cash === 0) return lines.empty;
   if (s.outcome) return s.cause === 'loss-limit' ? lines.lostLimit : lines.lostMissed;
   if (s.next === R.WALLET && s.spec.walletCase === 'network') return lines.network;
   return lines.stations[s.next];
@@ -147,7 +154,8 @@ function speech(s) {
 function answer() {
   revision++;
   reactionEnd = performance.now() + 650;
-  $('guide').dataset.answer = success(K.S.result) ? 'yes' : 'no';
+  const won = K.S.outcome ? K.S.outcome === 'won' : success(K.S.result);
+  $('guide').dataset.answer = won ? 'yes' : 'no';
   clearTimeout(timer);
   timer = setTimeout(() => { delete $('guide').dataset.answer; }, 650);
   street?.stamp();
@@ -187,7 +195,8 @@ function render(event) {
   $('scenario-label').textContent = `${levels[s.tier]} · 情景 ${seed}`;
   $('tier-title').textContent = levels[s.tier] + '委托';
   document.querySelectorAll('[data-tier]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tier === s.tier)));
-  document.querySelectorAll('[data-ga-goal]').forEach(node => { node.textContent = goal(s); });
+  document.querySelector('.ready-goal [data-ga-goal]').textContent = goal(s);
+  $('mission').querySelector('[data-ga-goal]').textContent = ended ? `风险线 ${money(s.floor)} · 查看目标` : goal(s);
   $('route').innerHTML = route.map((name, i) => {
     const r = s.records[i];
     const here = !ended && i === s.next;
@@ -212,9 +221,10 @@ function render(event) {
   if (event === 'step') {
     answer();
     $('announce').textContent = `${verdict(s.result)}，资金变动 ${signed(s.result.delta)}。`
-      + (ended ? cause(s) : `${stops[s.next].title}。${stops[s.next].ask(s.spec)}`);
+      + (ended ? (s.outcome === 'won' ? '过关！' : '本局收摊。') + cause(s) : `${stops[s.next].title}。${stops[s.next].ask(s.spec)}`);
   }
   if (event === 'reset') {
+    street?.reset();
     reactionEnd = 0;
     delete $('guide').dataset.answer;
     $('announce').textContent = '';
@@ -271,7 +281,14 @@ function bindControls() {
       showNote(title + ' · ' + subtitle, `<p>${body}</p>`);
     }
     if (button.id === 'mission') progress();
-    if (button.matches('.speech')) guide(Math.min(K.S.index, stops.length - 1));
+    if (button.matches('.speech')) {
+      if (!K.S.outcome) guide(K.S.index);
+      else {
+        const missed = K.S.records.findIndex(r => !success(r));
+        const last = K.S.records.length - 1;
+        compare(K.S.cause === 'loss-limit' || missed < 0 ? last : missed);
+      }
+    }
     if (button.hasAttribute('data-compare')) compare(Number(button.dataset.compare));
     if (button.id === 'retry-same') resetEpisode(seed);
     if (button.id === 'retry-next') resetEpisode((seed + 1) >>> 0 || 1);
