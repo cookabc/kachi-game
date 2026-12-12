@@ -1,11 +1,11 @@
-# Kachi 交易街 · 0.5.0
+# Kachi 交易街 · 0.6.0
 
 揣上 $10,000 虚拟资金，跟阿知走六站。选难度，点「走，逛交易街！」，每站挑一张票。所有公司和行情均为虚构。
 
 ## 打开游戏
 
 - 单文件版直接双击 `kachi-investor.html`。启动和游玩无需联网，延伸阅读链接需要网络。
-- 静态包在解压后的 `kachi-investor` 目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，打开 `http://127.0.0.1:8000/game/index.html`。这个目录版依赖 HTTP 加载本地清单。
+- 静态包在解压后的 `kachi-investor` 目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，打开 `http://127.0.0.1:8000/`。根目录的 `index.html` 只需再加载两张插画。Game-Anything 仍使用 `game/index.html` 和独立模块。
 - 在完整的 Game-Anything 仓库里，运行 `npm ci` 和 `npm run dev`，打开终端给出的地址。
 
 ## 过关
@@ -16,6 +16,10 @@
 
 结算时可以点任意一站比较三张票，也可以换情景、重玩或返回开场。暂停菜单能输入情景编号。相同编号和难度重现相同的市场变化。浏览器允许时本地保存最近五局与音效偏好。旧版记录未保存难度和编号，不能直接重玩。
 
+## 再坐一趟过山车
+
+交完第五站的票，点「看过山车」。两辆车跑同一趟行情。点「低谷」看看哪辆还能往前开，再点「尾盘」看最后拿回多少。没坐车也能看，结算后点第五站就能回来。启用减少动态效果后，改成自己点站牌换画面。
+
 ## 收工后，拆封信
 
 过关后点阿知或来信，帮面包坊挂限价单、给灯塔调回本价、替邮局寄一枚测试币。没办成就按提示再试，分数和钱袋都不变。「重玩本局」会收到同一封信，「换个情景」轮到下一家。集齐三枚邮票就能当上金牌邮差。
@@ -24,4 +28,4 @@
 
 ## 工程检查
 
-完整仓库中运行 `npm run test:kachi`、`npm run build`、`npm run test:browser`、`npm run test:post`、`npm run test:mobile` 和 `npm run test:sound`。平台检查命令为 `node harness/cli/ga.mjs verify games/kachi-investor`。独立试玩、首屏和规格评审需要与当前构建匹配的外部证据。自动测试不能代替这些评审。
+完整仓库中运行 `npm run test:kachi`、`npm run build`、`npm run test:browser`、`npm run test:post`、`npm run test:mobile`、`npm run test:opening`、`npm run test:coaster`、`npm run test:motion` 和 `npm run test:sound`。平台检查命令为 `node harness/cli/ga.mjs verify games/kachi-investor`。独立试玩、首屏和规格评审需要与当前构建匹配的外部证据。自动测试不能代替这些评审。

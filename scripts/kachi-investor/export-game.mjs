@@ -1,8 +1,6 @@
 // Exports Kachi 交易街 as a standalone static package under exports/kachi-investor/.
-// `npm run build`. Which files ship is decided by harness/kits/schemas/package-layout.json
-// alone: bodyPatterns (plus the project style paths) is the whitelist, processPatterns
-// prunes working copies. Nothing here names a file, so a new NOTICE or run-card.md ships
-// on its own and a game/tools/ folder stays out.
+// The package layout selects the source files. portable() generates the
+// static entry point and the offline edition from that same selection.
 import fs from 'node:fs';
 import { portable } from './portable.mjs';
 import path from 'node:path';
@@ -39,5 +37,5 @@ const walk = (relative = '') => {
 fs.rmSync(target, { recursive: true, force: true });
 fs.mkdirSync(target, { recursive: true });
 walk();
-console.log(`Standalone game exported to ${target} (${copied} files)`);
 await portable(target);
+console.log(`Static game exported to ${target} (${copied} source files and bundled index.html)`);

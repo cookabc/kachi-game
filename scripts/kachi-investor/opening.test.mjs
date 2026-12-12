@@ -10,11 +10,13 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'zh-CN' });
   page.setDefaultTimeout(10000);
+  const requests = [];
   let fault = 'slow';
   let resume;
   const delay = new Promise(resolve => { resume = resolve; });
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
+    requests.push(url.pathname);
     if (url.origin !== 'http://kachi.test') return route.abort();
     if (fault === 'module' && url.pathname === '/game/letters.js') return route.abort();
     if (url.pathname === '/ga.json') {
@@ -51,6 +53,15 @@ try {
   await page.click('[data-ga-ui=start]');
   await page.waitForSelector('.ticket');
   assert.equal(await page.locator('.ticket').count(), 3);
+  const initial = await page.evaluate(() => window.__GA__.snapshot());
+  requests.length = 0;
+  await page.goto(entry.replace('/game/', '/'));
+  await page.waitForSelector('body.painted');
+  await page.click('[data-ga-ui=start]');
+  assert.deepEqual(await page.evaluate(() => window.__GA__.snapshot()), initial);
+  assert.deepEqual(requests.sort(), ['/game/assets/market-town.png', '/game/assets/owl-broker.png', '/index.html']);
+  assert.ok(await page.locator('.invitation img').evaluate(img => img.naturalWidth > 0));
+  console.log('Root entry: same first station with one document and two image requests');
   console.log('Slow load recovers, failed module and manifest can retry without losing scenario or difficulty');
 } finally {
   await browser.close();
