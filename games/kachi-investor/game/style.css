@@ -187,7 +187,9 @@ html[data-ga-state="ready"] .street::before { background:linear-gradient(110deg,
 .alternative h3,.alternative p { margin:0 }
 .alternative p { margin-top:4px; white-space:pre-line }
 .alternative .math { border-top:var(--seam); margin-top:8px; padding-top:6px }
-.boot-error { position:fixed; inset:20px 20px auto; background:var(--paper); color:var(--red); padding:1em; z-index:9 }
+#ready[aria-busy=true] :is(.tiers,.ready-goal,[data-ga-ui=start],#album) { display:none }
+#opening { text-align:center; background:#f9ebc6; padding:12px; border-radius:12px }
+#opening a { display:inline-flex; align-items:center; min-height:44px; color:var(--deep); font-weight:750 }
 @media(min-width:1500px) and (min-height:900px) {
   body { font-size:20px }
   .sheet { align-self:center }

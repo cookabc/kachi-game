@@ -27,7 +27,7 @@ async function open(width, height, reducedMotion = 'no-preference') {
 async function walk(width, height) {
   const page = await open(width, height);
   const capture = async tag => {
-    await page.waitForTimeout(285);
+    await page.waitForTimeout(tag === 'end' ? 1850 : 285);
     await page.screenshot({path: shots + '/' + width + 'x' + height + '-' + tag + '.png'});
     const info = await page.evaluate(() => {
       const sheet = document.querySelector('#commission');
@@ -76,6 +76,8 @@ async function walk(width, height) {
   assert.equal((await snapshot(page)).score, 100);
   assert.equal(await page.locator('.stop.done').count(), 6);
   assert.equal(await page.textContent('.seal'), '过关');
+  assert.equal(await page.locator('.honours .postage').count(), 1);
+  assert.ok(await page.isVisible('#letter-open'));
   if (width === 390) {
     assert.ok(await page.locator('#mission').evaluate(e => e.getBoundingClientRect().bottom <= innerHeight));
     await tap('#mission');
@@ -139,6 +141,8 @@ async function walletLoss() {
   await page.tap(action('wallet-send'));
   assert.equal((await snapshot(page)).cash, 0);
   assert.equal(await page.textContent('.seal'), '止步');
+  assert.ok(await page.isHidden('#letter-open'));
+  assert.equal(await page.locator('.honours, .fanfare').count(), 0);
   assert.match(await page.textContent('#commission h2'), /钱袋空了/);
   assert.match(await page.textContent('[data-ga-cause]'), /网络 A.*全损/);
   assert.ok(await page.locator('#mission').evaluate(e => e.getBoundingClientRect().bottom <= innerHeight));

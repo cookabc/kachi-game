@@ -1,9 +1,9 @@
 // A post-game letter is a sandbox. Only the public scenario number goes in.
 // No access to the live episode, the reward, future prices or its RNG.
 export const senders = [
-  { id: 'bread', name: '面包坊', title: '出炉前，帮我挂个单', prize: '麦香小屋', verb: '递出限价单' },
-  { id: 'light', name: '灯塔', title: '点亮回本那一格', prize: '海湾灯火', verb: '点亮灯塔' },
-  { id: 'post', name: '邮局', title: '先送一枚探路', prize: '飞翼信封', verb: '模拟试转' },
+  { id: 'bread', name: '面包坊', invite: '帮面包坊挂限价单', title: '出炉前，帮我挂个单', prize: '麦香小屋', verb: '递出限价单' },
+  { id: 'light', name: '灯塔', invite: '去灯塔点亮回本价', title: '点亮回本那一格', prize: '海湾灯火', verb: '点亮灯塔' },
+  { id: 'post', name: '邮局', invite: '替邮局寄一枚测试币', title: '先送一枚探路', prize: '飞翼信封', verb: '模拟试转' },
 ];
 
 export const nextSeed = seed => (seed + 1) >>> 0 || 1;

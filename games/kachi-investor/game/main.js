@@ -79,7 +79,7 @@ function cause(s) {
   if (s.cash === 0 && s.result.action === 'wallet-send') return '收款方不支持网络 A，余额全损。点第 6 站，换到 B 试试。';
   if (s.cause === 'loss-limit') return `第 ${s.records.length} 站跌破风险线，还差 ${money(s.floor - s.cash)}。点这站换票试算。`;
   const missing = s.records.flatMap((r, i) => success(r) ? [] : [i + 1]);
-  if (!missing.length) return `点各站换票试算。下一封来自${senderFor(nextSeed(seed)).name}！`;
+  if (!missing.length) return `点各站换票试算。换个情景，${senderFor(nextSeed(seed)).invite}！`;
   const gaps = [];
   if (s.stamps < s.needStamps) gaps.push(`少 ${s.needStamps - s.stamps} 枚章`);
   if (s.score < s.passScore) gaps.push(`差 ${s.passScore - s.score} 分`);
@@ -349,7 +349,6 @@ try {
   office = postOffice(() => resetEpisode(nextSeed(seed)));
   render('reset');
   bindControls();
-  document.querySelector('[data-ga-ui="start"]').disabled = false;
   window.__GA__ = runtime.api;
   window.__GA__.env = runtime;
   window.__KACHI__ = { runtime, rules: R };
@@ -362,8 +361,11 @@ try {
     if (options?.split !== undefined) render('reset');
     return view;
   };
+  document.querySelector('[data-ga-ui="start"]').disabled = false;
+  $('ready').removeAttribute('aria-busy');
+  $('opening').hidden = true;
+  window.dispatchEvent(new Event('kachi-ready'));
 } catch (error) {
-  $('boot-error').hidden = false;
-  $('boot-error').textContent = '交易街没能开门，请刷新重试。';
+  window.dispatchEvent(new Event('kachi-boot-error'));
   console.error(error);
 }

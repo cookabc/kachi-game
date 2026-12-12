@@ -24,12 +24,16 @@
    <button class="speech" type="button" aria-haspopup="dialog"><b>阿知</b><span id="speech" data-ga-life-speech></span> ›</button>
    <img class="owl" id="owl" data-ga-art-actor src="assets/owl-broker.png" alt="猫头鹰经纪人阿知" width="512" height="512">
   </figure>
-  <section class="ready" id="ready" data-ga-run-ready role="dialog" aria-modal="true" aria-labelledby="ready-title">
+  <section class="ready" id="ready" aria-busy="true" data-ga-run-ready role="dialog" aria-modal="true" aria-labelledby="ready-title">
    <div class="ready-head"><img src="assets/coin.svg" alt="" width="38" height="38"><strong>Kachi 交易街</strong><span>六站投资冒险</span></div>
    <div class="invitation">
     <div><h2 id="ready-title">揣好一万块，<br>跟阿知逛六站！</h2>
     <p>挑张票，看钱袋怎么变。<br>守住委托，就能盖章。</p></div>
     <img src="assets/owl-broker.png" width="182" height="182" alt="猫头鹰阿知">
+   </div>
+   <div id="opening">
+    <p id="opening-note" role="status">阿知正在摆好委托单…</p>
+    <a class="toggles" href="" hidden>重新开门 ↻</a>
    </div>
    <div class="tiers" role="group" aria-label="选择难度">
     <button class="toggles" type="button" data-tier="practice">新手</button>
@@ -85,6 +89,6 @@
  <p>每站持仓在结算时关闭。现货无税费；限价撮合使用固定可见盘口。期权为独立买入看涨、每张 100 股、到期现金结算，不模拟提前行权。杠杆采用逐仓模型，维持保证金为当前名义仓位的 5%，无清算费、滑点、借款或资金费。钱包为本地情景，不接收真实地址、私钥或助记词。</p>
  <p>画面与角色使用内置 imagegen 生成；界面、动效、场景与规则实现为本项目原创。Game-Anything 内核依 MIT 许可使用。中文使用系统字体。</p>
 </dialog>
-<div id="boot-error" class="boot-error" role="alert" hidden></div>
+<script src="opening.js"></script>
 <script src="dialog-keys.js"></script><script src="ga-kernel.js"></script><script src="rules.js"></script><script type="module" src="main.js"></script>
 </body></html>
