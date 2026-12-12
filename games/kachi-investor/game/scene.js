@@ -304,10 +304,13 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     }
   }
 
-  function tramLane() {
-    // The pavement strip under the sheet and the ticket rail. The receipt makes the paper
-    // taller than a decision does, so the lane is measured from the two elements instead of
-    // a fixed fraction: the trolley must never disappear behind the page it answers.
+  /* Reading the sheet and the rail costs a layout pass, and this runs inside a frame
+   callback: measuring every frame is what the trolley's lane used to do. The lane is cached
+   and re-measured only when one of the two boxes changes size or the canvas is refitted. */
+  let lane = 0;
+  let laneDirty = true;
+
+  function measureLane() {
     const top = canvas.getBoundingClientRect().top;
     let floor = 0;
     for (const node of [document.getElementById('commission'), document.getElementById('tickets')]) {
@@ -315,12 +318,19 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
       const box = node.getBoundingClientRect();
       if (box.height > 0) floor = Math.max(floor, box.bottom - top);
     }
-    return Math.min(height - 26, Math.max(height * 0.78, floor + 26));
+    // The pavement strip under the sheet and the ticket rail. The receipt makes the paper
+    // taller than a decision does, so the lane follows the boxes instead of a fixed
+    // fraction: the trolley must never disappear behind the page it answers.
+    lane = Math.min(height - 26, Math.max(height * 0.78, floor + 26));
   }
 
-  function tram(t, lane) {
+  function tram(t) {
     // A paper trolley runs the low street at a walking pace, so the street keeps a visible
     // pulse of movement on every screen it is played on.
+    if (laneDirty) {
+      measureLane();
+      laneDirty = false;
+    }
     const w = Math.max(width * 0.1, 120);
     const h = w * 0.22;
     const span = w * 1.6;
@@ -397,7 +407,7 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     for (const spec of PENNANTS) pennant(t2, spec);
     glints(t2);
     drift(t2);
-    tram(t2, tramLane());
+    tram(t2);
     sparks(t);
     if (!paintedOnce) {
       paintedOnce = true;
@@ -414,6 +424,18 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
   const resize = new ResizeObserver(() => fit());
   resize.observe(canvas);
   fit();
+
+  /* The sheet is replaced on every decision and the rail on every stop, so both are watched
+   for size: the lane is only re-measured when one of them actually changed. */
+  const boxes = new ResizeObserver(() => { laneDirty = true; });
+  const watchBoxes = () => {
+    for (const id of ['commission', 'tickets']) {
+      const node = document.getElementById(id);
+      if (node) boxes.observe(node);
+    }
+  };
+  watchBoxes();
+  window.addEventListener('resize', () => { laneDirty = true; });
 
   function loop() {
     handle = requestAnimationFrame(loop);
@@ -433,6 +455,7 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     stop() {
       cancelAnimationFrame(handle);
       resize.disconnect();
+      boxes.disconnect();
     },
   };
 }
