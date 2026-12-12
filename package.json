@@ -57,6 +57,8 @@
     "test:changed": "node scripts/test-run.mjs --changed",
     "dev": "node harness/cli/ga.mjs serve games/kachi-investor",
     "test:kachi": "node --test scripts/kachi-investor/rules.test.mjs scripts/kachi-investor/letters.test.mjs",
+    "test:railway": "node scripts/kachi-investor/railway.test.mjs",
+    "test:navigation": "node scripts/kachi-investor/navigation.test.mjs",
     "test:motion": "node scripts/kachi-investor/motion.test.mjs",
     "test:coaster": "node scripts/kachi-investor/coaster.test.mjs",
     "test:mobile": "node scripts/kachi-investor/mobile.test.mjs",

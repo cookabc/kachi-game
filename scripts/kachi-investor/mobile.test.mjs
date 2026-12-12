@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 
 const entry = process.env.KACHI_URL || new URL('../../exports/kachi-investor.html', import.meta.url);
 const browser = await chromium.launch();
-const sizes = [[390, 844], [375, 812], [360, 800], [430, 932], [320, 568]];
+const sizes = [[375, 667], [360, 740], [390, 844], [375, 812], [360, 800], [430, 932], [320, 568]];
 try {
   const page = await browser.newPage({ hasTouch: true, reducedMotion: 'reduce', locale: 'zh-CN' });
   for (const tier of ['standard', 'practice', 'strict']) {
