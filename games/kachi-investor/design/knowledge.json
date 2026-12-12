@@ -41,7 +41,7 @@
       "sourceId": "pe",
       "section": "P/E Ratio Formula / Limitations",
       "statement": "静态市盈率为股价除以每股收益，亏损时正市盈率不适用。",
-      "misconception": "只看低股价，不检查收益分母。",
+      "misconception": "以为只看每股报价就能判断贵不贵，没查公司是否盈利，也没核对市盈率上限。",
       "boundary": "simplified",
       "boundaryNote": "虚构公司与委托上限；低市盈率不保证低估或未来盈利。",
       "dependsOn": [],

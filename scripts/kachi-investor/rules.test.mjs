@@ -108,6 +108,31 @@ test('K3: positive earnings and the stated PE mandate decide the commission, not
   assert.equal(R.assess(k.S, 'buy-nova').delta, -12000);
 });
 
+test('K3: tags follow the earnings and P/E checks at either share price', () => {
+  const k = kernel();
+  for (const profitable of ['pine', 'nova']) {
+    for (const otherCase of ['loss', 'pricey']) {
+      k.api.reset(1042);
+      k.S.index = 2;
+      Object.assign(k.S.spec, { profitable, otherCase });
+      const actions = k.api.legalActions();
+      assert.equal(actions.length, 3);
+      for (const action of actions) {
+        const tags = R.tags(k.S, action).filter(tag => tag.startsWith('K3:'));
+        if (action.idle) {
+          assert.equal(tags.length, 0);
+          continue;
+        }
+        const { price, eps } = R.assess(k.S, action).quote;
+        const eligible = eps > 0 && price / eps <= 25;
+        assert.equal(eligible, action.type === profitable);
+        assert.equal(tags.length, 1);
+        assert.equal(tags[0], eligible ? 'K3:follow' : 'K3:violate');
+      }
+    }
+  }
+});
+
 test('K1: money is conserved across each synthetic settlement', () => {
   const k = kernel();
   k.api.reset(11);
