@@ -1,791 +1,381 @@
-/* Kachi 交易街 · painted street, paper slips and brass stamps.
- *
- * Layout rules of thumb:
- *  - every line of text sits on its own opaque paper plate, so contrast is measurable;
- *  - the street fills the viewport and all panels float on top with transparent gaps,
- *    which keeps the world readable behind the desk;
- *  - one art direction, three size steps: desktop (≥1000), large desktop (≥1500), phone.
- *  - nothing is smaller than 18px, and state is always spelled out in words or a glyph,
- *    never by colour alone.
- */
-
 :root {
-  /* project palette (design/palette.json) — keep these values byte-identical */
-  --ink: #173e42;
-  --deep: #103339;
-  --paper: #fff8e6;
-  --edge: #a8793a;
-  --gold: #edbe58;
-  --teal: #23686c;
-  --red: #ac3b38;
-  --green: #266d4c;
+  --ink:#173e42; --deep:#103339; --paper:#fff8e6; --edge:#a8793a; --gold:#edbe58;
+  --teal:#23686c; --red:#ac3b38; --green:#266d4c; --muted:#405853;
+  --seam:1px dashed #bba57c; --shadow:0 4px 0 #10333952,0 8px 22px #122f3533;
   --body-font: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
-  /* working tones derived from the palette above */
-  --ink-soft: #2f4a42;
-  --paper-2: #fbeed0;
-  --slip: #fdf3dc;
-  --gold-lite: #f7de9f;
-  --font: var(--body-font);
-  --radius: 16px 12px 18px 11px;
-  --shadow: 0 5px 0 rgba(15, 47, 51, 0.24);
-  --focus: 0 0 0 3px #fff8e6, 0 0 0 6px #103034;
+  --gap:clamp(10px,1.5vh,20px);
 }
-
-*, *::before, *::after { box-sizing: border-box; }
-html, body { height: 100%; }
-body {
-  margin: 0;
-  background: #b3cdc7;
-  color: var(--ink);
-  font-family: var(--font);
-  font-size: 19px;
-  line-height: 1.42;
-  overflow: hidden;
-  -webkit-font-smoothing: antialiased;
-  font-synthesis-weight: none;
+*,*::before,*::after { box-sizing:border-box }
+body,h1,h2,h3,p,dl,dd,ol,figure { margin:0 }
+body { background:#bad0c5; color:var(--ink); font:18px/1.38 var(--body-font); font-variant-numeric:tabular-nums; }
+ol { list-style:none; padding:0 }
+button,input,a { font:inherit; color:inherit; touch-action:manipulation }
+button { cursor:pointer; min-width:44px; min-height:44px; border:2px solid var(--edge); background:var(--paper); font-weight:700; border-radius:12px; }
+button:disabled { opacity:.6; cursor:wait }
+a { text-underline-offset:4px }
+[hidden] { display:none!important }
+.sr { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+.up { color:var(--green) }
+.down { color:var(--red) }
+.fine { color:var(--muted); font-size:18px }
+.pad,.sheet,.speech,.ready,.recent,.menu-card,.sources,.ticket,.route,.foot>* {
+  background:var(--paper); border:2px solid #8a663c; border-radius:16px; box-shadow:var(--shadow);
 }
-h1, h2, h3, p, ul, ol, dl, dd, figure, table { margin: 0; }
-ul, ol { padding: 0; list-style: none; }
-button, input { font: inherit; color: inherit; }
-button { cursor: pointer; }
-a { color: #14504f; text-decoration-thickness: 2px; }
-img { display: block; max-width: 100%; }
-[hidden] { display: none !important; }
-:focus-visible { outline: none; box-shadow: var(--focus); }
-
-/* ---------- the street ---------- */
-.shell { position: fixed; inset: 0; overflow: hidden; }
 .street {
-  position: absolute; inset: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr);
-  gap: 12px 18px;
-  padding: 14px 18px 150px;
-  background: #b3cdc7;
-  isolation: isolate;
+  min-height:100svh; position:relative; isolation:isolate;
+  display:grid; align-content:start; align-items:start;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-rows:auto auto minmax(100px,1fr) auto auto;
+  grid-template-areas:"hud hud" "route route" "sheet guide" "sheet tickets" "sheet mission";
+  gap:var(--gap) clamp(24px,4vw,80px);
+  height:100svh; padding:clamp(12px,2vh,32px) max(2.5vw, (100vw - 1500px)/2) clamp(88px,12vh,150px);
 }
-.plate {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
-  display: block;
-  z-index: 0;
+.plate { position:fixed; inset:0; width:100%; height:100%; z-index:-2 }
+.street::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(#16393522,transparent 35%,#122e3426) }
+.hud { grid-area:hud; display:flex; align-items:center; gap:12px }
+.brand,.stats,.ready-head,.invitation,.ledger,.dialog-head,.foot,.receipt>div { display:flex; align-items:center; gap:12px }
+.brand { padding:7px 15px; border-radius:24px 12px }
+.brand-mark { width:44px; height:44px }
+h1 { font-size:24px; font-weight:850; line-height:1.15 }
+h1 small { display:block; font-size:18px; color:var(--muted); font-weight:600 }
+.stats { margin-left:auto; padding:4px 12px; line-height:1.2; font-weight:650 }
+.stats div+div { border-left:var(--seam); padding-left:14px }
+.stats dd { font-size:22px; font-weight:800 }
+.hud button { padding:8px 16px; min-height:52px }
+.route { grid-area:route; display:flex; align-items:center; padding:4px; background:#fff2d2; gap:4px }
+.route li { flex:1; min-width:0 }
+.stop { width:100%; padding:0; background:transparent; border:0; position:relative; display:flex; align-items:center; justify-content:center; gap:9px;
+  padding:6px 4px; border-radius:10px }
+.route li+li .stop::before { content:""; position:absolute; left:-3px; width:1px; height:55%; border-left:var(--seam) }
+.stop span { display:grid; place-items:center; width:28px; height:28px; border-radius:50%;
+  border:2px solid var(--edge); font-weight:800; line-height:1 }
+.stop[aria-current] { color:var(--paper); background:var(--deep) }
+.stop[aria-current] span { background:var(--gold); border-color:var(--gold); color:var(--deep) }
+.done,.sealed strong { color:var(--green) }
+.missed,.missed strong { color:var(--red) }
+.done span,.missed span:first-child { border-color:currentColor }
+.stop.done span,.stop.missed span { transform:rotate(-9deg); border:3px double }
+.sheet { grid-area:sheet; padding:clamp(16px,2.2vw,32px); max-height:100%; overflow:auto; overscroll-behavior:contain;
+  border-radius:14px 24px 16px 24px; border-color:#926735;
+  box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6px #dfc69a,var(--shadow); }
+.kicker { color:#865425; font-weight:750; letter-spacing:.06em }
+h2 { font-size:clamp(28px,2.35vw,40px); line-height:1.2; margin:5px 0 10px; letter-spacing:-.02em }
+.requirement { padding-left:12px; border-left:5px solid #c38838; font-size:clamp(20px,1.45vw,25px); font-weight:650 }
+.evidence { margin:16px 0 4px; background:#f7edcf; border-radius:10px; padding:6px 14px; font-size:19px }
+.datum,td,th { padding:7px 0 }
+.datum { display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap }
+.datum+.datum,tr, .evidence p { border-top:var(--seam) }
+.evidence p { padding:6px 0 }
+table { width:100%; border-collapse:collapse; text-align:left; font-variant-numeric:tabular-nums }
+th { color:var(--muted) }
+thead tr { border:0 }
+td:not(:first-child),th:not(:first-child) { text-align:right }
+meter { width:45%; margin-right:10px; vertical-align:middle }
+meter::-webkit-meter-optimum-value { background:var(--teal) }
+.reading { display:inline-flex; align-items:center; min-height:44px; color:#1c5e60; font-weight:600 }
+.pockets { display:grid; gap:9px; padding:0; background:none }
+.pocket { min-height:56px; display:flex; justify-content:space-between; align-items:center; gap:6px;
+  padding:8px 16px; background:#faedcc; border:1px solid #bb995d; border-radius:9px }
+.pocket span { color:var(--muted); font-weight:550 }
+.pocket b::before { content:""; display:inline-block; width:15px; height:16px;
+  background:var(--teal); border-radius:2px 2px 50% 50%; margin-right:8px; vertical-align:middle; border-top:3px solid #164447 }
+.pocket:nth-child(2) b::before { background:#c76550; border-color:#8f3828 }
+.pocket:nth-child(3) b::before { background:var(--gold); border-color:#a06b2a }
+.receipt { border-bottom:2px dashed #ae9066; padding-bottom:9px; margin-bottom:13px; color:var(--ink) }
+.receipt>div { justify-content:space-between; flex-wrap:wrap; gap:0 8px; font-weight:700 }
+.receipt p { margin:4px 0; color:var(--muted) }
+.receipt strong,.receipt b { font-size:20px }
+.compare-link { border:1px solid var(--edge); border-radius:9px; padding:4px 12px; background:#ffe8ae }
+.guide { grid-area:guide; display:flex; align-items:center; align-self:end; justify-content:center; gap:8px; pointer-events:none; min-width:0 }
+.owl { width:clamp(122px,21vh,246px); height:auto; object-fit:contain; filter:drop-shadow(0 2px 1px #fff8e6) drop-shadow(0 0 8px #ffedbfc9) drop-shadow(0 5px 2px #14383499);
+  transform-origin:50% 86% }
+.speech { pointer-events:auto; text-align:left; position:relative; padding:12px 18px; max-width:340px; font-weight:650; border-radius:20px 20px 4px 20px }
+.speech b { display:block; font-size:18px; color:#865425; margin-bottom:2px }
+.speech::after { content:""; position:absolute; bottom:14px; right:-9px; width:16px; height:16px;
+  border-right:2px solid #8a663c; border-top:2px solid #8a663c; background:var(--paper); transform:rotate(45deg) }
+.tickets { grid-area:tickets; display:grid; gap:12px }
+.ticket { display:grid; align-items:center; text-align:left; grid-template-columns:minmax(0,1fr) auto; gap:1px 12px;
+  padding:clamp(10px,1.5vh,22px) 16px; border-left:9px solid #b77934; position:relative }
+.ticket-head { font-size:clamp(20px,1.5vw,25px); font-weight:800; grid-column:1 }
+.ticket-note { color:var(--muted); grid-column:1; font-weight:550 }
+.ticket-go { font-size:26px; padding-left:14px; border-left:var(--seam); grid-column:2; grid-row:1/span 2 }
+.ticket[data-ga-prompt] { border-left-color:var(--teal); background:#fff2c7 }
+#mission { grid-area:mission; color:var(--paper); background:var(--deep); font-weight:600; padding:8px 12px; border-radius:10px; text-align:center }
+.foot { position:fixed; z-index:1; bottom:10px; left:2.5vw; right:2.5vw; justify-content:space-between }
+.foot>* { border-radius:10px; padding:6px 12px; font-weight:650 }
+.go { color:var(--paper); background:var(--deep); min-height:52px; padding:8px 18px; border-color:var(--deep);
+  font-size:20px; box-shadow:0 3px 0 #1033394d }
+.go.ghost,.ghost-go { color:var(--ink); background:var(--paper) }
+body > [data-ga-flow-controls] { display:contents }
+body > [data-ga-flow-controls]::before { display:none }
+body > [data-ga-flow-controls] > button { position:fixed; bottom:10px; left:40% }
+/* During the invitation the town is the stage. Hide the unused play controls
+   from keyboard, pointer and screen readers, leaving the artwork in view. */
+html:not([data-ga-state]) .street>:not(.ready,.plate),
+html[data-ga-state="ready"] .street>:not(.ready,.plate),
+html[data-ga-state="ready"] .foot { display:none }
+html[data-ga-state="ready"] .street::before { background:linear-gradient(110deg,#132f366b,transparent 65%) }
+.ready { position:fixed; z-index:4; inset:16px auto 16px max(6vw,(100vw - 1550px)/2); margin:auto;
+  width:min(580px,89vw); height:max-content; max-height:calc(100svh - 32px); overflow:auto;
+  padding:28px 32px; border:3px solid var(--edge); border-radius:24px 16px;
+  box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 7px #d5b06b,0 12px 0 #153d4140,0 18px 55px #10333942 }
+.ready-head { border-bottom:var(--seam); padding-bottom:12px; font-weight:650 }
+.ready-head strong { font-size:24px; margin-right:auto }
+.invitation { justify-content:space-between; margin:12px 0 18px }
+.invitation img { width:36%; height:auto; margin-right:-8px }
+.invitation h2 { font-size:clamp(32px,2.8vw,40px) }
+.tiers { display:grid; grid-template-columns:repeat(3,1fr); gap:10px }
+.tiers button { min-height:48px; background:#f8ebc8 }
+.tiers [aria-pressed=true] { color:var(--paper); background:var(--teal); border-color:var(--deep) }
+.tiers [aria-pressed=true]::before { content:'✓ ' }
+.ready-goal { background:#f9ebc6; border-radius:12px; padding:12px 16px; margin:14px 0; line-height:1.45 }
+.ready-goal strong { color:#794820 }
+.ready-goal p,.invitation p,.speech,.requirement,.receipt p,[data-ga-cause],#mission { text-wrap:balance }
+.ready .go { width:100%; min-height:58px; font-size:22px }
+.ready .fine { margin-top:12px; text-align:center }
+.ended .street { grid-template-areas:"hud hud" "route route" "sheet guide" "sheet recent" "sheet mission" }
+.ended .sheet { padding:18px 24px }
+.ended h2 { font-size:30px }
+#last-receipt { font-weight:650; margin-bottom:8px; border-bottom:var(--seam); padding-bottom:6px }
+.total b { white-space:nowrap }
+.total { font-size:20px; font-weight:750 }
+[data-ga-cause] { margin:6px 0 }
+.recap { display:grid; gap:8px; margin:12px 0 16px }
+.recap button { display:grid; align-items:center; grid-template-columns:minmax(0,1fr) auto minmax(100px,auto) auto; gap:12px;
+ width:100%; padding:4px 12px; border:1px solid #c9b288; background:#f9eed3; border-radius:8px; text-align:right }
+.recap button span:first-child { text-align:left }
+.ending-actions { display:flex; flex-wrap:wrap; gap:10px }
+.ending-actions button { flex:auto; font-size:18px; padding:6px 8px }
+.recent { grid-area:recent; padding:12px 20px }
+@media(min-width:1000px) and (min-height:671px) {
+  .recent { max-height:calc(100svh - 480px); overflow:auto }
 }
-body:not(.painted) .plate { opacity: 0; }
-.street::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
-  background:
-    radial-gradient(120% 80% at 50% -10%, rgba(255, 246, 214, 0.2), rgba(255, 246, 214, 0) 60%),
-    linear-gradient(to bottom, rgba(16, 48, 52, 0.18), rgba(16, 48, 52, 0) 26%, rgba(16, 48, 52, 0) 74%, rgba(16, 48, 52, 0.22));
+.recent [data-ga-history-container] { border:none; background:none; padding:0; margin:0; max-height:none; width:auto; font:inherit }
+.recent li+li { margin-top:8px }
+.recent [data-replay] { display:flex; align-items:center; gap:10px; flex-wrap:wrap; width:100%;
+  padding:4px 10px; border:1px solid #c3ab7d; background:#f9eed3; border-radius:8px }
+.recent time { color:var(--muted); font-weight:500 }
+.recent [data-ga-history] { margin-bottom:0 }
+.recent [data-ga-history-label] { margin-top:0 }
+.menu { position:fixed; inset:0; z-index:6; display:grid; place-items:center; background:#10333999; overflow:auto }
+.menu-card { display:grid; gap:12px; width:min(92vw,460px); padding:24px; max-height:95svh; overflow:auto }
+.menu-card input { width:100%; min-width:0; background:#fbebbf; border:2px solid var(--edge); border-radius:8px; padding:10px }
+.sources { width:min(92vw,660px); max-height:90svh; padding:20px 24px; color:var(--ink); overflow-wrap:anywhere }
+.sources::backdrop { background:#103339a8 }
+.sources h2 { font-size:25px; margin:0 }
+.dialog-head { position:sticky; top:-1px; z-index:1; background:var(--paper); justify-content:space-between; padding-bottom:12px; border-bottom:var(--seam) }
+.sources h3,.sources p { margin-top:10px }
+.sources ul { padding-left:22px }
+.sources li a { display:inline-flex; align-items:center; min-height:44px }
+.alternative { padding:12px; border-top:var(--seam); margin-top:12px }
+.alternative.picked { background:#fae7b0; border:2px solid var(--edge); border-radius:12px }
+.alternative h3,.alternative p { margin:0 }
+.alternative p { margin-top:4px }
+.alternative .math { border-top:var(--seam); margin-top:8px; padding-top:6px }
+.boot-error { position:fixed; inset:20px 20px auto; background:var(--paper); color:var(--red); padding:1em; z-index:9 }
+@media(min-width:1500px) and (min-height:900px) {
+  body { font-size:20px }
+  .sheet { align-self:center }
+  .evidence,.ticket-note { font-size:21px }
+  .datum,th,td { padding:12px 0 }
+  .guide { align-self:center }
+  .speech { font-size:23px }
 }
-.street > :not(.plate) { position: relative; z-index: 2; }
-
-/* ---------- shared paper ---------- */
-.pad, .sheet, .ticket, .speech, .ready, .sign, .stop, .menu-card {
-  background: var(--paper);
-  border: 2px solid rgba(18, 51, 47, 0.16);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  color: var(--ink);
+@media(min-width:1000px) and (max-height:820px) {
+  .street { padding-top:10px; padding-bottom:84px; gap:10px 3vw }
+  .sheet,.ended .sheet { padding:16px 20px }
+  .evidence { margin:9px 0 0 }
+  .datum,th,td { padding:4px 0 }
+  .receipt { padding-bottom:6px; margin-bottom:8px }
+  .receipt p { margin:2px 0 }
+  .ticket { padding:9px 14px }
+  .owl { width:clamp(116px,19vh,156px) }
+  .ended .sheet { padding-block:12px }
+  .ended h2 { margin:2px 0; font-size:26px }
+  .recap { margin:8px 0 10px }
+  .recap button { min-height:36px }
+  .ending-actions button { min-height:44px }
 }
-
-/* ---------- street signs ---------- */
-.signs { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-
-/* ---------- hud ---------- */
-.hud { grid-column: 1 / -1; display: flex; gap: 12px; align-items: stretch; }
-.brand { display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 10px; width: fit-content; align-self: center; }
-.brand-mark {
-  display: grid; place-items: center;
-  width: 44px; height: 44px;
-  font-size: 24px; font-weight: 800;
-  color: var(--paper);
-  background: var(--deep);
-  border-radius: 50% 46% 52% 44%;
+@media(max-width:999px), (max-height:670px) {
+  .street,.ended .street { height:auto; gap:10px; padding:10px max(12px,(100vw - 720px)/2) 14px;
+    grid-template-columns:minmax(0,1fr); grid-template-areas:"hud" "route" "guide" "sheet" "tickets" "mission" "recent";
+    grid-template-rows:auto }
+  .foot { position:relative; inset:auto; margin:0 12px 14px; flex-wrap:wrap; gap:10px }
+  .hud { flex-wrap:wrap; gap:8px; }
+  .hud button { margin-left:auto; padding:6px 10px; min-height:44px }
+  #pause { margin-left:0 }
+  .stats { order:4; width:100%; justify-content:space-around; padding:5px 10px; gap:4px }
+  .stats dd { font-size:19px }
+  .stats div+div { padding-left:9px }
+  .brand { gap:6px; padding:3px 6px; border-radius:12px }
+  .brand-mark { width:30px; height:30px }
+  h1 { font-size:20px }
+  h1 small { display:none }
+  .route { gap:4px; padding:2px }
+  .stop { min-width:0; flex-direction:column; gap:2px; padding:4px 0 }
+  .stop span { width:24px; height:24px }
+  .guide { align-self:center }
+  .owl { width:90px }
+  .datum,th,td { padding:3px 0 }
+  .pocket { min-height:44px }
+  .sheet,.ended .sheet { max-height:none; padding:14px 18px; overflow:visible }
+  .evidence { margin:8px 0 0; padding:3px 10px; font-size:18px }
+  .ticket { padding:6px 12px }
+  .ready { inset:10px; width:min(92vw,560px) }
+  .menu-card { padding:16px }
 }
-.hud h1 { font-size: 24px; line-height: 1.14; font-weight: 800; letter-spacing: 0.01em; }
-.hud h1 small { display: block; font-size: 18px; font-weight: 600; color: var(--ink-soft); letter-spacing: 0.02em; }
-.stats { display: flex; gap: 2px; padding: 4px 12px; margin-left: auto; align-items: center; width: fit-content; align-self: center; }
-.stats > div { min-width: 0; padding: 0 9px; border-left: 2px dashed rgba(18, 51, 47, 0.16); }
-.stats > div:first-child { border-left: 0; padding-left: 0; }
-.stats dt { font-size: 18px; font-weight: 600; line-height: 1.16; color: var(--ink-soft); }
-.stats dd { font-size: 23px; font-weight: 800; line-height: 1.16; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
-.stats .risk dd { color: var(--deep); }
-.pad.ghost {
-  padding: 10px 20px;
-  font-size: 19px;
-  font-weight: 700;
-  background: var(--paper);
-  min-height: 52px;
+@media(max-width:600px) {
+  .street,.ended .street { gap:6px; padding:6px 10px }
+  .route { border-radius:12px }
+  .stop b { display:none }
+  .route li:has([aria-current]) { flex:2.5 }
+  .stop[aria-current] { flex-direction:row; gap:4px }
+  .stop[aria-current] b { display:block; white-space:nowrap }
+  .stats,.hud button { border-radius:12px }
+  .stats { width:fit-content; margin-inline:auto; padding:3px 6px; gap:10px }
+  .pockets { padding:0; gap:8px }
+  .pocket { min-height:44px; padding:4px 10px }
+  .stats dd { font-size:18px }
+  .guide { gap:4px; padding-left:4px }
+  .owl { width:68px }
+  .speech { font-size:18px; line-height:1.24; padding:6px 10px }
+  .speech b { display:inline; margin-right:6px }
+  .sheet,.ended .sheet { padding:12px 14px }
+  .kicker { letter-spacing:0 }
+  .station-head { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap }
+  .brief-sheet .kicker span { display:none }
+  .requirement { clear:both }
+  h2,.ended h2 { font-size:23px; margin:2px 0 6px }
+  .requirement { font-size:18px; line-height:1.3; padding-left:7px; border-width:4px }
+  .datum,td,th { padding:2px 0 }
+  .evidence { margin:6px 0 0; line-height:1.25 }
+  .evidence p { padding:3px 0 }
+  .reading { display:none }
+  .receipt { margin-bottom:5px; padding-bottom:4px; line-height:1.25 }
+  .receipt strong,.receipt b,.total { font-size:18px }
+  .receipt strong { letter-spacing:-.02em }
+  .receipt p { margin:2px 0 }
+  .compare-link { padding:2px 8px }
+  .tickets { gap:9px }
+  .ticket { padding:4px 10px; line-height:1.25; gap:1px 6px; border-left-width:6px; border-radius:12px }
+  .ticket-head { font-size:19px }
+  .ticket-go { padding-left:6px; font-size:21px }
+  .ready { padding:18px }
+  .ready-head { gap:6px }
+  .ready-head img { width:28px; height:28px }
+  .ready-head strong { font-size:20px }
+  .invitation { gap:0 }
+  .invitation h2 { font-size:26px }
+  .invitation img { width:31% }
+  .invitation p { line-height:1.3 }
+  .ready-goal { padding:8px 10px }
+  .tiers { gap:8px }
+  .tiers button { padding:4px 0 }
+  .recap button { gap:4px; padding:4px 6px }
+  .ending-actions { gap:8px }
+  .ending-actions button { padding:4px }
+  .recent { padding:8px 12px }
+  .sources { padding:14px }
+  .sources h2 { font-size:21px }
+  .foot>* { padding:5px 7px }
+  .foot { margin:0 10px 10px }
 }
-
-/* ---------- route ---------- */
-.route { grid-column: 1 / -1; display: flex; gap: 10px; }
-.stop {
-  flex: 1 1 0;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 8px 10px;
-  font-size: 18px;
-  font-weight: 700;
-  text-align: center;
-  background: var(--paper-2);
-  box-shadow: none;
+@media(max-width:370px) {
+  .brief-sheet h2 { font-size:21px }
+  .brand-mark,.ready-head img { display:none }
+  .ready-head { flex-wrap:wrap }
+  .hud button { padding:4px 6px }
+  .stats { padding:4px }
+  .stats div+div { padding-left:4px }
+  .route li:has([aria-current]) { flex:1.8 }
+  .stats { gap:3px; font-size:16px }
+  .stats dd { font-size:16px }
+  .stop[aria-current] span { display:none }
+  .evidence { padding:4px }
+  .recap button { grid-template-columns:1fr auto auto auto }
+  .sheet,.ended .sheet { padding:10px }
+  .ready { padding:16px }
 }
-.stop span {
-  display: grid; place-items: center;
-  width: 26px; height: 26px;
-  font-size: 18px;
-  font-weight: 800;
-  background: var(--paper);
-  border: 2px solid var(--edge);
-  border-radius: 50%;
+@media(hover:hover) {
+  button:hover,.recent [data-replay]:hover { background:#ffe4a5 }
+  .stop[aria-current]:hover,#mission:hover { background:var(--teal) }
+  .go:not(.ghost):not(.ghost-go):hover { background:var(--teal) }
 }
-.stop.done { background: var(--paper); border-color: var(--green); }
-.stop.done span { color: var(--paper); background: var(--green); border-color: var(--green); }
-.stop.missed { background: var(--paper); border-style: dashed; border-color: var(--red); }
-.stop.missed span { color: var(--red); border-color: var(--red); }
-.stop.now { background: #fff2c9; border-color: var(--deep); border-width: 3px; }
-
-/* ---------- the commission sheet ---------- */
-.brief {
-  grid-column: 1; grid-row: 3;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 460px;
-  gap: 10px 18px;
-  align-items: stretch;
-  justify-self: start;
-  width: min(100%, 940px);
-  padding: 12px 12px 12px 16px;
-  overflow: auto;
-  min-height: 0;
-  align-self: start;
+:focus-visible { outline:3px solid #0c3036; outline-offset:-5px }
+.go:not(.ghost):not(.ghost-go):focus-visible,.tiers [aria-pressed=true]:focus-visible { outline-color:#fff8e6 }
+@media(prefers-reduced-motion:no-preference) {
+  button { transition:transform .13s ease,background-color .13s ease }
+  button:active { transform:translateY(2px) }
+  .guide[data-answer=yes] .owl { animation:hop .44s ease-out }
+  .guide[data-answer=no] .owl { animation:tilt .38s ease-out }
+  .receipt strong { display:inline-block; animation:stamp .24s ease-out }
+  @keyframes hop { 35% { transform:translateY(-9px) rotate(5deg) } 70% { transform:rotate(-3deg) } }
+  @keyframes tilt { 45% { transform:rotate(-8deg) } }
+  @keyframes stamp { from { transform:scale(1.08) rotate(-3deg); opacity:.45 } }
 }
-/* At the ending the sheet is the whole report: it takes the tickets' place so the
-   receipt, the score and the replay buttons read as one page. */
-.brief.solo { grid-column: 1 / -1; }
-/* Between two stops the sheet is one page again: the stamped receipt of the stop just
-   played rules off across the top, and the commission of the stop whose three tickets are
-   already waiting fills the sheet underneath it. Nothing about the next stop is hidden
-   behind a tap, and the receipt never claims a stamp the page does not show. */
-.brief.split { grid-template-rows: auto auto; align-items: start; }
-.brief.split > .receipt-strip { grid-column: 1 / -1; grid-row: 1; }
-.brief.split > .brief-sheet { grid-column: 1; grid-row: 2; }
-.brief.split > .vignette { grid-column: 2; grid-row: 2; }
-/* The final sheet is the whole report, so its copy runs in two columns and the page
-   stays a single readable spread instead of a scroll. */
-@media (min-width: 761px) {
-  .brief.solo .sheet-copy { column-count: 2; column-gap: 26px; }
+html[data-fast="1"] * { animation:none!important; transition:none!important }
+/* Landscape phones keep the choices beside the brief. Short screens can
+   scroll down to the rest of the ledger without losing any trading facts. */
+@media(min-width:740px) and (max-height:670px) {
+  .street,.ended .street { padding:6px 10px; gap:6px 12px;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"hud hud" "sheet guide" "sheet tickets" "sheet mission" "route route" }
+  .ended .street { grid-template-areas:"hud hud" "sheet guide" "sheet recent" "sheet mission" "route route" }
+  .brand { display:none }
+  .stats { order:0; margin:0; width:auto; flex:1; padding:4px 8px }
+  .stats>div { display:flex; flex-wrap:wrap; gap:4px }
+  .guide { align-self:start }
+  .owl { width:62px }
+  .speech { padding:4px 8px; line-height:1.2 }
+  .speech b { display:inline; margin-right:6px }
+  .sheet,.ended .sheet { padding:10px 12px }
+  .station-head { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap }
+  .brief-sheet .kicker span { display:none }
+  h2,.ended h2 { font-size:22px; margin:0 0 6px }
+  .requirement { font-size:18px; line-height:1.25; clear:both }
+  .receipt { padding-bottom:4px; margin-bottom:5px }
+  .receipt strong { font-size:18px }
+  .receipt p { line-height:1.2; margin:0 }
+  .tickets { gap:8px; align-self:start }
+  .ticket { line-height:1.2; gap:2px; padding:5px 8px }
+  .ticket-head { font-size:19px }
+  .ticket-go { padding-left:5px }
+  .ready { width:min(95vw,820px); display:grid; grid-template-columns:1fr 1fr; gap:10px 20px; padding:16px 22px; align-items:center }
+  .ready-head { grid-column:1/-1; padding-bottom:6px }
+  .invitation { grid-row:2/span 3; margin:0 }
+  .invitation img { width:32% }
+  .invitation h2 { font-size:26px }
+  .ready-goal,.ready .fine { margin:0 }
+  .ready-goal { padding:6px 10px }
+  .ready .fine { grid-column:1/-1 }
+  .ready .go { min-height:46px }
 }
-.sheet-copy { min-width: 0; }
-/* A painted window onto the stop's own building: the sheet is paper from the same street,
-   and the world shows through the edge of the page. */
-.vignette {
-  margin: 0; border-radius: 10px; overflow: hidden;
-  border: 2px solid rgba(18, 51, 47, 0.18);
-  background: var(--paper-2);
-  box-shadow: inset 0 0 0 1px rgba(255, 248, 230, 0.5);
+@media(max-height:600px) and (max-width:739px) {
+  .ready { padding-block:12px }
+  .invitation { margin:6px 0 10px }
+  .ready-goal { margin:8px 0 }
+  .ready-head { padding-bottom:6px }
+  .ready .fine { margin:6px 0 0 }
 }
-.vignette img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.kicker { font-size: 18px; font-weight: 700; letter-spacing: 0.06em; color: var(--ink-soft); }
-.brief h2 { margin-top: 4px; font-size: 30px; line-height: 1.2; font-weight: 800; }
-.requirement {
-  display: block;
-  margin-top: 10px;
-  padding: 2px 0 2px 12px;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.45;
-  color: var(--deep);
-  border-left: 6px solid var(--edge);
+@media(max-width:739px) and (max-height:660px) {
+  .receipt { display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px }
+  .receipt>div { display:contents }
+  .receipt p { grid-column:1/-1; margin:0 }
+  .receipt strong,.receipt span { font-size:16px }
+  .receipt>div:first-child span { white-space:nowrap }
+  .receipt>div:first-child span { text-align:right }
+  .receipt p,.requirement,.evidence,.ticket-note { font-size:16px }
+  .receipt .compare-link { font-size:16px; padding:0 5px }
+  .ticket-head { font-size:18px }
+  .speech { font-size:16px; padding:3px 8px }
+  .owl { width:58px }
 }
-.evidence { margin-top: 14px; display: grid; gap: 8px; font-size: 19px; }
-.evidence .row {
-  display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline;
-  padding-bottom: 6px;
-  border-bottom: 1px dashed rgba(18, 51, 47, 0.2);
+@media(max-width:600px) {
+  .recent [data-replay] { gap:5px; justify-content:space-between }
+  .recent time { font-size:16px; flex:1 0 100%; order:1; text-align:left }
 }
-.evidence .row > span { color: var(--ink-soft); font-weight: 600; }
-.evidence .row > b { font-size: 20px; font-variant-numeric: tabular-nums; }
-.ask { font-size: 20px; font-weight: 700; padding: 2px 0 2px 12px; border-left: 6px solid var(--edge); }
-.fine { font-size: 18px; line-height: 1.5; color: var(--ink-soft); }
-/* Each shelf ends on one short public source; the footer dialog lists the full set. */
-.evidence .source { margin: 0; }
-.evidence .source a { color: inherit; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
-
-.book { width: 100%; border-collapse: collapse; font-size: 19px; font-variant-numeric: tabular-nums; }
-.book caption { text-align: left; font-size: 18px; font-weight: 700; color: var(--ink-soft); padding-bottom: 4px; }
-.book th, .book td { text-align: left; padding: 5px 8px; border-bottom: 1px dashed rgba(18, 51, 47, 0.22); }
-.book th { font-size: 18px; color: var(--ink-soft); }
-
-/* ---------- tickets ---------- */
-.tickets {
-  grid-column: 2; grid-row: 3;
-  display: flex; flex-direction: column; gap: 12px;
-  overflow: auto; min-height: 0;
-  align-self: stretch;
-  padding-right: 2px;
-}
-.ticket {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 12px;
-  align-items: center;
-  width: 100%;
-  padding: 14px 18px;
-  text-align: left;
-  background: var(--slip);
-  border-left: 10px solid var(--edge);
-  border-radius: 10px;
-  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
-}
-.ticket:active { transform: translateY(1px); box-shadow: 0 2px 0 rgba(15, 47, 51, 0.22); }
-.ticket-head { grid-column: 1; font-size: 22px; font-weight: 800; line-height: 1.25; }
-.ticket-note { grid-column: 1; font-size: 18px; line-height: 1.4; color: var(--ink-soft); }
-.ticket-go { grid-column: 2; grid-row: 1 / span 2; font-size: 24px; font-weight: 800; color: var(--deep); }
-.ticket[data-ga-prompt] { border-left-color: var(--deep); box-shadow: 0 0 0 3px #ffe9a8, var(--shadow); }
-
-/* ---------- receipt ---------- */
-/* The receipt is a docket ruled off across the top of the sheet: station, verdict, the
-   money that moved, and only the checks that missed. */
-.receipt-strip {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 24px;
-  align-items: end;
-  padding-bottom: 10px;
-  border-bottom: 3px dashed rgba(18, 51, 47, 0.24);
-}
-.receipt-strip .kicker { color: var(--red); }
-.brief .receipt-strip h2 { margin-top: 2px; font-size: 24px; }
-.receipt-strip .ledger { margin-top: 0; padding-bottom: 0; border-bottom: 0; }
-.receipt-strip .after { margin-top: 2px; font-size: 18px; font-weight: 600; color: var(--ink-soft); text-align: right; }
-.receipt-strip .checks.chips { grid-column: 1 / -1; }
-/* The misses read as an ink line of chips, so three of them never turn into three rows. */
-.checks.chips { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 8px; }
-.checks.chips li { border-bottom: 0; padding: 0; }
-
-/* A receipt line: label on the left, figure on the right, ruled under like a tally. */
-.ledger {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
-  width: 100%;
-  margin-top: 10px; padding: 2px 0 6px;
-  font-size: 20px; font-weight: 700;
-  border-bottom: 2px dashed rgba(18, 51, 47, 0.22);
-  font-variant-numeric: tabular-nums;
-}
-.ledger b { font-size: 24px; white-space: nowrap; }
-.ledger b.down { color: var(--red); }
-.ledger b.up { color: var(--green); }
-.checks { margin-top: 12px; display: grid; gap: 6px; font-size: 19px; }
-.checks li { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; border-bottom: 1px dashed rgba(18, 51, 47, 0.16); }
-.checks li span { font-weight: 800; font-size: 20px; }
-.checks li.met span { color: var(--green); }
-.checks li.missed span { color: var(--red); }
-.checks li.missed { color: var(--ink); }
-.go {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  margin-top: 16px;
-  padding: 14px 26px;
-  min-height: 58px;
-  font-size: 21px; font-weight: 800;
-  color: var(--paper);
-  background: var(--deep);
-  border: 2px solid var(--deep);
-  border-radius: 12px;
-  box-shadow: 0 4px 0 rgba(15, 47, 51, 0.35);
-  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
-}
-.go:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(15, 47, 51, 0.35); }
-.go.ghost { color: var(--deep); background: var(--paper); border-color: var(--deep); }
-.ending-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.ending-actions [data-ga-ui="reset"] {
-  min-height: 48px; padding: 10px 20px;
-  font: inherit; font-size: 19px; font-weight: 700; color: var(--deep);
-  background: var(--paper); border: 2px solid var(--deep); border-radius: 10px;
-  cursor: pointer;
-}
-.recap { margin-top: 14px; display: grid; gap: 4px; font-size: 18px; }
-/* The kernel hands its own "back to start" chip to the ending row; it wears the same
-   paper and ink as our two replay buttons. */
-.end-back {
-  min-height: 44px; padding: 8px 16px;
-  font: inherit; font-size: 19px; font-weight: 700; color: var(--deep);
-  background: var(--paper); border: 2px solid var(--edge); border-radius: 10px;
-  cursor: pointer;
-}
-.recap li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; padding: 5px 0; border-bottom: 1px dashed rgba(18, 51, 47, 0.18); }
-.recap b, .recap i { font-style: normal; font-variant-numeric: tabular-nums; }
-
-/* ---------- the owl ---------- */
-.guide {
-  position: fixed; left: 18px; bottom: 44px; z-index: 4;
-  display: flex; align-items: flex-end; gap: 10px;
-  max-width: min(620px, 46vw);
-  pointer-events: none;
-}
-/* The owl keeps its post on the frame of the painted window at every width, so its line
-   never lands on the copy it is reading out. `grid-area: auto` matters: an absolutely
-   positioned child of a grid container is anchored to its grid area, so a stale placement
-   would offset the owl up or down. */
-.street > .guide { position: absolute; inset: auto; grid-area: auto; z-index: 5; max-width: none; }
-.owl { width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(15, 47, 51, 0.28)); }
-/* The answer pose: a small, still tilt of the head while a receipt is being read out.
-   It is a held pose, not a looping animation, so it survives reduced motion. */
-.guide[data-answer="1"] .owl { transform: rotate(-5deg) translateY(-2px); }
-.speech {
-  position: relative;
-  width: fit-content;
-  padding: 5px 10px;
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 1.3;
-  background: var(--paper);
-  border-color: var(--edge);
-}
-/* The bubble sits to the left of the owl, so its tail points right. */
-.speech::after {
-  content: ""; position: absolute; right: -9px; bottom: 18px;
-  width: 16px; height: 16px;
-  background: var(--paper);
-  border-right: 2px solid var(--edge); border-top: 2px solid var(--edge);
-  transform: rotate(45deg);
-}
-/* The ending sheet owns the page; the owl keeps its perch but stops talking over it. */
-body.ended #speech { display: none; }
-.guide[data-mood="review"] .speech { border-color: var(--red); }
-.guide[data-mood="rest"] .speech { border-color: var(--green); }
-
-/* The platform kernel appends its own end-of-run reset chip to the body; park it in the
-   slot the pause button leaves empty once the run is over. */
-/* The kernel wraps its flow buttons in a full-screen fixed host whose backdrop would
-   swallow hit tests on the whole street. Ours are authored elsewhere, so the wrapper
-   can drop out of the box tree entirely. */
-body > [data-ga-flow-controls] { display: contents; }
-/* Its fixed backdrop is a hit-test magnet for the whole viewport; we dim with #menu. */
-body > [data-ga-flow-controls]::before { display: none; }
-body > [data-ga-flow-controls] > button {
-  position: fixed; top: 18px; right: 18px;
-  min-height: 44px; padding: 8px 16px;
-  font: inherit; font-size: 18px; font-weight: 700; color: var(--ink);
-  background: var(--paper); border: 2px solid rgba(18, 51, 47, 0.22); border-radius: 10px;
-  cursor: pointer;
-}
-body > [data-ga-flow-controls] > button[hidden] { display: none; }
-
-/* ---------- footer ---------- */
-.foot {
-  position: fixed; left: 18px; right: 18px; bottom: 8px; z-index: 4;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  font-size: 18px; font-weight: 600;
-}
-.foot > span {
-  padding: 3px 10px;
-  color: var(--ink);
-  background: var(--paper);
-  border: 2px solid rgba(18, 51, 47, 0.16);
-  border-radius: 8px;
-}
-.toggles {
-  padding: 4px 12px;
-  font-size: 18px; font-weight: 700;
-  color: var(--deep);
-  background: var(--paper);
-  border: 2px solid var(--edge);
-  border-radius: 10px;
-}
-
-/* ---------- ready overlay ---------- */
-.ready {
-  grid-column: 1 / -1; grid-row: 1 / span 3;
-  align-self: center; justify-self: center;
-  width: min(680px, 92vw);
-  max-height: calc(100vh - 40px);
-  overflow: auto;
-  padding: 24px 30px 22px;
-  background: var(--paper);
-  border: 3px solid var(--edge);
-  border-radius: 20px;
-  box-shadow: 0 10px 0 rgba(15, 47, 51, 0.3);
-  z-index: 5;
-}
-.ready-head { display: flex; align-items: center; gap: 10px; }
-.stamp-mini {
-  display: grid; place-items: center;
-  width: 38px; height: 38px;
-  font-size: 20px; font-weight: 800; color: var(--paper);
-  background: var(--red); border-radius: 8px;
-}
-.ready h2 { margin-top: 12px; font-size: 34px; line-height: 1.24; font-weight: 800; }
-.ready-line { margin-top: 10px; font-size: 20px; line-height: 1.5; }
-.ready-goal {
-  display: flex; gap: 12px; align-items: flex-start;
-  margin-top: 16px; padding: 14px 16px;
-  background: #fff2c9; border-radius: 10px; border-left: 6px solid var(--edge);
-  font-size: 19px;
-}
-.ready-goal .seal { font-size: 22px; }
-.ready-goal strong { display: block; font-size: 19px; }
-.ready-goal p { font-size: 19px; font-weight: 600; }
-.ready .go { width: 100%; margin-top: 18px; }
-.ready .fine { margin-top: 10px; }
-
-/* ---------- history + menu ---------- */
-/* The run history arrives with the closing sheet and needs its own paper: it is only
-   ever visible once the run is over, so it takes the corner the closing sheet leaves
-   free instead of crowding the recap. */
-.recent {
-  grid-column: 2; grid-row: 3; align-self: start; justify-self: end;
-  width: max-content; max-width: min(420px, 100%); max-height: min(300px, 42vh);
-  overflow: auto;
-  font-size: 18px;
-  padding: 3px 8px;
-  color: var(--ink);
-  background: var(--paper);
-  border: 2px solid rgba(18, 51, 47, 0.16);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-body.ended .recent { position: absolute; right: 18px; bottom: 74px; grid-area: auto; }
-/* The kernel writes its own box into the history slot; the panel already frames it, so the
-   inner box drops its own margin and padding and the rows sit on the card's lines. */
-.recent [data-ga-history-container] {
-  width: auto; max-height: none; overflow: visible;
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start;
-  column-gap: 10px; margin: 0;
-  padding: 0; border: 0; background: transparent;
-}
-.recent [data-ga-history-label] { font-size: 18px; font-weight: 700; line-height: 1.2; }
-.recent section { font-size: 18px; }
-.recent p, .recent ol { margin: 0; padding: 0; }
-.recent li, .recent p, .recent span, .recent time { font-size: 18px; line-height: 1.2; }
-.recent li { padding: 0; white-space: nowrap; }
-.recent li + li { border-top: 1px dashed rgba(168, 121, 58, 0.45); }
-.menu {
-  position: fixed; inset: 0; z-index: 8;
-  display: grid; place-items: center;
-  background: rgba(16, 48, 52, 0.55);
-}
-.menu-card { width: min(520px, 90vw); padding: 24px 28px; display: grid; gap: 10px; font-size: 19px; }
-.menu-card h2 { font-size: 28px; }
-.menu-card label { font-size: 18px; font-weight: 700; }
-.menu-card input {
-  padding: 10px 12px; font-size: 20px;
-  border: 2px solid var(--edge); border-radius: 8px; background: var(--paper-2);
-}
-.menu-card .go { width: 100%; }
-.ghost-go { color: var(--deep); background: var(--paper); border-color: var(--deep); }
-
-/* ---------- sources dialog ---------- */
-.sources {
-  width: min(760px, 92vw); max-height: 86vh; overflow: auto;
-  padding: 22px 26px;
-  font-size: 19px; line-height: 1.5;
-  color: var(--ink); background: var(--paper);
-  border: 3px solid var(--edge); border-radius: 16px;
-}
-.sources::backdrop { background: rgba(16, 48, 52, 0.6); }
-.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.dialog-head h2 { font-size: 28px; }
-.dialog-head button {
-  width: 44px; height: 44px; font-size: 24px; font-weight: 700;
-  background: var(--paper-2); border: 2px solid var(--edge); border-radius: 10px;
-}
-.sources h3 { margin-top: 16px; font-size: 21px; }
-.sources p, .sources li { margin-top: 8px; font-size: 19px; }
-.sources li { padding-left: 4px; }
-.boot-error {
-  position: fixed; left: 20px; right: 20px; bottom: 20px; z-index: 20;
-  padding: 14px 18px; font-size: 19px; font-weight: 700;
-  color: var(--paper); background: var(--red); border-radius: 10px;
-}
-
-/* ---------- large desktop ---------- */
-@media (min-width: 1500px) {
-  body { font-size: 20px; }
-  .brief h2 { font-size: 34px; }
-  .requirement { font-size: 21px; }
-  .evidence, .checks, .book, .fine, .ticket-note, .stop, .kicker { font-size: 19px; }
-  .ticket-head { font-size: 24px; }
-  .brief { padding: 22px 26px 24px; }
-  .tickets { gap: 14px; }
-  .ticket { padding: 16px 20px; }
-}
-
-/* ---------- compact heights ---------- */
-@media (max-height: 820px) and (min-width: 1000px) {
-  .street { padding: 10px 14px 96px; gap: 9px 14px; }
-  .brief { padding: 14px 18px 16px; }
-  .brief h2 { font-size: 26px; }
-  .requirement { margin-top: 8px; padding: 10px 14px; font-size: 19px; }
-  .evidence { margin-top: 10px; gap: 6px; }
-  .ticket { padding: 11px 16px; }
-  .ticket-head { font-size: 21px; }
-  .owl { width: 76px; height: 76px; }
-  .guide { bottom: 38px; }
-  .ledger { margin-top: 8px; padding: 6px 12px; font-size: 19px; }
-  .ledger b { font-size: 22px; }
-  .recap { margin-top: 8px; }
-  .recap li { padding: 2px 0; }
-  .ending-actions .go { margin-top: 0; padding: 10px 20px; min-height: 48px; font-size: 19px; }
-  .ending-actions { margin-top: 10px; }
-  /* The sheet is the first screen's only scroll risk on a short laptop: the docket and the
-     commission rule in tighter so the whole page stays one screen tall. */
-  .brief.split { gap: 6px 14px; }
-  .brief.split > .receipt-strip { padding-bottom: 6px; }
-  .brief.split > .receipt-strip .checks.chips { margin-top: 4px; gap: 0 14px; }
-}
-
-/* ---------- laptops: the sheet owns the street, tickets share the bottom ---------- */
-/* Under 1600px wide (or 900px tall) a two-column street squeezes the sheet's copy into a
-   sliver and the sheet runs over the fixed footer. There the sheet becomes one spread with a
-   wide window on the right, its type steps up to a 24px voice so the page fills at arm's
-   length, and the tickets share the last row with the owl. */
-@media (max-width: 1599px), (max-height: 899px) {
-  .street { padding-bottom: 96px; grid-template-rows: auto auto auto auto; }
-  .brief {
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1fr) min(430px, 48%);
-    width: min(100%, 920px);
-    justify-self: start;
-    padding: 10px 12px;
-  }
-  /* Two columns belong to the closing report. A normal brief keeps one column, or a
-     211px column stacks the requirement a few characters per line. */
-  .brief.solo .sheet-copy { column-count: 2; column-gap: 26px; }
-  .brief .vignette { max-height: none; height: 100%; }
-  .brief h2 { font-size: 35px; }
-  .brief .kicker { font-size: 20px; }
-  .brief .goal-line { font-size: 22px; }
-  .brief .requirement { margin-top: 6px; font-size: 24px; line-height: 1.4; }
-  .brief .evidence { margin-top: 8px; gap: 4px; font-size: 22px; }
-  .brief .evidence .row > b { font-size: 23px; }
-  .brief .fine { font-size: 20px; }
-  /* The closing sheet is a receipt: one narrow column, tight rows, the station window on
-     top, so the report reads like the stub it is instead of a half-empty spread. */
-  .brief.solo { grid-template-columns: minmax(0, 1fr); width: min(100%, 760px); }
-  .brief.solo .vignette { grid-column: 1; grid-row: 1; max-height: none; height: 210px; }
-  .brief.solo .vignette img { width: 100%; height: 100%; object-fit: cover; }
-  .brief.solo .sheet-copy { grid-column: 1; grid-row: 2; }
-  .brief.solo h2 { font-size: 26px; }
-  /* The three closing numbers sit shoulder to shoulder as one strip, so the payoff reads in
-     a single glance instead of as three half-empty rows. */
-  .brief.solo .ledger {
-    display: inline-flex; align-items: baseline; gap: 6px;
-    margin: 0 16px 0 0; padding: 0; border: 0;
-    font-size: 19px;
-  }
-  .brief.solo .ledger b { font-size: 22px; }
-  .brief.solo .recap { margin-top: 6px; gap: 0; }
-  .brief.solo .recap li { padding: 1px 0; gap: 10px; line-height: 1.25; }
-  .brief.solo .checks { gap: 2px; }
-  .brief.solo .checks li { padding: 1px 0; }
-  .brief.solo .ending-actions { margin-top: 10px; gap: 8px; }
-  .brief.solo .ending-actions .go { margin-top: 0; min-height: 48px; padding: 10px 18px; font-size: 19px; }
-
-  .tickets { grid-column: 2; grid-row: 4; }
-  .recent { grid-row: 4; }
-  /* The opening card is taller than its grid row on a laptop, so it centres in the window
-     and keeps its heading on screen instead of hanging off the top edge. */
-  .street > .ready {
-    position: fixed; inset: 12px; margin: auto; z-index: 6;
-    width: min(620px, 92vw); height: max-content;
-    max-height: calc(100svh - 24px); overflow: auto;
-    align-self: auto; justify-self: auto;
-  }
-}
-
-/* A 720p laptop is the tightest sheet on the platform: the copy steps down one size and
-   the docket rules in tighter, so the sheet, its source line and the fixed footer all
-   stay on the first screen instead of running under it. */
-@media (max-height: 760px) and (min-width: 1000px) {
-  /* The footer only needs one line of clear air on a short screen, and every pixel the
-     street gives back is a pixel the third ticket needs to stay whole. */
-  .street { padding: 10px 14px 62px; }
-  .brief { padding-bottom: 8px; }
-  .tickets { gap: 10px; }
-  .ticket { padding: 8px 16px; }
-  .brief h2 { font-size: 30px; }
-  .brief .kicker { font-size: 19px; }
-  .brief .requirement { font-size: 21px; }
-  .brief .evidence { font-size: 19px; gap: 3px; }
-  .brief .evidence .row > b { font-size: 20px; }
-  .brief .fine { font-size: 18px; }
-  .brief.split { gap: 4px 14px; }
-}
-
-/* ---------- one column: tablet and phone ---------- */
-@media (max-width: 999px) {
-  /* The document scrolls on the root element; the body box stays as tall as its content so
-     the fixed art plate is never clipped to a scrolled square. */
-  body { overflow: visible; }
-  .shell { position: static; }
-  .street {
-    position: relative; inset: auto;
-    display: flex; flex-direction: column; gap: 10px;
-    padding: 10px 12px 14px;
-    min-height: 100svh;
-  }
-  .street > * { flex: 0 0 auto; }
-  .brief .sheet-copy, .brief.solo .sheet-copy { column-count: auto; column-gap: normal; }
-  .plate { position: fixed; }
-  .hud {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 8px 10px;
-    align-items: stretch;
-  }
-  .brand { grid-area: 1 / 1; padding: 8px 12px; }
-  #pause { grid-area: 1 / 2; }
-  .stats { grid-area: 2 / 1 / 3 / -1; margin-left: 0; width: fit-content; justify-self: start; padding: 4px 8px; }
-  .stats > div { flex: 0 1 auto; min-width: 0; padding: 0 7px; }
-  .route { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .stop { white-space: nowrap; padding: 6px 8px; gap: 6px; }
-  .brief, .tickets { grid-column: auto; grid-row: auto; width: 100%; overflow: visible; }
-  .brief { grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: auto; gap: 8px 10px; padding: 10px 12px; max-width: 760px; }
-  .brief.split > .receipt-strip { grid-column: 1 / -1; grid-row: 1; }
-  .brief.split > .brief-sheet { grid-column: 1; grid-row: 2; }
-  .brief.split > .vignette { grid-column: 2; grid-row: 2; }
-  /* Below a thousand pixels the sheet fills the window, so the owl keeps its post on the
-     painted window instead of sitting in a street band that no longer exists. */
-  .street > .guide { position: absolute; inset: auto; z-index: 5; max-width: none; align-items: flex-end; }
-  /* The phone sheet and tickets already use every pixel of the first screen, and the
-     owl's line only repeats what the sheet says, so it steps out of the layout there. */
-  .guide .speech { display: none; }
-  .owl { width: 84px; height: 84px; }
-  .foot { position: static; inset: auto; }
-  .recent { display: none; }
-  /* The card is a sheet of paper, not a full page: it hugs its copy and stays centred, so
-     the phone shows a commission slip instead of a mostly empty screen. */
-  .street > .ready {
-    position: fixed; inset: 10px; margin: auto; z-index: 6;
-    width: min(92vw, 620px); height: max-content;
-    max-height: calc(100svh - 20px); overflow: auto;
-    align-self: auto; justify-self: auto;
-  }
-}
-
-/* On very short windows the tickets come first: a 568px screen cannot hold the brief and
-   three tappable tickets at once, and the decision has to stay one tap away. */
-@media (max-width: 999px) and (max-height: 620px) {
-  .street > .tickets { order: 2; }
-  .street > .brief { order: 3; }
-}
-
-/* ---------- phone: one readable column inside a 390 x 844 window ---------- */
-@media (max-width: 760px) {
-  .street { padding: 6px 10px 6px; gap: 6px; }
-  .brand { padding: 4px 8px; gap: 8px; }
-  .brand-mark { width: 30px; height: 30px; font-size: 18px; border-radius: 8px; }
-  .hud h1 { font-size: 20px; line-height: 1.2; }
-  .hud h1 small { font-size: 18px; line-height: 1.2; }
-  .pad.ghost { min-height: 44px; padding: 4px 12px; font-size: 18px; }
-  .stats { padding: 5px 6px; gap: 4px; }
-  .stats > div { padding: 0 6px; }
-  .stats dt { font-size: 18px; line-height: 1.2; white-space: nowrap; }
-  .stats dd { font-size: 18px; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .stop { padding: 2px 5px; gap: 5px; font-size: 18px; line-height: 1.15; }
-  .stop span { width: 20px; height: 20px; font-size: 18px; }
-  .brief { padding: 4px 9px; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  /* One column on a phone: the window rides above the receipt so the checks get the
-     full width of the sheet instead of wrapping beside a 132 px picture. */
-  .brief .vignette { grid-column: 1; grid-row: 1; max-height: 80px; }
-  /* The phone closing sheet keeps the same short window as every other phone sheet: the
-     laptop rule's taller banner would push the replay buttons under the thumb line. */
-  .brief.solo .vignette { height: 80px; max-height: 80px; }
-  .brief.solo .ledger { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; }
-  .brief .sheet-copy { grid-column: 1; grid-row: 2; }
-  /* On a phone the three slips stack inside one column: the painted window, the receipt
-     docket, then the commission whose three tickets sit right under it. */
-  .brief.split { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-  .brief.split > .receipt-strip { grid-column: 1; grid-row: 1; padding-bottom: 4px; }
-  .brief.split > .vignette { grid-column: 1; grid-row: 2; height: 44px; max-height: 44px; }
-  .brief.split > .brief-sheet { grid-column: 1; grid-row: 3; }
-  /* The phone receipt keeps only what the header and the route strip cannot say: the
-     verdict, the money that moved and the checks that actually missed. The station is on
-     the route strip and the score is in the header, so the docket drops both. */
-  .brief.split > .receipt-strip .kicker, .brief.split > .receipt-strip .after { display: none; }
-  .brief.split .receipt-strip { grid-template-columns: minmax(0, 1fr); gap: 0 12px; }
-  .brief.split .receipt-strip .ledger { flex-wrap: wrap; gap: 2px 10px; margin-top: 2px; }
-  .brief.split .receipt-strip h2 { margin-top: 0; font-size: 20px; }
-  .brief.split .checks.chips { margin-top: 2px; gap: 0 12px; }
-  .kicker { font-size: 18px; line-height: 1.2; }
-  .brief h2 { font-size: 22px; line-height: 1.25; }
-  /* The sheet spends its pixels on type: the goal line and the requirement sit tight so
-     the brief and all three tickets share the phone screen. */
-  .brief .goal-line { margin-top: 4px; }
-  .brief h2 { margin-top: 2px; }
-  .figures { margin-top: 6px; }
-  .requirement { margin-top: 4px; padding: 5px 10px; font-size: 18px; line-height: 1.3; }
-  /* The header already carries cash and risk line, so the phone sheet drops the
-     repeated figures and spends the height on the tickets. */
-  .evidence { display: none; }
-  .prose { margin-top: 6px; line-height: 1.3; }
-  /* The receipt and all three tickets share one phone screen: rule the tall blocks in
-     tighter, then give the tickets back the height they need to stay thumb-sized. */
-  /* The hover lift pulls a slip 1px towards the pointer, so the rail keeps a 10px gap: the
-     measured air between two slips stays above the 8px thumb rule while the pointer is on
-     one of them. */
-  .tickets { gap: 10px; }
-  .ticket { padding: 3px 12px; min-height: 46px; }
-  /* The route strip already marks the station that just opened, so the phone drops
-     the extra line and keeps all three tickets on the first screen. */
-  .checks { gap: 4px; font-size: 18px; }
-  .checks li { padding: 2px 0; line-height: 1.3; }
-  .ticket-head { font-size: 19px; line-height: 1.15; }
-  .ticket-note { font-size: 18px; line-height: 1.15; }
-  .guide { gap: 8px; }
-  .owl { width: 64px; height: 64px; }
-  .speech { font-size: 18px; padding: 4px 8px; line-height: 1.2; }
-  .foot { gap: 6px; font-size: 18px; flex-wrap: wrap; }
-  .chip { font-size: 18px; padding: 3px 8px; }
-  .ready { padding: 14px; }
-  .ready h2 { font-size: 26px; }
-  .ending-actions { display: flex; flex-direction: column; gap: 10px; }
-  .ending-actions .go { width: 100%; margin-top: 0; min-height: 44px; padding: 8px 14px; font-size: 19px; }
-  .recap { gap: 0; }
-  .recap li { padding: 1px 0; gap: 8px; line-height: 1.25; white-space: nowrap; border-bottom-style: dotted; }
-  .fine { line-height: 1.3; }
-  .ledger { margin-top: 8px; padding-bottom: 4px; font-size: 19px; }
-}
-
-/* ---------- short motion for ?fast=1 ---------- */
-html[data-fast="1"] .ticket, html[data-fast="1"] .go { transition: none; }
-/* The lift is a motion cue, so it only exists for players who did not ask for less motion.
-   Everyone else gets the same invitation in ink. */
-@media (prefers-reduced-motion: no-preference) {
-  .ticket:hover { transform: translate(-1px, -1px); box-shadow: 0 8px 0 rgba(15, 47, 51, 0.26); background: #fff6e0; }
-  .go:hover { background: #17454a; transform: translateY(-1px); box-shadow: 0 6px 0 rgba(15, 47, 51, 0.35); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ticket, .go { transition: none; }
-  .ticket:hover .ticket-head, .ticket:hover .ticket-go { color: var(--deep); }
-}
-
-/* ---------- goal line ---------- */
-/* In the brief the goal is one more line of the commission; the filled chip is for the
-   opening card, where it carries the goal on its own. */
-.goal-line {
-  margin-top: 8px;
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--ink);
-}
-.ready .goal-line {
-  display: inline-block;
-  margin-top: 6px;
-  padding: 4px 10px;
-  font-size: 18px;
-  color: var(--paper);
-  background: var(--deep);
-  border-radius: 8px;
-}
-
-/* ---------- keyboard ring ---------- */
-/* A ticket and a pad carry a panel shadow of their own, which outranks the base
-   `:focus-visible` shadow, so a Tab onto the second ticket looked exactly like the first.
-   The ring is an inset outline instead: the ticket scroller cannot clip it, and it stays
-   distinguishable from the yellow ring that marks a recommended ticket. */
-:focus-visible { outline: 3px solid #103034; outline-offset: -5px; }
-.go:not(.ghost):focus-visible { outline-color: #fff8e6; }
+.stop[aria-current]:focus-visible,#mission:focus-visible { outline-color:var(--paper) }
+.ticket-note,.total,.ready-goal p,#mission { word-break:normal }
+.ticket-note { text-wrap:balance }
+.ticket-note span { display:inline-block; max-width:100% }

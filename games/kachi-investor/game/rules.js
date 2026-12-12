@@ -160,8 +160,8 @@
 
   function callPayoff(spot, strike, premium, contracts) {
     var count = contracts || 0;
-    var cost = premium * 100 * count;
-    var value = Math.max(spot - strike, 0) * 100 * count;
+    var cost = premium * CONTRACTS * count;
+    var value = Math.max(spot - strike, 0) * CONTRACTS * count;
     return { cost: cost, value: value, pnl: value - cost, maxLoss: cost, breakEven: strike + premium };
   }
 
@@ -188,8 +188,8 @@
 
   /* ---------- state ---------- */
 
-  function init(seed, tools) {
-    var spec = makeSpec(tools.rand, 1);
+  function init(seed, tools, difficulty) {
+    var spec = makeSpec(tools.rand, difficulty === undefined ? 1 : difficulty);
     return {
       seed: seed,
       spec: spec,
@@ -222,9 +222,9 @@
     var investable = Math.max(0, state.cash - spec.reserve);
     var stockHeavy = Math.min(investable + spec.stockCap, spec.stockCap * 2);
     return [
-      { id: 'allocate-balanced', type: 'balanced', label: '三口袋分开：宽基、单股、现金',
+      { id: 'allocate-balanced', type: 'balanced', label: '三口袋分开',
         investable: investable, stock: Math.min(Math.round(investable * 0.25), spec.stockCap), etf: Math.round(investable * 0.6) },
-      { id: 'allocate-concentrated', type: 'concentrated', label: '把钱压在一只单股上',
+      { id: 'allocate-concentrated', type: 'concentrated', label: '押一只股票，剩下留现金',
         investable: investable, stock: stockHeavy, etf: 0 },
       { id: 'allocate-cash', type: 'cash', idle: true, label: '先全部留在现金口袋', investable: 0, stock: 0, etf: 0 }
     ];
@@ -234,7 +234,7 @@
     var spec = state.spec;
     return [
       { id: 'order-limit', type: 'limit', limit: spec.limitBudget, label: '限价 ' + money(spec.limitBudget) + ' 买 ' + SHARES + ' 股' },
-      { id: 'order-market', type: 'market', limit: null, label: '按卖盘价直接买 ' + SHARES + ' 股' },
+      { id: 'order-market', type: 'market', limit: null, label: '按市价买 ' + SHARES + ' 股' },
       { id: 'order-wait', type: 'wait', idle: true, label: '今天先不下单' }
     ];
   }
@@ -253,8 +253,8 @@
   function optionActions(state) {
     var premium = state.spec.optionPremium;
     return [
-      { id: 'call-1', type: 'call', contracts: 1, label: '买 1 张看涨，权利金 ' + money(premium * 100) },
-      { id: 'call-5', type: 'call', contracts: 5, label: '买 5 张看涨，权利金 ' + money(premium * 100 * 5) },
+      { id: 'call-1', type: 'call', contracts: 1, label: '买 1 张看涨，权利金 ' + money(premium * CONTRACTS) },
+      { id: 'call-5', type: 'call', contracts: 5, label: '买 5 张看涨，权利金 ' + money(premium * CONTRACTS * 5) },
       { id: 'options-wait', type: 'wait', idle: true, label: '这一站先不碰期权' }
     ];
   }
@@ -274,13 +274,13 @@
       return [
         { id: 'wallet-reject', type: 'reject', label: '拒绝，不交助记词' },
         { id: 'wallet-share', type: 'share', label: '把 12 个单词贴过去' },
-        { id: 'wallet-verify', type: 'check', idle: true, label: '再核对一遍地址和网址' }
+        { id: 'wallet-verify', type: 'check', idle: true, label: '暂不处理，再查一查' }
       ];
     }
     return [
-      { id: 'wallet-test', type: 'test', label: '核对网络，先试转 $1' },
-      { id: 'wallet-send', type: 'send', label: '按同名网络直接转过去' },
-      { id: 'wallet-verify', type: 'check', idle: true, label: '再核对一遍地址和网址' }
+      { id: 'wallet-test', type: 'test', label: '换到网络 B，小额试转' },
+      { id: 'wallet-send', type: 'send', label: '沿用网络 A，全部转走' },
+      { id: 'wallet-verify', type: 'check', idle: true, label: '暂不处理，再查一查' }
     ];
   }
 
@@ -308,7 +308,7 @@
     var stock = action.stock || 0;
     var held = Math.max(0, state.cash - etf - stock);
     var delta = Math.round(etf * impacts.etf + stock * impacts.stock);
-    var balanced = action.type === 'balanced';
+    var balanced = etf > 0 && stock > 0 && held > 0;
     var concentrated = action.type === 'concentrated';
     var points = balanced ? WEIGHTS[ALLOCATION] : concentrated ? 6 : 14;
     return {
@@ -327,16 +327,19 @@
     var type = action.type;
     var fill = type === 'wait' ? { filled: 0, remaining: SHARES, spent: 0, average: 0, fills: [] }
       : matchOrder(orderBook(spec), SHARES, type === 'limit' ? (action.limit === undefined ? spec.limitBudget : action.limit) : null);
-    var delta = fill.filled ? Math.round((CLOSE - fill.average) * fill.filled) : 0;
+    var delta = CLOSE * fill.filled - fill.spent;
     var overBudget = type === 'market';
     var missed = type === 'wait' && spec.firstAsk <= spec.limitBudget;
     var points = overBudget ? 6 : missed ? 6 : WEIGHTS[ORDERS];
-    var honoured = !overBudget && (type !== 'limit' || fill.average <= spec.limitBudget);
+    // No fill is valid if there is nothing affordable. A favourable average
+    // cannot excuse even one share above the per-share cap.
+    var priceOK = fill.fills.every(function (part) { return part.price <= spec.limitBudget; });
+    var honoured = !overBudget && priceOK;
     return {
       delta: delta, points: points, maxPoints: WEIGHTS[ORDERS],
       checks: [
         { key: 'budget', met: honoured, values: { limit: spec.limitBudget, spent: fill.spent, filled: fill.filled } },
-        { key: 'price', met: fill.filled > 0 && fill.average <= spec.limitBudget, values: { average: fill.average, limit: spec.limitBudget } },
+        { key: 'price', met: priceOK, values: { fills: fill.fills, limit: spec.limitBudget } },
         { key: 'discipline', met: !missed, values: { firstAsk: spec.firstAsk, limit: spec.limitBudget } }
       ],
       fill: fill
@@ -377,13 +380,13 @@
     var contracts = action.contracts || 0;
     var payoff = callPayoff(spec.expiry, STRIKE, spec.optionPremium, contracts);
     var affordable = payoff.cost <= spec.optionLimit;
-    var points = contracts && affordable ? WEIGHTS[OPTIONS] : 0;
+    var points = contracts === 1 && affordable ? WEIGHTS[OPTIONS] : 0;
     return {
       delta: payoff.pnl, points: points, maxPoints: WEIGHTS[OPTIONS],
       checks: [
         { key: 'budget', met: affordable, values: { cost: payoff.cost, limit: spec.optionLimit } },
-        { key: 'expiry', met: contracts > 0, values: { expiry: spec.expiry, strike: STRIKE } },
-        { key: 'net', met: payoff.pnl > 0, values: { pnl: payoff.pnl, premium: payoff.cost } }
+        { key: 'call', met: contracts > 0, values: { contracts: contracts } },
+        { key: 'size', met: contracts === 1, values: { contracts: contracts, limit: 1 } }
       ],
       payoff: payoff
     };
@@ -398,18 +401,18 @@
         delta: 0, points: 5, maxPoints: WEIGHTS[LEVERAGE],
         checks: [
           { key: 'budget', met: true, values: { leverage: 0, cap: MAX_LEVERAGE } },
-          { key: 'margin', met: true, values: {} },
-          { key: 'liquidated', met: false, values: {} }
+          { key: 'opened', met: false, values: {} },
+          { key: 'liquidated', met: true, values: {} }
         ]
       };
     }
     var walk = marginPath(margin, leverage, [-0.03, spec.dip, spec.close]);
     var withinBudget = leverage <= MAX_LEVERAGE;
     return {
-      delta: walk.pnl, points: withinBudget ? WEIGHTS[LEVERAGE] : 0, maxPoints: WEIGHTS[LEVERAGE],
+      delta: walk.pnl, points: withinBudget && !walk.liquidated ? WEIGHTS[LEVERAGE] : 0, maxPoints: WEIGHTS[LEVERAGE],
       checks: [
         { key: 'budget', met: withinBudget, values: { leverage: leverage, cap: MAX_LEVERAGE } },
-        { key: 'margin', met: !walk.liquidated, values: { dip: spec.dip, equity: walk.equity } },
+        { key: 'opened', met: true, values: { leverage: leverage } },
         { key: 'liquidated', met: !walk.liquidated, values: { liquidated: walk.liquidated, close: spec.close } }
       ],
       walk: walk
@@ -440,7 +443,7 @@
     return {
       delta: delta, points: points, maxPoints: WEIGHTS[WALLET],
       checks: [
-        { key: 'secret', met: kept, values: { case: spec.walletCase } },
+        { key: 'secret', met: !secret || kept, values: { case: spec.walletCase } },
         { key: 'network', met: secret ? true : type === 'test', values: { case: spec.walletCase } },
         { key: 'settled', met: points === WEIGHTS[WALLET], values: { stake: stakeAmount } }
       ],
@@ -461,6 +464,14 @@
     outcome.after = state.cash + outcome.delta;
     outcome.headroom = outcome.after - state.spec.floor;
     return outcome;
+  }
+
+  // Reprice only a completed stop, using its original bankroll. The other
+  // choices never advance the episode, draw a random number or rewrite history.
+  function compareTickets(state, index) {
+    if (!Number.isInteger(index) || index < 0 || index >= state.records.length) return [];
+    var atStop = { spec: state.spec, cash: state.records[index].before, index: index };
+    return stationActions(atStop).map(function (ticket) { return assess(atStop, ticket); });
   }
 
   /* The one action per station that acts out the named misconception. Weak-but-honest
@@ -514,6 +525,9 @@
   function apply(state, action) {
     var id = typeof action === 'string' ? action : action && action.id;
     var outcome = assess(state, action);
+    if (outcome.checks.every(function (check) { return check.met; }) !== (outcome.points === outcome.maxPoints)) {
+      throw new Error('Stamp and commission checks disagree at ' + outcome.phase);
+    }
     state.cash += outcome.delta;
     state.score += outcome.points;
     state.good = state.score;
@@ -695,6 +709,7 @@
     actions: actions,
     stationActions: stationActions,
     assess: assess,
+    compareTickets: compareTickets,
     tags: tags,
     apply: apply,
     status: status,

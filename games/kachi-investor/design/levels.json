@@ -17,7 +17,7 @@
       "intendedDifficulty": 1,
       "rules": ["K2"],
       "newConcepts": ["可见卖盘", "限价单与市价单"],
-      "goal": "用限价单在预算内买入 30 股",
+      "goal": "最多买入 30 股，在限价内尽量成交",
       "minutes": 1
     },
     {
@@ -62,7 +62,7 @@
       "intendedDifficulty": 5,
       "rules": ["K1", "K2", "K3", "K4", "K5", "K6"],
       "newConcepts": [],
-      "goal": "六站全部盖章，且钱袋没有跌破风险线",
+      "goal": "盖章数与分数达到本档门槛，且钱袋没有跌破风险线",
       "minutes": 1
     }
   ]

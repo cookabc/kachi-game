@@ -114,13 +114,13 @@
     return {
       read,
       matches: (key) => key === null || key.startsWith(prefix),
-      append(outcome, { good, target }) {
+      append(outcome, { good, target, tier, seed }) {
         const key = prefix + session + '-' + String(++sequence).padStart(10, '0');
         const at = Date.now();
         const [latest] = read();
         // Use the wall clock for display and advance from the last saved position for ordering.
         const next = latest ? Math.max(at, Math.floor(rank(latest)) + 1) : at;
-        const entry = { outcome, good, target, at, rank: next, order: performance.timeOrigin + performance.now() };
+        const entry = { outcome, good, target, tier: tier?.id, seed, at, rank: next, order: performance.timeOrigin + performance.now() };
         // Each completion owns its key, so simultaneous tabs do not replace one another's results.
         try { localStorage.setItem(key, JSON.stringify(entry)); }
         catch { unsaved = [{ ...entry, key }, ...unsaved].slice(0, limit); }
@@ -186,12 +186,14 @@
       const outcomes = { won, lost, draw };
       const date = new Intl.DateTimeFormat(lang, { dateStyle: 'short', timeStyle: 'short' });
       label.textContent = heading;
-      list.replaceChildren(...entries.map(({ outcome, good, target, at }) => {
+      list.replaceChildren(...entries.map(({ outcome, good, target, at, tier, seed }) => {
         const row = document.createElement('li');
         row.dataset.outcome = outcome;
         const result = document.createElement('span');
         result.className = 'rh-outcome';
-        result.textContent = outcomes[outcome];
+        const level = { practice: '新手', standard: '标准', strict: '严格' }[tier];
+        result.textContent = (level ? level + ' · ' : '') + outcomes[outcome];
+        if (Number.isInteger(seed)) result.title = '情景 ' + seed;
         row.append(result);
         if (Number.isFinite(good) && Number.isFinite(target)) {
           const score = document.createElement('span');
@@ -204,6 +206,15 @@
         time.dateTime = new Date(at).toISOString();
         time.textContent = date.format(at);
         row.append(time);
+        if (level && Number.isInteger(seed) && seed > 0) {
+          const replay = document.createElement('button');
+          replay.type = 'button';
+          replay.dataset.replay = String(seed);
+          replay.dataset.tierId = tier;
+          replay.setAttribute('aria-label', '重玩情景 ' + seed + '，' + level + '档');
+          replay.append(...row.childNodes, ' ↻');
+          row.append(replay);
+        }
         return row;
       }));
       visible(entries.length > 0);
@@ -446,6 +457,12 @@
     const sourceGoal = [...document.querySelectorAll('[data-ga-goal], #goal, #brief')].find((el) => !ready.contains(el));
     function translate() {
       const copy = /^zh/i.test(root.lang) ? strings.zh : strings.en;
+      // Keep the game's own localized call to action and commission copy.
+      if (authoredReady) {
+        endReset.textContent = copy.endReset;
+        menu.setAttribute('aria-label', heading.textContent);
+        return;
+      }
       title.textContent = sourceTitle?.textContent.trim() || document.title || copy.title;
       goal.textContent = sourceGoal?.textContent.trim() || copy.goal;
       rules.textContent = `${copy.first} ${copy.second}`;
@@ -484,6 +501,7 @@
     }
     function gate(event) {
       const state = root.dataset.gaState;
+      if (document.querySelector('dialog[open]')) return;
       if (event.type === 'keydown' && event.key === 'Tab') {
         const sheet = state === 'paused' ? menu : state === 'ready' ? ready : null;
         if (sheet && cycle(event, sheet)) return;
@@ -503,7 +521,7 @@
         if (!event.repeat) action();
       } else if (state === 'ready' || state === 'paused') {
         // Keep native menu navigation available while blocking gameplay listeners.
-        const menuField = state === 'paused' && event.target.closest?.('input, select, label') && menu.contains(event.target);
+        const menuField = state === 'paused' && menu.contains(event.target) && event.target.closest?.('input, select, label, button');
         if (menuField) return;
         if (event.type === 'keydown' || !control) {
           if (!control && event.key !== 'Tab') event.preventDefault();
@@ -515,6 +533,7 @@
 
     return {
       show(state) {
+        if (authoredReady) authoredReady.closest('main').inert = state === 'paused';
         if (state === 'playing' && (ready.contains(document.activeElement) || menu.contains(document.activeElement))) {
           document.activeElement.blur();
         }

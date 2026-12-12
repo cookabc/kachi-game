@@ -359,3 +359,76 @@ test('the environment runtime validates observations and verifies terminal resul
   assert.equal(result.metrics.decisions, 6);
   assert.throws(() => env.step({ action: 'continue' }), /Episode has ended/);
 });
+
+test('every stamp matches all three checks, including empty books and losing calls', () => {
+  for (const tier of R.TIERS) {
+    for (let seed = 1; seed <= 128; seed++) {
+      const s = R.init(seed, {rand: seeded(seed)}, tier.difficulty);
+      assert.equal(s.tier.id, tier.id);
+      while (!s.outcome) {
+        for (const a of R.actions(s)) {
+          const r = R.assess(s, a);
+          assert.equal(r.checks.length, 3);
+          assert.equal(r.points === r.maxPoints, r.checks.every(c => c.met), a.id);
+          if (a.id === 'call-1' || a.id === 'order-limit') assert.equal(r.points, r.maxPoints);
+        }
+        R.apply(s, R.actions(s)[0]);
+      }
+    }
+  }
+});
+
+test('replay prices all three choices from each original cash balance without mutating the run', () => {
+  const k = play(1042, (k, legal) => act({ observation: R.env.observe(k.S), legal }));
+  const before = k.api.snapshot();
+  for (const [i, original] of k.S.records.entries()) {
+    const quotes = R.compareTickets(k.S, i);
+    assert.equal(quotes.length, 3);
+    assert.ok(quotes.every(q => q.before === original.before && q.after === q.before + q.delta));
+    const actual = quotes.find(q => q.action === original.action);
+    assert.equal(actual.points, original.points);
+    assert.equal(actual.delta, original.delta);
+    assert.deepEqual(json(actual.checks), json(original.checks));
+  }
+  assert.deepEqual(k.api.snapshot(), before);
+  for (const i of [-1, 0.5, 6, '0']) assert.equal(R.compareTickets(k.S, i).length, 0);
+  k.api.reset(1042);
+  assert.equal(R.compareTickets(k.S, 0).length, 0);
+});
+
+test('all reachable ticket paths on three tiers reconcile, including early exits and both wallet cases', () => {
+  const wallets = new Set();
+  const endings = new Set();
+  const visibleActions = new Set();
+  function visit(s) {
+    assert.ok(Number.isSafeInteger(s.cash) && s.cash >= 0);
+    assert.equal(s.cash, ledger(s));
+    assert.equal(s.score, s.records.reduce((n, r) => n + r.points, 0));
+    assert.ok(s.records.length <= 6);
+    if (s.outcome) {
+      endings.add(s.cause);
+      assert.equal(R.actions(s).length, 0);
+      assert.equal(s.outcome === 'won', s.records.length === 6 && s.score >= s.tier.passScore
+        && stamps(s) >= s.tier.stamps && s.cash >= s.tier.floor);
+      assert.equal(s.cash < s.tier.floor, s.cause === 'loss-limit');
+      return;
+    }
+    if (s.index === R.WALLET) wallets.add(s.spec.walletCase);
+    const choices = R.actions(s);
+    assert.equal(choices.length, 3);
+    for (const ticket of choices) {
+      visibleActions.add(ticket.id);
+      const branch = { ...s, records: s.records.slice(), events: s.events.slice() };
+      R.apply(branch, ticket);
+      visit(branch);
+    }
+  }
+  for (const tier of R.TIERS) {
+    for (const seed of [1, 2, 7, 42, 1042]) {
+      visit(R.init(seed, { rand: seeded(seed) }, tier.difficulty));
+    }
+  }
+  assert.deepEqual(wallets, new Set(['network', 'secret']));
+  assert.deepEqual(endings, new Set(['all-stamped', 'mandates-missed', 'loss-limit']));
+  assert.deepEqual(visibleActions, new Set(Object.keys(manifest.env.actionSpace)));
+});

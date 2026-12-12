@@ -92,7 +92,8 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     const rect = canvas.getBoundingClientRect();
     const nextW = Math.max(1, Math.round(rect.width));
     const nextH = Math.max(1, Math.round(rect.height));
-    dpr = window.devicePixelRatio || 1;
+    // Two backing surfaces are kept, so cap the pixel budget on high-DPI displays.
+    dpr = Math.min(window.devicePixelRatio || 1, Math.sqrt(5000000 / (nextW * nextH)));
     if (nextW === width && nextH === height && canvas.width === Math.round(nextW * dpr)) return false;
     width = nextW;
     height = nextH;
@@ -389,15 +390,17 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     }
   }
 
+  const clock = () => window.GAPlayTime?.() ?? performance.now();
+  let lastPaint = -1;
   function paint() {
     if (!width || !height) fit();
-    if (!base) paintBase();
-    // The frame callback's own timestamp can stay put in scripted engines; asking the
-    // clock directly keeps the street alive and reproducible in both.
-    const t = performance.now() / 1000;
-    // A player who asked for less motion gets the still street; the stamp burst stays,
-    // because it is the answer to their own click.
+    // Ready and pause freeze the kernel clock. A still street needs repainting
+    // only when the image, layout, station, or motion preference changes.
+    const t = clock() / 1000;
     const t2 = reducedMotion() ? 0 : t;
+    if (base && !laneDirty && lastPaint === t2) return;
+    lastPaint = t2;
+    if (!base) paintBase();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (base) ctx.drawImage(base, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -448,9 +451,10 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     setStation(next) {
       // rules.js loads before this module, and main.js checks the two tables agree.
       station = RULES.clampStop(next);
+      lastPaint = -1;
     },
     stamp() {
-      burstAt = performance.now();
+      burstAt = clock();
     },
     stop() {
       cancelAnimationFrame(handle);
