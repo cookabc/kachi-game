@@ -2,6 +2,24 @@
   "version": 1,
   "clips": [
     {
+      "actor": "tram",
+      "states": ["parked", "travel"],
+      "facing": "right",
+      "viewBox": [0, 0, 108, 84],
+      "pivots": { "cab": [54, 68], "bell": [68, 4], "rearWheel": [24, 72], "frontWheel": [81, 72] },
+      "source": ["game/tram.js", "game/railway.js", "game/railway.css"],
+      "license": "own"
+    },
+    {
+      "actor": "skyline",
+      "states": ["day"],
+      "facing": "front",
+      "viewBox": [0, 0, 720, 112],
+      "pivots": { "minuteHand": [420, 49] },
+      "source": ["game/skyline.js", "game/railway.css"],
+      "license": "own"
+    },
+    {
       "actor": "azhi",
       "states": ["idle", "stamp", "miss", "brake", "win", "empty", "loss", "gift"],
       "facing": "front-left",

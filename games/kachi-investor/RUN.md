@@ -1,4 +1,4 @@
-# Kachi 交易街 · 0.6.0
+# Kachi 交易街 · 0.7.0
 
 揣上 $10,000 虚拟资金，跟阿知走六站。选难度，点「走，逛交易街！」，每站挑一张票。所有公司和行情均为虚构。
 
@@ -12,7 +12,7 @@
 
 新手档要盖 3 枚章、拿到 45 分、守住 $6,000。标准档要 6 枚章、70 分、守住 $7,000。严格档要 6 枚章、85 分、守住 $7,500，现金与单股要求也更严。每站三项条件都满足才盖章，六枚章就是 100 分。盈亏和得分各算各的。钱袋跌破风险线会提前结束。
 
-点击或轻触操作。键盘可用 Tab 选择，Enter 或空格确认，Esc 暂停、继续或关闭当前弹窗。点击阿知的气泡看提示，点目标栏看进度。上方路牌可以看各站提示或复盘已经走过的站。每次试算都从当时的资金出发，不会影响本局。
+点击或轻触操作。键盘可用 Tab 选择，Enter 或空格确认，Esc 暂停、继续或关闭当前弹窗。点击阿知的气泡看提示，点目标栏看进度。手机上，阿知的电车会跟着你走。点店铺或路牌，走过的站能换票试算，前面的站能看提示。横屏时街道在委托单下方。每次试算都从当时的资金出发，不会影响本局。
 
 结算时可以点任意一站比较三张票，也可以换情景、重玩或返回开场。暂停菜单能输入情景编号。相同编号和难度重现相同的市场变化。浏览器允许时本地保存最近五局与音效偏好。旧版记录未保存难度和编号，不能直接重玩。
 
@@ -28,4 +28,4 @@
 
 ## 工程检查
 
-完整仓库中运行 `npm run test:kachi`、`npm run build`、`npm run test:browser`、`npm run test:post`、`npm run test:mobile`、`npm run test:opening`、`npm run test:coaster`、`npm run test:motion` 和 `npm run test:sound`。平台检查命令为 `node harness/cli/ga.mjs verify games/kachi-investor`。独立试玩、首屏和规格评审需要与当前构建匹配的外部证据。自动测试不能代替这些评审。
+完整仓库中运行 `npm run test:kachi`、`npm run build`、`npm run test:browser`、`npm run test:post`、`npm run test:mobile`、`npm run test:opening`、`npm run test:coaster`、`npm run test:navigation`、`npm run test:railway`、`npm run test:motion` 和 `npm run test:sound`。平台检查命令为 `node harness/cli/ga.mjs verify games/kachi-investor`。独立试玩、首屏和规格评审需要与当前构建匹配的外部证据。自动测试不能代替这些评审。

@@ -9,6 +9,7 @@
 开场选新手、标准或严格。默认标准档，情景编号 1042。用 `?seed=1042&tier=practice` 可以直接打开同一情景的新手档。难度参数支持 `practice`、`standard`、`strict`。相同编号和难度能重现同一局。
 
 - **操作**　点击、触屏或用 Tab 选票，Enter 或空格提交。Esc 暂停或继续。暂停菜单可以换编号重开。
+- **逛街**　手机竖屏上，点店铺能看提示，点走过的站就能翻回执。小电车开向下一站时也能直接交票。手机横屏时路线在委托单下方。
 - **回执**　得分看有没有按委托办，盈亏看这趟行情。点「换张票看」可以用当时的钱袋和行情试算另两张票，不改成绩。
 - **过山车**　第五站交票后，点「看过山车」。按下「低谷」瞧瞧哪辆车停住了，再看「尾盘」里两辆车各剩多少钱。没上车也能看，结算单里点第五站就能再坐一趟。
 - **复盘**　结算时逐站点开对照。最近五局保存在本机浏览器，禁止本地存储时只在当前页面内保留。
@@ -36,6 +37,8 @@ npm run test:opening
 npm run test:post
 npm run test:mobile
 npm run test:coaster
+npm run test:navigation
+npm run test:railway
 npm run test:motion
 npm run test:sound
 node harness/cli/ga.mjs spec-check games/kachi-investor --lint
@@ -43,7 +46,7 @@ node harness/cli/ga.mjs assets check games/kachi-investor
 node harness/cli/ga.mjs verify games/kachi-investor
 ```
 
-浏览器测试需要 Playwright Chromium。`test:browser` 检查六站流程，`test:post` 连走三局、拆信、重载集邮册，`test:mobile` 检查三档难度下的手机布局。`test:coaster` 检查暂停、跳站、清算停留和账本，`test:motion` 检查角色动作、快速重开和减少动态效果。这五项默认使用离线 HTML。要检查静态包，先启动 HTTP 服务，再设置 `KACHI_URL` 为该服务的完整游戏入口。测试截图在 `exports/kachi-previews/`。
+浏览器测试需要 Playwright Chromium。`test:browser` 检查六站流程，`test:post` 连走三局、拆信、重载集邮册，`test:mobile` 检查三档难度下的手机布局。`test:coaster` 检查暂停、跳站、清算停留和账本，`test:motion` 检查角色动作、快速重开和减少动态效果。`test:navigation` 检查短屏结算、横屏操作和暂停前后的焦点，`test:railway` 检查店铺点击、车轮位置、连续交票和重开。以上七项默认使用离线 HTML。要检查静态包，先启动 HTTP 服务，再设置 `KACHI_URL` 为该服务的完整游戏入口。测试截图在 `exports/kachi-previews/`。
 
 `test:opening` 对比两个静态入口的首站，核对根目录的请求数，在模块版模拟慢加载和资源中断。`test:sound` 直接渲染音效模块，检查两种采样率下的信号、静音和中断。平台全量结论还需要独立首屏、盲测与规格评审，不能用自动试玩代替。
 
@@ -52,6 +55,7 @@ node harness/cli/ga.mjs verify games/kachi-investor
 - [规则及判分](games/kachi-investor/game/rules.js)和[模拟边界](games/kachi-investor/design/domain.md)共同定义六站金额与限制。
 - [委托与回执](games/kachi-investor/game/commissions.js)、[角色对白](games/kachi-investor/game/i18n/character.zh-CN.json)和[界面流程](games/kachi-investor/game/main.js)控制各站的呈现。
 - [街坊来信](games/kachi-investor/game/letters.js)只接收情景编号。[集邮册](games/kachi-investor/game/post-office.js)与[邮票插画](games/kachi-investor/game/postage.js)不写入六站交易记录。
+- [六站街道](games/kachi-investor/game/skyline.js)和[阿知电车](games/kachi-investor/game/tram.js)由[路线控制](games/kachi-investor/game/railway.js)按委托进度更新。过山车使用与内核动画帧相同的游戏时钟，开场和暂停所花的时间不会延迟发车。
 - [街景](games/kachi-investor/game/scene.js)和[音效](games/kachi-investor/game/sound.js)独立于规则随机数。
 - [阿知](games/kachi-investor/game/azhi.js)与[过山车](games/kachi-investor/game/coaster.js)的状态和时序见[动作与声音](games/kachi-investor/design/animation.md)。
 - [验收脚本](scripts/kachi-investor/)保留在仓库，独立包不包含开发脚本和过程材料。
