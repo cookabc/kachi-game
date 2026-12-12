@@ -28,7 +28,7 @@ function letterBody(l, pick) {
       choice('amount', n, n + ' 枚', pick.amount)).join('')}</div></fieldset>`;
 }
 
-export function postOffice(onNext) {
+export function postOffice({ onNext, onCollect }) {
   let store;
   try { store = localStorage; } catch { /* Private browsing. */ }
   const album = createAlbum(store);
@@ -102,7 +102,9 @@ export function postOffice(onNext) {
     album.save(openSeed, true);
     labels();
     const more = won && openSeed === currentSeed;
-    const full = !repeat && album.count() === senders.length;
+    const complete = album.count() === senders.length;
+    if (more) onCollect(letter.prize, complete);
+    const full = !repeat && complete;
     panel(full ? '集齐啦，金牌邮差！' : repeat ? '又帮上忙了！' : '新邮票到手！', `
       <div class="mail-reward">${postage(letter.id)}<strong>${letter.prize}</strong>
       <p>交易街集邮册 · ${count()}</p></div>

@@ -346,7 +346,12 @@ try {
     }, R);
   runtime.reset({ seed });
   street = createStreet($('plate'), { onFirstPaint: () => document.body.classList.add('painted') });
-  office = postOffice(() => resetEpisode(nextSeed(seed)));
+  office = postOffice({
+    onNext: () => resetEpisode(nextSeed(seed)),
+    onCollect(prize, complete) {
+      $('speech').textContent = complete ? lines.gold : lines.collected.replace('{prize}', prize);
+    },
+  });
   render('reset');
   bindControls();
   window.__GA__ = runtime.api;

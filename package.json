@@ -56,7 +56,11 @@
     "test": "node scripts/test-run.mjs",
     "test:changed": "node scripts/test-run.mjs --changed",
     "dev": "node harness/cli/ga.mjs serve games/kachi-investor",
-    "test:kachi": "node --test scripts/kachi-investor/rules.test.mjs",
+    "test:kachi": "node --test scripts/kachi-investor/rules.test.mjs scripts/kachi-investor/letters.test.mjs",
+    "test:mobile": "node scripts/kachi-investor/mobile.test.mjs",
+    "test:opening": "node scripts/kachi-investor/opening.test.mjs",
+    "test:post": "node scripts/kachi-investor/post-office.test.mjs",
+    "test:sound": "node --test scripts/kachi-investor/sound.test.mjs",
     "build": "node scripts/kachi-investor/export-game.mjs",
     "test:browser": "node scripts/kachi-investor/browser.test.mjs"
   },
