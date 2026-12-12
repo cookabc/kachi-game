@@ -6,6 +6,7 @@ import { senderFor, nextSeed } from './letters.js';
 import { azhi, pose } from './azhi.js';
 import { closingMark, reaction } from './reactions.js';
 import { mountRide } from './coaster.js';
+import { nightMarket } from './night-market.js';
 import { postOffice } from './post-office.js';
 import { setupSound, receiptSound } from './sound.js';
 
@@ -195,6 +196,7 @@ function publishLife() {
 }
 
 function render(event) {
+  if ($('night-market').open) $('night-market').close();
   const s = R.describe(K.S);
   if ($('compare').open) {
     clearRide();
@@ -380,6 +382,10 @@ try {
   street = createStreet($('plate'), { onFirstPaint: () => document.body.classList.add('painted') });
   rideTo = railway($('track'));
   $('owl').innerHTML = azhi();
+  nightMarket(() => {
+    const missed = K.S.records.findIndex(r => !success(r));
+    return K.S.outcome ? missed : K.S.index;
+  });
   office = postOffice({
     onNext: () => resetEpisode(nextSeed(seed)),
     onCollect(prize, complete) {

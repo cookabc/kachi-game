@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12332f"><title>Kachi 交易街 · 六站投资冒险</title><link rel="icon" href="assets/coin.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="post-office.css"><link rel="stylesheet" href="coaster.css"><link rel="stylesheet" href="azhi.css"><link rel="stylesheet" href="reactions.css"><link rel="stylesheet" href="railway.css"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12332f"><title>Kachi 交易街 · 六站投资冒险</title><link rel="icon" href="assets/coin.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="post-office.css"><link rel="stylesheet" href="coaster.css"><link rel="stylesheet" href="azhi.css"><link rel="stylesheet" href="reactions.css"><link rel="stylesheet" href="railway.css"><link rel="stylesheet" href="night-market.css"><link rel="stylesheet" href="coin-stall.css"><link rel="stylesheet" href="price-stall.css"><link rel="stylesheet" href="gear-stall.css"></head>
 <body>
 <main class="shell" id="game">
  <div class="street" id="world" data-ga-world data-ga-art-stage data-ga-world-surface>
@@ -25,6 +25,7 @@
   <section class="sheet brief" id="commission" aria-label="这一站的委托单"></section>
   <button type="button" id="letter-open" aria-haspopup="dialog" hidden></button>
   <button type="button" id="mission" aria-haspopup="dialog"><span data-ga-goal></span> ›</button>
+  <button type="button" id="night-quick" aria-haspopup="dialog" aria-label="逛夜市，动手练一摊">夜市</button>
   <div class="tickets" id="tickets"></div>
   <aside id="recent-runs" class="recent" hidden aria-label="收官回执和最近五局"><p id="last-receipt"></p><section data-ga-history-container hidden></section></aside>
   <figure class="guide" id="guide">
@@ -49,6 +50,7 @@
    </div>
    <div class="ready-goal"><strong id="tier-title">标准委托</strong><p data-ga-goal aria-live="polite"></p></div>
    <button class="go" data-ga-ui="start" type="button" disabled>走，逛交易街！<span aria-hidden="true">→</span></button>
+   <button type="button" id="night-open" class="toggles" aria-haspopup="dialog">逛夜市<span id="night-count"></span></button>
    <button type="button" id="album" class="toggles" aria-haspopup="dialog">集邮册</button>
    <p class="fine">约 5 分钟 · 只用虚拟资金</p>
    <p class="fine" id="rules" hidden></p>
@@ -69,6 +71,23 @@
  <button class="go" data-ga-ui="resume" type="button">继续逛</button>
  <button class="go ghost-go" id="use-seed" data-ga-ui="reset" type="button">用这个编号重开</button>
 </section></div>
+<dialog id="night-market" class="sources" aria-labelledby="night-title">
+ <div class="night-sky">
+  <div><h2 id="night-title">阿知夜市</h2><span id="night-number"></span></div>
+  <button id="night-close" type="button" aria-label="离开夜市">×</button>
+  <div id="night-lamps" role="group" aria-label="选一摊，交单点灯"></div>
+ </div>
+ <div class="night-counter">
+  <div id="night-work" role="group" tabindex="-1"></div>
+  <div id="night-win" role="group" hidden tabindex="-1"></div>
+  <p id="night-hint" role="status"></p>
+  <div class="night-actions">
+   <button id="night-reset" type="button">重摆</button>
+   <button id="night-send" type="button" class="go"></button>
+  </div>
+  <p id="night-note">独立练习 · 钱袋和分数不变</p>
+ </div>
+</dialog>
 <dialog id="post-office" class="sources" aria-labelledby="post-title">
  <div class="dialog-head"><h2 id="post-title" tabindex="-1"></h2><button id="post-close" type="button" aria-label="收起来">×</button></div>
  <div id="post-body"></div>
