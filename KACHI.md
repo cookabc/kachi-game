@@ -10,6 +10,7 @@
 
 - **操作**　点击、触屏或用 Tab 选票，Enter 或空格提交。Esc 暂停或继续。暂停菜单可以换编号重开。
 - **逛街**　手机竖屏上，点店铺能看提示，点走过的站就能翻回执。小电车开向下一站时也能直接交票。手机横屏时路线在委托单下方。
+- **夜市**　开场或途中都能去，亲手分金币、给三家店挂价签、调挡跑过山车。三摊随你挑，交错可以改，点亮三盏灯就能再逛一晚。回执独立保存在本机，不改正局的钱袋、分数和行情。
 - **回执**　得分看有没有按委托办，盈亏看这趟行情。点「换张票看」可以用当时的钱袋和行情试算另两张票，不改成绩。
 - **过山车**　第五站交票后，点「看过山车」。按下「低谷」瞧瞧哪辆车停住了，再看「尾盘」里两辆车各剩多少钱。没上车也能看，结算单里点第五站就能再坐一趟。
 - **复盘**　结算时逐站点开对照。最近五局保存在本机浏览器，禁止本地存储时只在当前页面内保留。
@@ -35,6 +36,7 @@ npm run build
 npm run test:browser
 npm run test:opening
 npm run test:post
+npm run test:night
 npm run test:mobile
 npm run test:coaster
 npm run test:navigation
@@ -46,7 +48,7 @@ node harness/cli/ga.mjs assets check games/kachi-investor
 node harness/cli/ga.mjs verify games/kachi-investor
 ```
 
-浏览器测试需要 Playwright Chromium。`test:browser` 检查六站流程，`test:post` 连走三局、拆信、重载集邮册，`test:mobile` 检查三档难度下的手机布局。`test:coaster` 检查暂停、跳站、清算停留和账本，`test:motion` 检查角色动作、快速重开和减少动态效果。`test:navigation` 检查短屏结算、横屏操作和暂停前后的焦点，`test:railway` 检查店铺点击、车轮位置、连续交票和重开。以上七项默认使用离线 HTML。要检查静态包，先启动 HTTP 服务，再设置 `KACHI_URL` 为该服务的完整游戏入口。测试截图在 `exports/kachi-previews/`。
+浏览器测试需要 Playwright Chromium。`test:browser` 检查六站流程，`test:post` 连走三局、拆信、重载集邮册，`test:mobile` 检查三档难度下的手机布局。`test:coaster` 检查暂停、跳站、清算停留和账本，`test:motion` 检查角色动作、快速重开和减少动态效果。`test:navigation` 检查短屏结算、横屏操作和暂停前后的焦点，`test:railway` 检查店铺点击、车轮位置、连续交票和重开。`test:night` 检查三摊交单、换题、夜市存档和主线隔离。以上八项默认使用离线 HTML。要检查静态包，先启动 HTTP 服务，再设置 `KACHI_URL` 为该服务的完整游戏入口。测试截图在 `exports/kachi-previews/`。
 
 `test:opening` 对比两个静态入口的首站，核对根目录的请求数，在模块版模拟慢加载和资源中断。`test:sound` 直接渲染音效模块，检查两种采样率下的信号、静音和中断。平台全量结论还需要独立首屏、盲测与规格评审，不能用自动试玩代替。
 
