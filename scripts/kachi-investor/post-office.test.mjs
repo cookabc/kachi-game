@@ -83,6 +83,7 @@ try {
   await pick('level', 1);
   await solve(/麦香小屋/, 1, first);
   await press('[data-post-next]');
+  assert.match(await page.textContent('#speech'), /情景 1043.*灯塔/);
   await win(1043);
   const second = await snapshot();
   await press('.speech');
@@ -96,6 +97,7 @@ try {
   await press('[data-nudge="-1"]');
   await solve(/海湾灯火/, 2, second);
   await press('[data-post-next]');
+  assert.match(await page.textContent('#speech'), /情景 1044.*邮局/);
   await win(1044);
   const third = await snapshot();
   await press('#letter-open');

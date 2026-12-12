@@ -261,14 +261,22 @@ function focusPlay() {
   }
 }
 
-function resetEpisode(nextSeed, nextTier = tier) {
-  seed = nextSeed;
+function resetEpisode(newSeed, nextTier = tier) {
+  const changingTrip = state() === 'ended' && seed !== newSeed;
+  seed = newSeed;
   tier = nextTier;
   const url = new URL(location.href);
   url.searchParams.set('seed', String(seed));
   url.searchParams.set('tier', tier.id);
   history.replaceState(null, '', url);
   runtime.reset({ seed });
+  // Consecutive trips can have identical opening tickets. Acknowledge the
+  // switch in the visible first-stop guide even when the footer is offscreen.
+  if (changingTrip) {
+    const message = lines.newTrip.replace('{seed}', seed).replace('{shop}', senderFor(seed).name);
+    $('speech').textContent = message;
+    $('announce').textContent = message;
+  }
 }
 
 function bindControls() {

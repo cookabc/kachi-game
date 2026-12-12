@@ -94,6 +94,9 @@ async function walk(width, height) {
   }
   await tap('#retry-next');
   assert.equal((await snapshot(page)).seed, 1043);
+  assert.match(await page.textContent('#speech'), /情景 1043.*过关收灯塔的信/);
+  assert.equal(await page.textContent('#announce'), await page.textContent('#speech'));
+  if (width === 390) await capture('new-trip');
   console.log(width, height, 'six decisions, comparison, win, replay');
   await page.close();
 }
