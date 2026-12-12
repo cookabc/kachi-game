@@ -11,6 +11,8 @@
 - **操作**　点击、触屏或用 Tab 选票，Enter 或空格提交。Esc 暂停或继续。暂停菜单可以换编号重开。
 - **回执**　得分看有没有按委托办，盈亏看这趟行情。点「换张票看」可以用当时的钱袋和行情试算另两张票，不改成绩。
 - **复盘**　结算时逐站点开对照。最近五局保存在本机浏览器，禁止本地存储时只在当前页面内保留。
+- **来信**　过关后点阿知或来信。帮面包坊挂一张限价单，给灯塔调出回本价，再替邮局寄一枚测试币。办砸了可以再试，不扣分也不花钱。
+- **集邮**　换个情景，下一家来信。重玩本局会收到同一封信。从开场的「集邮册」可以接着拆信，也可以重玩。每家保留最新一封，三枚邮票集齐就能拿到「金牌邮差」称号。
 - **声音**　音效默认关闭，点击「音效关」可开启。盖章、漏章、过关和收摊各有短音，静音时照样能从回执读懂。画面跟随系统的减少动态效果偏好。
 
 | 委托 | 至少盖章 | 最低分 | 风险线 |
@@ -29,17 +31,22 @@
 npm run test:kachi
 npm run build
 npm run test:browser
+npm run test:opening
+npm run test:post
+npm run test:mobile
+npm run test:sound
 node harness/cli/ga.mjs spec-check games/kachi-investor --lint
 node harness/cli/ga.mjs assets check games/kachi-investor
 node harness/cli/ga.mjs verify games/kachi-investor
 ```
 
-浏览器测试需要 Playwright Chromium。默认测试离线 HTML。要检查静态包，先启动 HTTP 服务，再设置 `KACHI_URL` 为该服务的完整游戏入口。测试截图在 `exports/kachi-previews/`。平台全量结论还需要独立首屏、盲测与规格评审，不能用自动试玩代替。
+浏览器测试需要 Playwright Chromium。`test:browser` 检查六站流程，`test:post` 连走三局、拆信、重载集邮册，`test:mobile` 检查三档难度下的手机布局。三项默认使用离线 HTML。要检查静态包，先启动 HTTP 服务，再设置 `KACHI_URL` 为该服务的完整游戏入口。测试截图在 `exports/kachi-previews/`。`test:opening` 从静态包模拟慢加载和资源中断。`test:sound` 直接渲染音效模块，检查两种采样率下的信号、静音和中断。平台全量结论还需要独立首屏、盲测与规格评审，不能用自动试玩代替。
 
 ## 维护入口
 
 - [规则及判分](games/kachi-investor/game/rules.js)和[模拟边界](games/kachi-investor/design/domain.md)共同定义六站金额与限制。
 - [委托与回执](games/kachi-investor/game/commissions.js)、[角色对白](games/kachi-investor/game/i18n/character.zh-CN.json)和[界面流程](games/kachi-investor/game/main.js)控制各站的呈现。
+- [街坊来信](games/kachi-investor/game/letters.js)只接收情景编号。[集邮册](games/kachi-investor/game/post-office.js)与[邮票插画](games/kachi-investor/game/postage.js)不写入六站交易记录。
 - [街景](games/kachi-investor/game/scene.js)和[音效](games/kachi-investor/game/sound.js)独立于规则随机数。
 - [验收脚本](scripts/kachi-investor/)保留在仓库，独立包不包含开发脚本和过程材料。
 
