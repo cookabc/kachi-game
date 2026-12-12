@@ -14,7 +14,7 @@ export const notes = [
   '把钱分开放，能减轻一家公司的坏消息带来的冲击。要是整条街都在跌，一篮子股票也可能亏钱。',
   '买入限价单像给跑腿的阿知写了最高价。便宜的卖完，贵的就不碰。市价单会接着往下一档买。',
   '把股价除以每股盈利，就能算出市盈率。亏损时不套用正倍数。倍数低，也不保证以后能赚钱。',
-  '这张看涨票到期能兑多少钱？股价超过行权价的部分，乘上每张的股数。没超过就兑不到钱。最后还得扣掉票钱。',
+  '把行权价和权利金/股加起来，就是到期回本价。试算价要比它高，扣完票钱才有赚。试算价是委托人的假设，真正的到期价要等开票才知道。',
   '保证金是押上的钱，杠杆会放大涨跌。盯紧途中还剩的权益，一旦碰到清算线就得下车，赶不上之后的反弹。',
   '助记词能恢复钱包，别交给陌生页面。转账时先对一遍网络和地址，确认收款方支持，再做小额测试。',
 ];
@@ -82,16 +82,17 @@ export const stops = [
       : `市盈率 ${r.quote.pe} 倍，符合委托。随后股价变动 ${movement(r.return)}。`,
   },
   {
-    place: '期权工坊', title: '涨多少才回本？',
+    place: '期权工坊', title: '哪张票能赚回来？',
     source: ['看涨期权', 'c/calloption'],
-    ask: (s) => `买 1 张看涨期权，每张管 ${R.CONTRACTS} 股。票钱最多 ${money(s.optionLimit)}。`,
-    facts: (s) => row('行权价', money(R.STRIKE)) + row('每股权利金（票钱）', money(s.optionPremium))
-      + row('到期回本价', money(R.STRIKE + s.optionPremium)),
-    note: (a, cash, s) => a.contracts ? `最多损失 ${money(a.contracts * R.CONTRACTS * s.optionPremium)}` : '不付票钱，放弃这次委托',
-    breakdown: (r, s) => r.payoff.cost ? `到期股价 ${money(s.expiry)}，每股比行权价高出的部分按 ${money(Math.max(0, s.expiry - R.STRIKE))} 算。共兑得 ${money(r.payoff.value)}，再扣 ${money(r.payoff.cost)} 票钱。` : '',
-    reason: (r, s) => !r.payoff.cost ? '这张委托要买一张票，你跳过了。'
-      : r.points === 0 ? `买了 5 张，票钱 ${money(r.payoff.cost)} 超过预算。`
-      : `到期 ${money(s.expiry)}，兑得 ${money(r.payoff.value)}，扣掉票钱 ${money(r.payoff.cost)}。`,
+    ask: s => `假如两家到期都涨到 ${money(s.trialPrice)}，哪张看涨期权扣完票钱还有赚？`,
+    facts: s => row('每张 ' + R.CONTRACTS + ' 股', '预算 ' + money(s.optionLimit))
+      + '<p>权利金就是票钱。买完揭晓到期价。</p>',
+    note: a => a.contracts ? `权利金/股 ${money(a.premium)} · 最多亏 ${money(a.premium * R.CONTRACTS)}` : '不付票钱，放弃这次委托',
+    breakdown: (r, s) => r.payoff.cost
+      ? `回本价 ${money(r.payoff.breakEven)}。按 ${money(s.trialPrice)} 试算，兑 ${money(r.trial.value)}，扣 ${money(r.trial.cost)}，净变化 ${signed(r.trial.pnl)}。本局到期 ${money(s.expiry)}，兑得 ${money(r.payoff.value)}，也要扣票钱。`
+      : '',
+    reason: (r, s) => !r.payoff.cost ? '没买票，没花钱，这站也没盖章。'
+      : `回本要 ${money(r.payoff.breakEven)}，试算 ${signed(r.trial.pnl)}。本局到期 ${money(s.expiry)}。`,
   },
   {
     place: '杠杆站台', title: '过山车，坐哪排？',

@@ -8,30 +8,23 @@
 (function () {
   'use strict';
 
-  /* Six stops, one row each: what the stop offers, how much it puts at risk, how its
-   * decision settles, and which ticket carries the station's misconception. The view
-   * renders the same six rows, so a new stop is one row plus its copy instead of six
+  /* Six stops, one row each: what the stop offers, how much it puts at risk, and how its
+   * decision settles. The view renders the same six rows, so a new stop is one row plus its copy instead of six
    * switches spread over two files. The decision functions are hoisted, so this table can
    * be read before their definitions below. */
   var STATIONS = [
     { name: 'allocation', weight: 20, actions: allocationActions, settle: allocationResult,
-      stake: function () { return 0; },
-      bait: function () { return 'allocate-concentrated'; } },
+      stake: function () { return 0; } },
     { name: 'orders', weight: 15, actions: orderActions, settle: orderResult,
-      stake: function () { return 0; },
-      bait: function () { return 'order-market'; } },
+      stake: function () { return 0; } },
     { name: 'valuation', weight: 15, actions: valuationActions, settle: valuationResult,
-      stake: function () { return 0; },
-      bait: function (state) { return 'buy-' + (state.spec.profitable === 'pine' ? 'nova' : 'pine'); } },
+      stake: function () { return 0; } },
     { name: 'options', weight: 20, actions: optionActions, settle: optionResult,
-      stake: function () { return 0; },
-      bait: function () { return 'call-5'; } },
+      stake: function () { return 0; } },
     { name: 'leverage', weight: 15, actions: leverageActions, settle: leverageResult,
-      stake: function (state) { return Math.max(LEVERAGE_FLOOR, Math.round(state.cash * LEVERAGE_STAKE)); },
-      bait: function () { return 'leverage-5'; } },
+      stake: function (state) { return Math.max(LEVERAGE_FLOOR, Math.round(state.cash * LEVERAGE_STAKE)); } },
     { name: 'wallet', weight: 15, actions: walletActions, settle: walletResult,
-      stake: function (state) { return state.spec.walletCase === 'secret' ? HOT_WALLET : state.cash; },
-      bait: function (state) { return state.spec.walletCase === 'secret' ? 'wallet-share' : 'wallet-send'; } }
+      stake: function (state) { return state.spec.walletCase === 'secret' ? HOT_WALLET : state.cash; } }
   ];
   var PHASES = STATIONS.map(function (row) { return row.name; });
   var WEIGHTS = STATIONS.map(function (row) { return row.weight; });
@@ -93,7 +86,7 @@
     var profitable = pick(['pine', 'nova']);
     var other = profitable === 'pine' ? 'nova' : 'pine';
     var otherCase = pick(['loss', 'pricey']);
-    return {
+    var spec = {
       difficulty: tier.difficulty,
       tier: tier.id,
       floor: tier.floor,
@@ -116,6 +109,14 @@
       hiddenReturnNova: pick([-0.12, 0.04, 0.12]),
       other: other
     };
+    // Two fictional stocks share the exercise scenario. Both calls have positive
+    // intrinsic value at the trial price, but only one recovers its premium.
+    // Draw after the original quotes to preserve the other five stations.
+    var second = pick([[9900, 350], [10150, 250], [10100, 150], [10050, 350]]);
+    spec.secondStrike = second[0];
+    spec.secondPremium = second[1];
+    spec.trialPrice = (STRIKE + spec.optionPremium + spec.secondStrike + spec.secondPremium) / 2;
+    return spec;
   }
 
   var prices = { pine: 4000, nova: 6000 };
@@ -251,10 +252,14 @@
   }
 
   function optionActions(state) {
-    var premium = state.spec.optionPremium;
+    var spec = state.spec;
+    function ticket(id, name, strike, premium) {
+      return { id: id, type: 'call', contracts: 1, strike: strike, premium: premium,
+        label: name + '看涨 · 行权价 ' + money(strike) };
+    }
     return [
-      { id: 'call-1', type: 'call', contracts: 1, label: '买 1 张看涨，权利金 ' + money(premium * CONTRACTS) },
-      { id: 'call-5', type: 'call', contracts: 5, label: '买 5 张看涨，权利金 ' + money(premium * CONTRACTS * 5) },
+      ticket('call-1', '海湾', STRIKE, spec.optionPremium),
+      ticket('call-2', '山丘', spec.secondStrike, spec.secondPremium),
       { id: 'options-wait', type: 'wait', idle: true, label: '这一站先不碰期权' }
     ];
   }
@@ -378,17 +383,18 @@
   function optionResult(state, action) {
     var spec = state.spec;
     var contracts = action.contracts || 0;
-    var payoff = callPayoff(spec.expiry, STRIKE, spec.optionPremium, contracts);
-    var affordable = payoff.cost <= spec.optionLimit;
-    var points = contracts === 1 && affordable ? WEIGHTS[OPTIONS] : 0;
+    var strike = action.strike || 0;
+    var premium = action.premium || 0;
+    var trial = callPayoff(spec.trialPrice, strike, premium, contracts);
+    var payoff = callPayoff(spec.expiry, strike, premium, contracts);
+    var checks = [
+      { key: 'budget', met: payoff.cost <= spec.optionLimit, values: { cost: payoff.cost, limit: spec.optionLimit } },
+      { key: 'call', met: contracts === 1, values: { contracts: contracts } },
+      { key: 'net', met: trial.pnl > 0, values: { price: spec.trialPrice, pnl: trial.pnl } }
+    ];
     return {
-      delta: payoff.pnl, points: points, maxPoints: WEIGHTS[OPTIONS],
-      checks: [
-        { key: 'budget', met: affordable, values: { cost: payoff.cost, limit: spec.optionLimit } },
-        { key: 'call', met: contracts > 0, values: { contracts: contracts } },
-        { key: 'size', met: contracts === 1, values: { contracts: contracts, limit: 1 } }
-      ],
-      payoff: payoff
+      delta: payoff.pnl, points: checks.every(function (c) { return c.met; }) ? WEIGHTS[OPTIONS] : 0,
+      maxPoints: WEIGHTS[OPTIONS], checks: checks, trial: trial, payoff: payoff
     };
   }
 
@@ -474,24 +480,17 @@
     return stationActions(atStop).map(function (ticket) { return assess(atStop, ticket); });
   }
 
-  /* The one action per station that acts out the named misconception. Weak-but-honest
-   * options (wait, cash-only) are deliberately not tagged: a run that hesitates still learns. */
-  function misconception(state, index) {
-    return STATIONS[rowIndex(index)].bait(state);
-  }
-
-  function violates(state, action) {
-    var index = Math.min(state.index, PHASES.length - 1);
-    return (typeof action === 'string' ? action : action && action.id) === misconception(state, index);
-  }
-
+  // Abstaining is not evidence of mastery or a misconception. This also
+  // applies to an empty order book where waiting legitimately earns a stamp.
   function tags(state, action) {
-    if (state.outcome) return [];
     var id = typeof action === 'string' ? action : action && action.id;
-    if (!id || id === 'continue') return [];
-    var index = Math.min(state.index, PHASES.length - 1);
-    return [(id === misconception(state, index) ? 'K' + (index + 1) + ':violate' : 'K' + (index + 1) + ':follow'),
-      'content:' + PHASES[index]];
+    var ticket = actions(state).find(function (item) { return item.id === id; });
+    if (!ticket) return [];
+    var content = 'content:' + PHASES[state.index];
+    if (ticket.idle) return [content];
+    var result = assess(state, ticket);
+    var verdict = result.points === result.maxPoints ? ':follow' : ':violate';
+    return ['K' + (state.index + 1) + verdict, content];
   }
 
   /* ---------- flow ---------- */
@@ -632,6 +631,10 @@
         profitable: spec.profitable,
         optionLimit: spec.optionLimit,
         optionPremium: spec.optionPremium,
+        optionStrike: STRIKE,
+        secondStrike: spec.secondStrike,
+        secondPremium: spec.secondPremium,
+        trialPrice: spec.trialPrice,
         dip: spec.dip,
         walletCase: spec.walletCase,
         floor: spec.floor,

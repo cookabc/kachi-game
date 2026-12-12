@@ -226,7 +226,7 @@ test('every mandate decides the outcome: breaking exactly one station loses the 
     }
   }
   assert.ok(missed / total > 0.85, `${missed} of ${total} single-mandate breaks were decided by the verdict`);
-  for (const phase of breaches) assert.ok(['options', 'leverage', 'wallet'].includes(phase), `${phase} cannot break the risk line`);
+  for (const phase of breaches) assert.ok(['leverage', 'wallet'].includes(phase), `${phase} cannot break the risk line`);
 });
 
 test('random play almost never wins, and careless play is lost later in the trip', () => {
@@ -252,7 +252,10 @@ test('random play almost never wins, and careless play is lost later in the trip
   const measured = beats.map((beat) => hazard[beat].died / Math.max(1, hazard[beat].entered));
   for (const beat of ['allocation', 'orders', 'valuation']) assert.equal(hazard[beat].died, 0, `${beat} cannot end the trip`);
   assert.equal(hazard.settlement.died, 0, 'the trip ends at a decision, not at the closing receipt');
-  assert.ok(measured[3] > 0 && measured[3] <= measured[4] && measured[4] <= measured[5],
+  // Both new calls cost at most $400. Even the worst first three trades
+  // leave enough room for that loss, so leverage is the first possible exit.
+  assert.equal(measured[3], 0);
+  assert.ok(measured[4] > 0 && measured[4] <= measured[5],
     `hazard rises along the trip: ${measured.map((value) => value.toFixed(3)).join(' ')}`);
 });
 
@@ -370,7 +373,7 @@ test('every stamp matches all three checks, including empty books and losing cal
           const r = R.assess(s, a);
           assert.equal(r.checks.length, 3);
           assert.equal(r.points === r.maxPoints, r.checks.every(c => c.met), a.id);
-          if (a.id === 'call-1' || a.id === 'order-limit') assert.equal(r.points, r.maxPoints);
+          if (a.id === 'order-limit') assert.equal(r.points, r.maxPoints);
         }
         R.apply(s, R.actions(s)[0]);
       }
@@ -431,4 +434,58 @@ test('all reachable ticket paths on three tiers reconcile, including early exits
   assert.deepEqual(wallets, new Set(['network', 'secret']));
   assert.deepEqual(endings, new Set(['all-stamped', 'mandates-missed', 'loss-limit']));
   assert.deepEqual(visibleActions, new Set(Object.keys(manifest.env.actionSpace)));
+});
+
+
+test('every abstention stays neutral; only an active choice asserts a skill tag', () => {
+  for (let seed = 1; seed <= 48; seed++) {
+    play(seed, (k, legal) => {
+      const skill = 'K' + (k.S.index + 1);
+      const content = 'content:' + k.api.phase();
+      for (const a of legal) {
+        const result = R.assess(k.S, a);
+        const tag = skill + (result.points === result.maxPoints ? ':follow' : ':violate');
+        assert.deepEqual(json(k.api.actionTags(a)), a.idle ? [content] : [tag, content]);
+      }
+      assert.deepEqual(json(k.api.actionTags('unknown')), []);
+      return legal.find(a => a.idle);
+    });
+  }
+});
+
+test('K4: trial profit decides the stamp independently of expiry, price and ticket order', () => {
+  const winners = new Set();
+  const prices = new Set();
+  for (const tier of R.TIERS) {
+    for (let seed = 1; seed <= 80; seed++) {
+      const s = R.init(seed, {rand: seeded(seed)}, tier.difficulty);
+      s.index = R.OPTIONS;
+      const calls = R.actions(s).filter(a => !a.idle);
+      assert.equal(calls.length, 2);
+      const o = R.env.observe(s);
+      const correct = calls.filter(a => o.trialPrice > a.strike + a.premium);
+      assert.equal(correct.length, 1);
+      const win = correct[0];
+      winners.add(win.id);
+      prices.add(Math.sign(win.premium - calls.find(a => a !== win).premium));
+      for (const a of calls) {
+        assert.equal(a.contracts, 1);
+        assert.ok(a.premium * 100 <= tier.optionLimit);
+        assert.ok(o.trialPrice > a.strike);
+        for (const close of [9600, 11400]) {
+          s.spec.expiry = close;
+          const r = R.assess(s, a);
+          assert.deepEqual(R.env.observe(s), o);
+          assert.equal(r.points, win === a ? 20 : 0);
+          assert.equal(r.delta, (Math.max(close - a.strike, 0) - a.premium) * 100);
+          assert.equal(r.trial.pnl, (o.trialPrice - a.strike - a.premium) * 100);
+          assert.ok(s.cash + r.delta >= tier.floor);
+        }
+      }
+      s.spec.trialPrice = win.strike + win.premium;
+      assert.equal(R.assess(s, win).points, 0, 'breaking even is not a profit');
+    }
+  }
+  assert.equal(winners.size, 2);
+  assert.ok(prices.has(1) && prices.has(-1), 'neither the cheapest nor the dearest ticket always wins');
 });

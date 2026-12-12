@@ -35,7 +35,7 @@
       "intendedDifficulty": 3,
       "rules": ["K4"],
       "newConcepts": ["权利金", "到期价值"],
-      "goal": "在风险预算内建立一笔看涨期权仓位",
+      "goal": "按假设到期价试算，挑出扣除权利金后仍盈利的看涨期权",
       "minutes": 1.5
     },
     {

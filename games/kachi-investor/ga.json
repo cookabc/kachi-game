@@ -2,7 +2,7 @@
  "id": "kachi-investor",
  "title": "Kachi 投资练习室",
  "titleZh": "Kachi 交易街",
- "version": "0.3.0",
+ "version": "0.4.0",
  "engine": "plain",
  "entry": "game/index.html",
  "domain": "Original educational investment simulation: stocks, options and digital-asset safety",
@@ -159,6 +159,18 @@
     "optionPremium": {
      "type": "number"
     },
+    "optionStrike": {
+     "type": "number"
+    },
+    "secondStrike": {
+     "type": "number"
+    },
+    "secondPremium": {
+     "type": "number"
+    },
+    "trialPrice": {
+     "type": "number"
+    },
     "dip": {
      "type": "number"
     },
@@ -192,7 +204,7 @@
    "buy-nova": {},
    "valuation-wait": {},
    "call-1": {},
-   "call-5": {},
+   "call-2": {},
    "options-wait": {},
    "leverage-2": {},
    "leverage-5": {},
@@ -313,14 +325,14 @@
     "action": "call-1"
    },
    {
-    "id": "stamp-call-5",
+    "id": "stamp-call-2",
     "seed": 1042,
     "prefix": [
      "allocate-balanced",
      "order-limit",
      "buy-pine"
     ],
-    "action": "call-5"
+    "action": "call-2"
    },
    {
     "id": "stamp-leverage-2",

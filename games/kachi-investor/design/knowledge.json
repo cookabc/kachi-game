@@ -62,7 +62,7 @@
       "boundaryNote": "100 股乘数、到期现金结算，无行权后头寸、费用和提前行权。",
       "dependsOn": [],
       "misconceptionSource": "hypothesised",
-      "mechanic": "在第 4 站提交交易操作，资金和委托得分由同一共享规则结算。",
+      "mechanic": "两张看涨票在试算价下都能兑钱。按扣除权利金后是否盈利判分，按独立的模拟到期价结算。",
       "verification": "scripts/kachi-investor/rules.test.mjs — long call expiry",
       "jurisdiction": "Synthetic USD teaching simulation",
       "asOf": "2026-12-10"
