@@ -49,7 +49,7 @@ const sign = (cents) => R.signed(cents);
 /* zh-CN is the only language this build ships, so the copy books under game/i18n stay
  * small: one chip label per stop and the owl's lines. They are loaded at boot so those
  * strings have a single home instead of a second copy inline in this file. */
-const COPY = { route: [], character: { ready: '', stations: [], receipt: '', won: '', lostLimit: '', lostMissed: '' } };
+const COPY = { route: [], character: { ready: '', stations: [], receipt: '', receiptMissed: '', won: '', lostLimit: '', lostMissed: '' } };
 
 /* The goal in one line, built from the observation so the tier's own numbers show. */
 /* The pass test has three legs in game/rules.js, so the line names all three: a newcomer who
@@ -94,8 +94,22 @@ const STOPS = [
         + book.map((row) => `<tr><td>${money(row.price)}</td><td>${row.qty} 股</td></tr>`).join('')
         + `</tbody></table><p class="fine">收盘价 ${money(R.CLOSE)}，只用来结算这次买入。</p>`;
     },
-    note: (S, action) => (action.type === 'limit' ? `${R.SHARES} 股 · 每股最多 ${money(S.spec.limitBudget)} · 没成交就撤单`
-      : action.type === 'market' ? `${R.SHARES} 股 · 从最便宜的卖单开始吃` : '不挂单 · 钱留在账户里'),
+    note: (S, action) => {
+      const levels = R.orderBook(S.spec).map((row) => money(row.price)).join(' / ');
+      if (action.type === 'limit') return `${R.SHARES} 股 · 上限 ${money(S.spec.limitBudget)} · 卖盘 ${levels}`;
+      if (action.type === 'market') {
+        let left = R.SHARES;
+        const eaten = [];
+        for (const row of R.orderBook(S.spec)) {
+          if (left <= 0) break;
+          const take = Math.min(left, row.qty);
+          eaten.push(`${money(row.price)} 吃 ${take} 股`);
+          left -= take;
+        }
+        return `${R.SHARES} 股 · 逐档吃 ${eaten.join('、')}`;
+      }
+      return `不挂单 · 卖盘 ${levels}`;
+    },
   },
   {
     kicker: '第 3 站 · 公司信箱',
@@ -118,12 +132,13 @@ const STOPS = [
     source: { label: 'Investopedia：看涨期权', href: 'https://www.investopedia.com/terms/c/calloption.asp' },
     requirement: (S) => `买 1 张看涨，每张 ${R.CONTRACTS} 股，行权价 ${money(R.STRIKE)}。票钱别超过 ${money(S.spec.optionLimit)}。`,
     evidence: (S) => `<div class="row"><span>行权价</span><b>${money(R.STRIKE)}</b></div>`
+      + `<div class="row"><span>到期价</span><b>${money(S.spec.expiry)}</b></div>`
       + `<div class="row"><span>每股票钱</span><b>${money(S.spec.optionPremium)}</b></div>`
       + `<div class="row"><span>票钱预算</span><b>${money(S.spec.optionLimit)}</b></div>`
       + '<p class="fine">到期低于行权价，这张票就作废；票钱就是最大损失。</p>',
     note: (S, action) => (action.contracts
-      ? `${action.contracts} 张 · 票钱 ${money(S.spec.optionPremium * R.CONTRACTS * action.contracts)}`
-      : '不买票 · 一分钱不花'),
+      ? `${action.contracts} 张 · 行权 ${money(R.STRIKE)} · 到期 ${money(S.spec.expiry)} · 票钱 ${money(S.spec.optionPremium * R.CONTRACTS * action.contracts)}`
+      : `不买票 · 行权 ${money(R.STRIKE)} · 到期 ${money(S.spec.expiry)}`),
   },
   {
     kicker: '第 5 站 · 杠杆站台',
@@ -135,8 +150,8 @@ const STOPS = [
       + `<div class="row"><span>盘中压力</span><b>${Math.round(S.spec.dip * 100)}%</b></div>`
       + '<p class="fine">先跌后收盘。跌到维持线以下，仓位当场关掉。</p>',
     note: (S, action) => (action.leverage
-      ? `保证金 ${money(action.margin)} · 名义 ${money(action.margin * action.leverage)}`
-      : '不开仓 · 站在站台看'),
+      ? `保证金 ${money(action.margin)} · 名义 ${money(action.margin * action.leverage)} · 维持线 ${Math.round(R.MAINTENANCE * 100)}%`
+      : `不开仓 · 维持线 ${Math.round(R.MAINTENANCE * 100)}% 也碰不到`),
   },
   {
     kicker: '第 6 站 · 数字金库',
@@ -152,8 +167,8 @@ const STOPS = [
     note: (S, action) => {
       if (action.type === 'reject') return '关掉页面 · 不给任何秘密';
       if (action.type === 'share') return '交出 12 个单词 · 热钱包会被清空';
-      if (action.type === 'test') return `核对网络后试转 · 手续费 ${money(R.NETWORK_FEE)}`;
-      if (action.type === 'send') return '按页面网络转走全部余额';
+      if (action.type === 'test') return `先核对网络 A→B，试转 ${money(R.NETWORK_FEE)}`;
+      if (action.type === 'send') return '按页面写的网络 A 转走全部余额';
       return '先不动钱 · 再核对一遍';
     },
   },
@@ -165,12 +180,20 @@ if (STOPS.length !== R.PHASES.length) throw new Error('the copy table has a diff
 
 const stopAt = (S) => STOPS[R.clampStop(S.index)];
 
-function requirement(S) { return stopAt(S).requirement(S); }
-
-function evidence(S) {
-  const stop = stopAt(S);
+function evidence(stop, S) {
   return `${stop.evidence(S)}<p class="fine source">延伸阅读：<a href="${stop.source.href}" `
     + 'target="_blank" rel="noopener noreferrer">' + `${esc(stop.source.label)} ↗</a></p>`;
+}
+
+/* One commission slip, shared by the opening stop and the stop whose three tickets are
+   already waiting: the same kicker, ask and shelf of figures, so no stop is ever decided
+   from the tickets alone. `index` is the stop being played, which is the observation's
+   `next` while a receipt is still on the sheet. */
+function commissionMarkup(S, index, withGoal) {
+  const stop = STOPS[R.clampStop(index)];
+  return `<div class="sheet-copy brief-sheet"><p class="kicker">${esc(stop.kicker)}</p><h2>${esc(stop.title)}</h2>`
+    + (withGoal ? `<p class="goal-line" data-ga-goal>${esc(goalLine(S))}</p>` : '')
+    + `<p class="requirement">${esc(stop.requirement(K.S))}</p><div class="evidence">${evidence(stop, K.S)}</div></div>`;
 }
 
 function ticketNote(S, action) { return stopAt(S).note(S, action); }
@@ -196,26 +219,24 @@ function receiptTitle(S, r) {
   return '只过了一部分，没有盖章。';
 }
 
-function receiptBody(S, r) {
-  const lines = r.checks.map((check) => {
-    const label = CHECK_TEXT[check.key] || check.key;
-    return `<li class="${check.met ? 'met' : 'missed'}"><span aria-hidden="true">${check.met ? '✓' : '−'}</span>${esc(label)}</li>`;
-  }).join('');
-  return `<ul class="checks">${lines}</ul>`;
-}
-
+/* The receipt of the stop just played. It is a header strip on the sheet, not a cover:
+   the stop whose tickets are already waiting keeps its full commission underneath, so a
+   ticket is never tapped before its own ask, its figures and its source are on screen.
+   Only the checks that missed are listed: a stamped stop already says so in its title. */
 function receiptMarkup(S) {
   const r = S.result;
-  const id = r.action;
-  return `<div class="sheet-copy"><div class="stamp-card" data-ga-confirmed="${esc(id)}">`
-    + `<p class="kicker">第 ${Math.min(STOPS.length, S.records.length)} 站 · 委托回执</p>`
-    + `<h2>${esc(receiptTitle(S, r))}</h2>`
-    + `<p class="ledger"><span>资金变动</span><b class="${r.delta < 0 ? 'down' : r.delta > 0 ? 'up' : ''}">${sign(r.delta)}</b></p>`
-    + receiptBody(S, r)
-    + `<p class="fine">本关 ${r.points} / ${r.maxPoints} 分 · 结算后 ${money(r.after)}</p>`
-    + '</div>'
-    + '<p class="receipt-hint">这一站盖好章了，下一站的票就在右边。</p></div>'
-    + vignetteMarkup(S.index - 1);
+  const missed = r.checks.filter((check) => !check.met);
+  const chips = missed.length
+    ? `<ul class="checks chips">${missed.map((check) => `<li class="missed">`
+      + `<span aria-hidden="true">−</span>${esc(CHECK_TEXT[check.key] || check.key)}</li>`).join('')}</ul>`
+    : '';
+  return `<div class="sheet-copy receipt-strip" data-ga-confirmed="${esc(r.action)}">`
+    + `<div class="receipt-verdict"><p class="kicker">第 ${Math.min(STOPS.length, S.records.length)} 站 · 委托回执</p>`
+    + `<h2>${esc(receiptTitle(S, r))}</h2></div>`
+    + `<div class="receipt-money"><p class="ledger"><span>资金变动</span>`
+    + `<b class="${r.delta < 0 ? 'down' : r.delta > 0 ? 'up' : ''}">${sign(r.delta)}</b></p>`
+    + `<p class="after">结算后 ${money(r.after)} · 本关 ${r.points} / ${r.maxPoints} 分</p></div>`
+    + chips + '</div>';
 }
 
 function endingMarkup(S) {
@@ -277,7 +298,7 @@ function parkOwl() {
   const guide = $('guide');
   if (!guide) return;
   const vignette = document.querySelector('#commission .vignette');
-  if (window.innerWidth > 999 || !vignette) {
+  if (!vignette) {
     ['top', 'right', 'left', 'bottom'].forEach((side) => guide.style.removeProperty(side));
     return;
   }
@@ -343,6 +364,7 @@ function render() {
   const tickets = $('tickets');
 
   board.classList.toggle('solo', Boolean(S.outcome));
+  board.classList.toggle('split', !S.outcome && Boolean(S.awaiting));
   if (S.outcome) {
     board.innerHTML = endingMarkup(S);
     const back = document.querySelector('.end-back');
@@ -352,18 +374,18 @@ function render() {
     tickets.hidden = true;
     if (street) street.setStation(R.WALLET);
   } else if (S.awaiting) {
-    board.innerHTML = receiptMarkup(K.S);
+    // Two slips on one sheet: the receipt of the stop just played, and the commission of
+    // the stop whose three tickets are already waiting on the right. A stop's ask, its
+    // shelf of figures and its source are therefore on screen before the next tap, not
+    // only after it.
+    board.innerHTML = receiptMarkup(K.S) + commissionMarkup(S, S.next, false) + vignetteMarkup(S.next);
     tickets.hidden = false;
-    tickets.innerHTML = ticketsMarkup(K.S, S.actions, true);
-    if (street) street.setStation(R.clampStop(S.index - 1));
+    tickets.innerHTML = ticketsMarkup(K.S, S.actions);
+    if (street) street.setStation(R.clampStop(S.next));
   } else {
-    const stop = stopAt(S);
-    board.innerHTML = `<div class="sheet-copy"><p class="kicker">${stop.kicker}</p><h2>${stop.title}</h2>`
-      + `<p class="goal-line" data-ga-goal>${esc(goalLine(S))}</p>`
-      + `<p class="requirement">${esc(requirement(K.S))}</p><div class="evidence">${evidence(K.S)}</div></div>`
-      + vignetteMarkup(S.index);
+    board.innerHTML = commissionMarkup(S, S.index, true) + vignetteMarkup(S.index);
     tickets.hidden = false;
-    tickets.innerHTML = ticketsMarkup(K.S, S.actions, false);
+    tickets.innerHTML = ticketsMarkup(K.S, S.actions);
     if (street) street.setStation(S.index);
   }
   document.querySelectorAll('[data-ga-goal]').forEach((node) => {
@@ -387,9 +409,8 @@ function render() {
   if (!ready && !S.outcome) focusNext();
 }
 
-function ticketsMarkup(S, list, next) {
-  return (next ? '<p class="next-note">下一站的票已经送来了</p>' : '')
-    + list.map((action) => {
+function ticketsMarkup(S, list) {
+  return list.map((action) => {
       const guided = S.index === 0 && action.id === 'allocate-balanced';
       const target = S.index === 1 && action.id === 'order-limit';
       return `<button class="ticket" type="button" data-ga-action="${action.id}"`
@@ -409,7 +430,12 @@ function speech(S, ready) {
   if (ready) return line(C.ready);
   if (S.outcome === 'won') return line(C.won);
   if (S.outcome === 'lost') return line(S.cause === 'loss-limit' ? C.lostLimit : C.lostMissed);
-  if (S.awaiting) return line(C.receipt);
+  if (S.awaiting) {
+    // The owl answers the same fact the receipt does: a station that missed its checks
+    // must not be congratulated.
+    const stamped = S.result && S.result.points === S.result.maxPoints;
+    return line(stamped ? C.receipt : C.receiptMissed) || line(C.receipt);
+  }
   return line((C.stations || [])[R.clampStop(S.index)]) || stopAt(S).title;
 }
 

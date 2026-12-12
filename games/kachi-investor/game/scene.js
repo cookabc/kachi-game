@@ -43,12 +43,18 @@ const MOTES = 24;
 // A merchant's paper pinwheel is planted by the bench: it turns all day, and it is the
 // one piece of the street that moves fast enough to read as alive at a glance.
 const PINWHEEL = { at: [0.115, 0.5], r: 0.05, spin: 3.0 };
-// A pennant on the awning between the bourse and the broker: a second beat of movement,
-// well clear of the pinwheel, so the street reads as alive in a portrait window too.
-const PENNANT = { at: [0.352, 0.296], size: 0.052, swing: 2.1 };
-// The trolley runs the pavement band the sheet never covers: lane is the fraction of the
-// canvas height it rides on, and speed is how many canvas widths it crosses per second.
-const TRAM = { lane: 0.885, speed: 0.085 };
+// Pennants: one on the awning between the bourse and the broker, one on the vault parapet.
+// The awning one keeps the second beat of movement near the pinwheel for a portrait window;
+// the vault one stands in the band the page never covers at any review size, so the street
+// keeps a fast, unmistakable pulse of life behind the sheet on the tallest stops too.
+const PENNANTS = [
+  { at: [0.352, 0.296], size: 0.052, swing: 2.1 },
+  { at: [0.858, 0.225], size: 0.05, swing: 2.45 },
+];
+// The trolley runs the low pavement, and speed is how many canvas widths it crosses per
+// second. It rides just under the sheet and the ticket rail (see tramLane) rather than a
+// fixed fraction, because the paper is not the same height on a decision and a receipt.
+const TRAM = { speed: 0.085 };
 
 const COINS = [
   { at: [0.596, 0.573], r: 0.014, spin: 3.1, phase: 0 },
@@ -229,18 +235,18 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     ctx.fill();
   }
 
-  function pennant(t) {
-    // A cloth pennant over the awning: a pole, a two-tone flag and a ripple that travels
-    // along its edge, so the second moving beat sits away from the pinwheel.
-    const [cx, cy] = point(PENNANT.at);
-    const size = Math.max(Math.min(width, height) * PENNANT.size, Math.max(width, height) * 0.038);
+  function pennant(t, spec) {
+    // A cloth pennant: a pole, a two-tone flag and a ripple that travels along its edge, so
+    // the moving beats sit away from the pinwheel and clear of the page.
+    const [cx, cy] = point(spec.at);
+    const size = Math.max(Math.min(width, height) * spec.size, Math.max(width, height) * 0.038);
     ctx.strokeStyle = 'rgba(23, 62, 66, 0.85)';
     ctx.lineWidth = Math.max(2, size * 0.1);
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(cx, cy + size * 1.7);
     ctx.stroke();
-    const wave = (phase) => Math.sin(t * PENNANT.swing + phase) * size * 0.22;
+    const wave = (phase) => Math.sin(t * spec.swing + phase) * size * 0.22;
     const tip = cx + size * 1.6;
     const flap = (offset, phase) => cy + size * 0.16 + offset + wave(phase);
     ctx.lineWidth = Math.max(1, size * 0.06);
@@ -298,13 +304,25 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     }
   }
 
-  function tram(t) {
-    // A paper trolley runs the low street at a walking pace. It crosses the one band of
-    // pavement the receipt and the tickets never cover, so the street keeps a visible
+  function tramLane() {
+    // The pavement strip under the sheet and the ticket rail. The receipt makes the paper
+    // taller than a decision does, so the lane is measured from the two elements instead of
+    // a fixed fraction: the trolley must never disappear behind the page it answers.
+    const top = canvas.getBoundingClientRect().top;
+    let floor = 0;
+    for (const node of [document.getElementById('commission'), document.getElementById('tickets')]) {
+      if (!node || node.hidden) continue;
+      const box = node.getBoundingClientRect();
+      if (box.height > 0) floor = Math.max(floor, box.bottom - top);
+    }
+    return Math.min(height - 26, Math.max(height * 0.78, floor + 26));
+  }
+
+  function tram(t, lane) {
+    // A paper trolley runs the low street at a walking pace, so the street keeps a visible
     // pulse of movement on every screen it is played on.
     const w = Math.max(width * 0.1, 120);
     const h = w * 0.22;
-    const lane = height * TRAM.lane;
     const span = w * 1.6;
     const x = ((t * TRAM.speed) % 1 + 1) % 1 * (width + span) - span * 0.8;
     const y = lane - h * 0.5;
@@ -376,10 +394,10 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     for (let i = 0; i < CLOUDS.length; i += 1) cloud(t2, i);
     lantern(t2);
     pinwheel(t2);
-    pennant(t2);
+    for (const spec of PENNANTS) pennant(t2, spec);
     glints(t2);
     drift(t2);
-    tram(t2);
+    tram(t2, tramLane());
     sparks(t);
     if (!paintedOnce) {
       paintedOnce = true;
