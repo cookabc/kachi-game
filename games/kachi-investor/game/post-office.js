@@ -93,7 +93,7 @@ export function postOffice({ onNext, onCollect }) {
   }
   function send() {
     const result = deliver(letter, pick, rules);
-    receiptSound({ points: Number(result.ok), maxPoints: 1 });
+    receiptSound({ points: Number(result.ok), maxPoints: 1 }, null, result.ok ? 'gift' : null);
     if (!result.ok) {
       $('post-hint').textContent = result.text;
       return;
@@ -106,7 +106,8 @@ export function postOffice({ onNext, onCollect }) {
     if (more) onCollect(letter.prize, complete);
     const full = !repeat && complete;
     panel(full ? '集齐啦，金牌邮差！' : repeat ? '又帮上忙了！' : '新邮票到手！', `
-      <div class="mail-reward">${postage(letter.id)}<strong>${letter.prize}</strong>
+      <div class="mail-reward"><div class="postcard">${postage(letter.id)}
+        <span aria-hidden="true" class="postmark"><i>★</i>${full ? '集齐啦' : '已送达'}<i>✦</i></span></div><strong>${letter.prize}</strong>
       <p>交易街集邮册 · ${count()}</p></div>
       <p>${result.text}</p><div class="post-buttons">
       <button type="button" data-album>看集邮册</button>

@@ -1,0 +1,151 @@
+/* Articulated SVG. Pivots stay in its own viewBox, even on a compact HUD. */
+.azhi { display:block; width:100%; height:auto; overflow:visible }
+.az-head { transform-origin:100px 121px }
+.az-body,.az-bow { transform-origin:100px 153px }
+.az-brows { transform-origin:100px 58px }
+.az-eye { transform-origin:0 0 }
+.az-chin { transform-origin:97px 94px }
+.az-left,.az-right { transform-origin:54px 133px }
+.az-press { transform-origin:38px 145px }
+.az-mail { transform-origin:66px 145px }
+.az-coin { transform-origin:43px 149px }
+.az-prize { transform-origin:143px 144px }
+.az-stars,.az-alert { transform-origin:100px 74px }
+.az-prop,.az-smile,.az-droop { display:none }
+
+/* Every outcome remains legible without motion. */
+.owl:is([data-mood=win],[data-mood=gift]) :is(.az-stars,.az-smile),
+.owl[data-mood=win] .az-mail,
+.owl[data-mood=gift] .az-prize,
+.owl[data-mood=empty] .az-bag,
+.owl:is([data-mood=empty],[data-mood=loss]) :is(.az-drop,.az-droop),
+.owl[data-mood=miss] .az-drop,
+.owl[data-mood=brake] .az-alert { display:inline }
+.owl:is([data-mood=win],[data-mood=gift],[data-mood=empty],[data-mood=loss]) .az-eye { display:none }
+.owl:is([data-mood=brake],[data-mood=miss],[data-mood=empty],[data-mood=loss]) .az-chin { transform:scaleY(.4) }
+.owl:is([data-mood=brake],[data-mood=empty],[data-mood=loss]) .az-brows { transform:translateY(-5px) }
+.owl[data-mood=brake] :is(.az-left,.az-right) { transform:rotate(80deg) }
+.owl[data-mood=win] .az-right,.owl[data-mood=gift] .az-left { transform:rotate(65deg) }
+.owl[data-mood=miss] .az-head { transform:rotate(11deg) }
+.owl:is([data-mood=loss],[data-mood=empty]) .az-head { transform:translateY(5px) rotate(-5deg) }
+.owl[data-mood=empty] .az-coin { opacity:0 }
+
+@media (prefers-reduced-motion:reduce) {
+  .owl[data-mood=stamp] .az-press { display:inline }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .az-eye { animation:az-blink 4.6s infinite }
+  .az-pupil { animation:az-scan 6.4s infinite }
+  .az-bow { animation:az-breathe 3.2s ease-in-out infinite }
+  .owl:is([data-mood=miss],[data-mood=empty],[data-mood=loss]) .az-drop { animation:az-cue-sweat .78s ease-out both }
+  .owl[data-mood=stamp] .az-press { display:inline; animation:az-cue-stamp .72s ease-out both }
+  .owl[data-mood=stamp] .az-head { animation:az-cue-nod .72s ease-in-out both }
+  .owl[data-mood=stamp] .az-left { animation:az-cue-beat .72s ease-out both }
+  .owl[data-mood=miss] .az-head { animation:az-cue-tilt .62s ease-in-out both }
+  .owl[data-mood=miss] .az-right { animation:az-cue-beat .8s ease-out both }
+  .owl[data-mood=brake] :is(.az-left,.az-right) { animation:az-cue-brake .66s ease-out both }
+  .owl[data-mood=brake] .az-alert { animation:az-cue-rays .64s ease-out both }
+  .owl[data-mood=brake] .az-body { animation:az-cue-flinch .64s ease-out both }
+  .owl:is([data-mood=win],[data-mood=gift]) .az-body { animation:az-cue-bounce .92s ease-out both }
+  .owl:is([data-mood=win],[data-mood=gift]) .az-stars { animation:az-cue-glint .84s .32s ease-out both }
+  .owl[data-mood=win] .az-right,.owl[data-mood=gift] .az-left { animation:az-cue-wave 1.34s ease-out both }
+  .owl[data-mood=win] .az-mail { animation:az-cue-mail 1.16s ease-out both }
+  .owl[data-mood=gift] .az-prize { animation:az-cue-mail .92s ease-out both }
+  .owl[data-mood=empty] .az-coin { animation:az-cue-drop .55s ease-in both }
+  .owl[data-mood=empty] .az-bag { animation:az-cue-pouch .65s ease-out both }
+  .owl:is([data-mood=empty],[data-mood=loss]) .az-head { animation:az-cue-sigh 1.04s ease-in-out both }
+}
+@keyframes az-blink {
+  0%,60%,64%,100% { transform:scaleY(1) }
+  62% { transform:scaleY(.05) }
+}
+@keyframes az-scan {
+  0%,36%,60%,100% { transform:none }
+  41%,55% { transform:translate(5px,2px) }
+}
+@keyframes az-breathe { 50% { transform:translateY(-3px) rotate(-5deg) } }
+@keyframes az-cue-stamp {
+  0% { opacity:0; transform:translate(18px,-6px) rotate(20deg) }
+  15% { opacity:1; transform:translate(5px,-32px) rotate(8deg) }
+  29%,39% { transform:translateY(10px) }
+  65% { opacity:1; transform:translateY(-3px) }
+  100% { opacity:0; transform:translate(12px,8px) scale(.78) }
+}
+@keyframes az-cue-nod {
+  0%,100% { transform:none }
+  15% { transform:translateY(-4px) rotate(7deg) }
+  33% { transform:translateY(10px) rotate(-5deg) }
+  65% { transform:translateY(-4px) rotate(4deg) }
+}
+@keyframes az-cue-beat {
+  0%,100% { transform:none }
+  16% { transform:rotate(76deg) }
+  36% { transform:rotate(-10deg) }
+  60% { transform:rotate(30deg) }
+}
+@keyframes az-cue-tilt {
+  0% { transform:none }
+  28% { transform:rotate(-5deg) translateY(4px) }
+  62% { transform:rotate(16deg) }
+}
+@keyframes az-cue-brake {
+  0% { transform:none }
+  28% { transform:rotate(103deg) }
+  54% { transform:rotate(55deg) }
+  80% { transform:rotate(88deg) }
+}
+@keyframes az-cue-rays {
+  0%,14% { opacity:0; transform:scale(.7) }
+  38%,72% { opacity:1; transform:scale(1.03) }
+  55% { transform:scale(.95) }
+}
+@keyframes az-cue-flinch {
+  0%,100% { transform:none }
+  18% { transform:translate(5px,-5px) rotate(6deg) }
+  52% { transform:translate(-3px,4px) rotate(-4deg) }
+}
+@keyframes az-cue-bounce {
+  0%,100% { transform:none }
+  12% { transform:translateY(5px) rotate(-3deg) }
+  32% { transform:translateY(-9px) rotate(6deg) }
+  55% { transform:translateY(3px) rotate(-2deg) }
+  78% { transform:translateY(-4px) rotate(2deg) }
+}
+@keyframes az-cue-glint {
+  0% { opacity:0; transform:scale(.73) }
+  40%,83% { opacity:1; transform:scale(1.08) }
+  65% { transform:scale(.93) }
+}
+@keyframes az-cue-wave {
+  0% { transform:none }
+  23%,55%,87% { transform:rotate(102deg) }
+  40%,72% { transform:rotate(26deg) }
+}
+@keyframes az-cue-mail {
+  0%,10% { opacity:0; transform:translate(10px,25px) scale(.55) }
+  27% { opacity:1; transform:translateY(-5px) rotate(8deg) }
+  46% { transform:translateY(6px) rotate(-3deg) }
+  62% { transform:translateY(-11px) rotate(-7deg) scale(1.08) }
+  78% { transform:translateY(3px) rotate(3deg) }
+  100% { transform:none }
+}
+@keyframes az-cue-pouch {
+  0% { opacity:0; transform:translate(10px,12px) }
+  18%,38% { opacity:1; transform:translateY(-8px) }
+  55% { transform:translateY(4px) }
+}
+@keyframes az-cue-drop {
+  0%,50% { opacity:1; transform:none }
+  77% { opacity:1; transform:translate(4px,20px) scaleX(.7) }
+  100% { opacity:0; transform:translate(10px,38px) scaleX(.4) }
+}
+@keyframes az-cue-sigh {
+  0% { transform:none }
+  18% { transform:translateY(-4px) rotate(4deg) }
+  54% { transform:translateY(11px) rotate(-7deg) }
+}
+@keyframes az-cue-sweat {
+  0%,21% { opacity:0; transform:translateY(-15px) }
+  47% { opacity:1; transform:translateY(-10px) }
+  78% { transform:translateY(6px) }
+}

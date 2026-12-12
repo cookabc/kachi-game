@@ -13,6 +13,7 @@
 .ride-stops { margin-top:6px }
 .ride-stops button { min-width:0; flex:1; padding:4px 0; line-height:1.25 }
 .ride-stops button[aria-pressed=true],.ride button:hover { background:var(--teal); border-color:var(--deep); color:#fff }
+.ride button { transition:none }
 .ride button:focus-visible { outline-color:var(--gold) }
 .ride-stops b { display:block }
 .ride-details { margin-top:6px }

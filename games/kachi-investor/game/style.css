@@ -347,11 +347,7 @@ html[data-ga-state="ready"] .street::before { background:linear-gradient(110deg,
     from { opacity:0; transform:translateY(-15px) rotate(-5deg) }
     70% { opacity:1; transform:translateY(2px) rotate(8deg) }
   }
-  .guide[data-answer=yes] .owl { animation:hop .44s ease-out }
-  .guide[data-answer=no] .owl { animation:tilt .38s ease-out }
   .receipt strong { display:inline-block; animation:stamp .24s ease-out }
-  @keyframes hop { 35% { transform:translateY(-9px) rotate(5deg) } 70% { transform:rotate(-3deg) } }
-  @keyframes tilt { 45% { transform:rotate(-8deg) } }
   @keyframes stamp { from { transform:scale(1.08) rotate(-3deg); opacity:.45 } }
 }
 html[data-fast="1"] * { animation:none!important; transition:none!important }

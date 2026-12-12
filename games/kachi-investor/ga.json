@@ -2,7 +2,7 @@
  "id": "kachi-investor",
  "title": "Kachi 投资练习室",
  "titleZh": "Kachi 交易街",
- "version": "0.5.0",
+ "version": "0.6.0",
  "engine": "plain",
  "entry": "game/index.html",
  "domain": "Original educational investment simulation: stocks, options and digital-asset safety",
@@ -40,7 +40,7 @@
   "line": "gen",
   "staging": {
    "grounding": "not-applicable",
-   "reason": "阿知是站在街面上的 DOM 贴图画像，没有画进画布的接触点与世界根节点，所以没有可以采样的着地演员。"
+   "reason": "阿知是对话框旁的分层 SVG 半身像，没有地面接触点，也没有在街景画布上行走。"
   }
  },
  "style": {

@@ -2,9 +2,10 @@ import { createRuntime } from './env-runtime.mjs';
 import { createStreet } from './scene.js';
 import { stops, notes, pockets } from './commissions.js';
 import { senderFor, nextSeed } from './letters.js';
+import { azhi, pose } from './azhi.js';
+import { closingMark, reaction } from './reactions.js';
 import { mountRide } from './coaster.js';
 import { postOffice } from './post-office.js';
-import { postage } from './postage.js';
 import { setupSound, receiptSound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -26,7 +27,7 @@ const ink = delta => delta < 0 ? 'down' : delta > 0 ? 'up' : '';
 const change = delta => `<b class="${ink(delta)}">${signed(delta)}</b>`;
 const state = () => document.documentElement.dataset.gaState;
 let K, runtime, street, lines, route, focusBeforePause, office;
-let revision = 0, reactionEnd = 0, timer;
+let revision = 0, reactionEnd = 0;
 
 function commission(s) {
   const stop = stops[s.next];
@@ -87,16 +88,6 @@ function cause(s) {
   return `${gaps.length ? gaps.join('，') + '。' : '新手委托完成！'}回看第 ${missing.join('、')} 站，试试别的票。`;
 }
 
-// Keep celebration timing independent of both the trading RNG and the ledger.
-function confetti() {
-  const inks = ['#cb532e', '#e2a225', '#379183', '#fdbd40'];
-  const bits = Array.from({length: 24}, (_, i) => {
-    const style = `--x:${(i * 37) % 100}%;--drift:${(i * 83) % 129 - 64}px;--wait:${270 + (i * 79) % 440}ms;--tint:${inks[i % inks.length]}`;
-    return `<i style="${style}"></i>`;
-  });
-  return `<div class="fanfare" aria-hidden="true">${bits.join('')}</div>`;
-}
-
 function ending(s) {
   const won = s.outcome === 'won';
   const broke = s.cause === 'loss-limit';
@@ -107,15 +98,13 @@ function ending(s) {
     <span>${r.points}/${r.maxPoints}</span>${change(r.delta)}<span aria-hidden="true">›</span></button></li>`).join('');
   return `<div class="finale ${won ? 'cleared' : 'closed'}">
       <div><p class="kicker">${levels[s.tier]}委托 · 本局结算</p><h2>${title}</h2></div>
-      ${won ? `<div class="honours" aria-hidden="true"><strong class="seal">${seal}</strong>${postage('owl')}</div>`
-        : `<strong class="seal" aria-hidden="true">${seal}</strong>`}
+      ${closingMark(s, seal)}
     </div>
     <p class="total">盖章 ${s.stamps}/${s.of} 站 · 净变化 ${change(s.cash - s.startCash)}</p>
     <p data-ga-cause>${cause(s)}</p>
     <ol class="recap" aria-label="选择一站对比三张票">${recap}</ol>
     <div class="ending-actions"><button class="go" type="button" id="retry-same">重玩本局 ↻</button>
-    <button class="go ghost" type="button" id="retry-next">换个情景 →</button></div>
-    ${won ? confetti() : ''}`;
+    <button class="go ghost" type="button" id="retry-next">换个情景 →</button></div>`;
 }
 
 let disposeRide;
@@ -176,14 +165,18 @@ function speech(s) {
   return lines.stations[s.next];
 }
 
-function answer() {
+function expression(mood) {
+  $('guide').dataset.mood = mood;
+  pose($('owl'), mood);
+}
+
+function answer(s) {
   revision++;
-  reactionEnd = performance.now() + 650;
-  const won = K.S.outcome ? K.S.outcome === 'won' : success(K.S.result);
-  $('guide').dataset.answer = won ? 'yes' : 'no';
-  clearTimeout(timer);
-  timer = setTimeout(() => { delete $('guide').dataset.answer; }, 650);
-  street?.stamp();
+  const mood = reaction(s);
+  reactionEnd = performance.now() + (s.outcome ? 1350 : 720);
+  expression(mood);
+  $('route').querySelectorAll('.stop')[s.records.length - 1].classList.add('just-marked');
+  street.stamp();
 }
 
 function publishLife() {
@@ -249,14 +242,14 @@ function render(event) {
   $('speech').textContent = speech(s);
   street?.setStation(R.clampStop(ended ? s.records.length - 1 : s.next));
   if (event === 'step') {
-    answer();
+    answer(s);
     $('announce').textContent = `${verdict(s.result)}，资金变动 ${signed(s.result.delta)}。`
       + (ended ? (s.outcome === 'won' ? '过关！' : '本局收摊。') + cause(s) : `${stops[s.next].title}。${stops[s.next].ask(s.spec)}`);
   }
-  if (event === 'reset') {
+  if (event !== 'step') {
     street?.reset();
     reactionEnd = 0;
-    delete $('guide').dataset.answer;
+    expression('idle');
     $('announce').textContent = '';
   }
   if (state() === 'playing' || ended) focusPlay();
@@ -314,7 +307,7 @@ function bindControls() {
     if (!button) return;
     if (button.dataset.tier) resetEpisode(seed, R.TIERS.find(t => t.id === button.dataset.tier));
     if (button.dataset.gaAction && state() === 'playing' && !document.querySelector('dialog[open]')) {
-      if (K.api.step(button.dataset.gaAction)) receiptSound(K.S.result, K.S.outcome);
+      if (K.api.step(button.dataset.gaAction)) receiptSound(K.S.result, K.S.outcome, $('guide').dataset.mood);
     }
     if (button.hasAttribute('data-stop')) guide(Number(button.dataset.stop));
     if (button.hasAttribute('data-pocket')) {
@@ -370,9 +363,11 @@ try {
     }, R);
   runtime.reset({ seed });
   street = createStreet($('plate'), { onFirstPaint: () => document.body.classList.add('painted') });
+  $('owl').innerHTML = azhi();
   office = postOffice({
     onNext: () => resetEpisode(nextSeed(seed)),
     onCollect(prize, complete) {
+      expression('gift');
       $('speech').textContent = complete ? lines.gold : lines.collected.replace('{prize}', prize);
     },
   });

@@ -24,11 +24,9 @@ export async function portable(target) {
     .replace(/<link rel="stylesheet" href="([\w-]+\.css)">/g, (_, file) => '<style>' + read(file) + '</style>')
     .replaceAll('assets/coin.svg', image('coin.svg', 'svg+xml'))
     .replace('assets/owl-broker.png', image('owl-broker.png', 'png'))
-    .replace('src="assets/owl-broker.png"', 'data-portrait')
     .replace(/<script src="([^"]+)"><\/script>/g, (_, file) => script(read(file)))
     .replace('<script type="module" src="main.js"></script>', () => [
       script(credits, ' type="text/plain"'),
-      script("document.querySelector('[data-portrait]').src = document.getElementById('owl').src;"),
       script(data + '\n' + module, ' type="module"'),
     ].join('\n'));
   if (/<(?:script|img|link) [^>]*(?:src|href)="(?!data:)/.test(html)) throw new Error('Missing portable resource');

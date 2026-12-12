@@ -63,30 +63,16 @@
 .honours .seal { z-index:-1; margin-right:-16px; transform:rotate(-7deg) }
 .ended .cleared h2 { margin-right:170px }
 .ended .cleared { background:radial-gradient(ellipse 125px 70px at 88% 60%,#fadb824f,transparent) }
-.fanfare { position:absolute; inset:0; overflow:clip; border-radius:inherit; pointer-events:none; z-index:2 }
-.fanfare i { position:absolute; left:var(--x); top:0; width:8px; height:15px; background:var(--tint); opacity:0 }
-.fanfare i:nth-child(3n) { width:17px; height:17px; clip-path:polygon(50% 0,65% 36%,100% 50%,65% 65%,50% 100%,36% 65%,0 50%,36% 36%) }
-.ended .sheet { position:relative }
 @media(prefers-reduced-motion:no-preference) {
-  .fanfare i { animation:paper-fall 1.28s var(--wait) cubic-bezier(.2,.56,.57,.97) both }
-  .honours .postage,.mail-reward .postage { animation:medal .52s cubic-bezier(.22,.7,.26,1) both }
+  .mail-reward .postage { animation:medal .52s cubic-bezier(.22,.7,.26,1) both }
   .letter-heading .postage { animation:open-letter .32s ease-out }
-  .ended:has(.cleared) .guide[data-answer=yes] .owl { animation:bow .64s ease-in-out }
-  .ended:has(.closed) .guide[data-answer=no] .owl { animation:sigh .62s ease-out }
   #letter-open:not([hidden]) .postage { animation:beckon .65s .84s ease-out }
-  @keyframes paper-fall {
-    0% { opacity:0; transform:translate(0,-25px) rotate(0) }
-    10%,56% { opacity:.95 }
-    100% { opacity:0; transform:translate(var(--drift),min(48vh,380px)) rotate(500deg) }
-  }
   @keyframes medal {
     0% { opacity:0; transform:translateY(-25%) rotate(-25deg) scale(1.45) }
     53% { opacity:1; transform:translateY(4%) scale(.88) rotate(-3deg) }
     72% { transform:translateY(-3%) scale(1.08) }
   }
   @keyframes open-letter { from { transform:translate(-20%,25%) rotate(12deg); opacity:0 } }
-  @keyframes bow { 32% { transform:translateY(6px) rotate(-9deg) } 64% { transform:translateY(-18px) rotate(7deg) } }
-  @keyframes sigh { 35% { transform:translateY(-3px) rotate(5deg) } 70% { transform:translateY(5px) rotate(-8deg) } }
   @keyframes beckon { 40% { transform:translateY(-7px) rotate(10deg) } }
 }
 @media(max-width:999px), (max-height:670px) {
@@ -114,4 +100,23 @@
   #album,#letter-open { font-size:16px }
   .picks button,.collect { font-size:16px }
   .collect { padding:5px 1px }
+}
+
+.postcard { position:relative }
+.postmark {
+  position:absolute; right:-38px; bottom:4px;
+  display:grid; place-content:center; text-align:center;
+  width:68px; aspect-ratio:1; line-height:1.05;
+  border:5px double; border-radius:50%;
+  transform:rotate(-14deg); background:#fff4dce8; color:#ab3626;
+  font-weight:850; font-size:17px;
+}
+.postmark i { font-style:normal; font-size:13px }
+@media(prefers-reduced-motion:no-preference) {
+  .postmark { animation:postmark .34s .38s ease-out both }
+  @keyframes postmark {
+    from { opacity:0; transform:translateY(-18px) rotate(6deg) scale(1.6) }
+    54% { opacity:1; transform:translateY(2px) rotate(-16deg) scale(.86) }
+    72% { transform:rotate(-13deg) scale(1.08); box-shadow:0 0 0 6px #ab36262b }
+  }
 }
