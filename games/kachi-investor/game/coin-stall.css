@@ -1,0 +1,73 @@
+.coin-stall {
+  container-type:inline-size;
+  color:#173e42; font-size:17px; line-height:1.4; text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+.coin-stall .coin-task {
+  margin:0; padding:6px 0; border-block:1px dashed #ac8659;
+  background:#ffe5a53b; font-weight:700;
+}
+.coin-stall .coin-task b { color:#913f2b; white-space:nowrap }
+.coin-stall .coin-table {
+  position:relative; display:grid; align-items:end;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.coin-stall .coin-pocket { display:grid; grid-template-columns:minmax(0,1fr); row-gap:5px; justify-items:center }
+.coin-stall .coin-pocket.broad { --cloth:#4fafa1; --fold:#287376; --shine:#b0e5c4 }
+.coin-stall .coin-pocket.cash { --cloth:#f7c152; --fold:#bc6a34; --shine:#fff09c }
+.coin-stall .coin-pocket.stock { --cloth:#f28c6d; --fold:#ba4e49; --shine:#ffceb0 }
+.coin-stall .coin-drawing { position:relative; width:min(100%, 128px) }
+.coin-stall .coin-drawing svg { display:block; width:100%; height:auto }
+.coin-stall .coin-label {
+  position:absolute; inset:66% 0 auto; transform:translateY(-50%);
+  font-size:clamp(16px,5cqi,18px); font-weight:800; line-height:1.05;
+}
+.coin-stall .coin-label strong { display:block; font-size:clamp(19px,7cqi,26px) }
+.coin-stall .coin-total {
+  line-height:44px;
+  font-size:16px; font-weight:700; color:#614228;
+}
+.coin-stall .coin-keys { display:flex; align-items:start; gap:clamp(8px, calc(12cqi - 30px), 14px) }
+@container (width < 288px) {
+  .coin-stall .broad .coin-keys { justify-self:start }
+  .coin-stall .stock .coin-keys { justify-self:end }
+}
+.coin-stall button[data-coin] {
+  display:grid; place-items:center; padding:0;
+  width:clamp(44px,13.6cqi,56px); height:44px;
+  font-size:24px; font-weight:800; line-height:1; color:#173e42;
+  background:#fffbef; border:2px solid #79502b; box-shadow:0 3px #947147;
+  touch-action:manipulation;
+}
+.coin-stall button[data-coin$="+"] { color:#fffae6; background:#23686c; border-color:#153f43; box-shadow:0 3px #153f43 }
+.coin-stall button[data-coin][aria-disabled=true] {
+  cursor:default; background:#ede5d3; color:#74664f; border-color:#b5a486; box-shadow:0 2px #b5a486;
+}
+.coin-stall button[data-coin][aria-disabled=false]:active { transform:translateY(2px); box-shadow:none }
+.coin-stall button[data-coin]:focus-visible { outline:3px solid #a64222; outline-offset:2px }
+@media(hover:hover) {
+  .coin-stall button[data-coin][aria-disabled=false]:hover { filter:brightness(1.1); border-color:#ac5528 }
+}
+.coin-stall .coin-tip { padding-top:12px; color:#405853; font-size:16px }
+.coin-stall .coin-live { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+.coin-stall .coin-flight { position:absolute; inset:0; pointer-events:none }
+@media(prefers-reduced-motion:no-preference) {
+  .coin-stall .coin-flight i {
+    position:absolute; top:16%; left:50%; width:20px; height:20px;
+    border-radius:50%; border:2px solid #7f441d;
+    background:#f9bc36; box-shadow:inset 0 0 0 2px #fff4a2, 0 2px #9f5324;
+    animation:coin-toss 290ms ease-in-out both;
+  }
+  .coin-stall .coin-flight i::after {
+    content:""; position:absolute; inset:5px; background:#a35320; border-radius:1px;
+  }
+  .coin-stall .coin-flight .broad { --landing:16.66% }
+  .coin-stall .coin-flight .stock { --landing:83.33% }
+  .coin-stall .coin-flight .returning { animation-direction:reverse }
+  @keyframes coin-toss {
+    0% { transform:translate(-50%,-50%); opacity:0 }
+    16%,84% { opacity:1 }
+    50% { top:4% }
+    100% { left:var(--landing); transform:translate(-50%,-50%) rotate(270deg); opacity:0 }
+  }
+}

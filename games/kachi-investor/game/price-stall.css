@@ -1,0 +1,83 @@
+.price-stall {
+  container-type:inline-size;
+  color:var(--ink);
+  text-align:center;
+  font-size:16px;
+  line-height:1.35;
+}
+.price-stall .price-prompt { font-weight:800 }
+.price-stall .price-formula { color:var(--muted); margin-top:2px }
+.price-stall .price-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(8px,2cqi,12px);
+  margin-top:11px;
+}
+.price-stall button { padding:0; line-height:inherit; min-height:46px; font-size:16px }
+.price-stall button:focus-visible { outline:3px solid var(--deep); outline-offset:1px }
+.price-stall [data-price-tag] {
+  position:relative;
+  border:2px solid #885721;
+  border-radius:7px 13px 13px 7px;
+  padding-left:10px;
+  color:#5c3214;
+  background:#ffda72;
+  box-shadow:inset 0 2px #fff0ab,0 3px #a67b44;
+  font-size:18px;
+  font-weight:850;
+  transition:transform .15s;
+}
+.price-stall [data-price-tag]::before {
+  content:"";
+  position:absolute;
+  left:6px;
+  top:calc(50% - 4px);
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  border:2px solid currentColor;
+  background:var(--paper);
+}
+.price-stall [data-price-tag][data-placed] {
+  border:2px dashed #ae8c5b;
+  background:#f1e8cf;
+  color:#6d5b42;
+  box-shadow:none;
+}
+.price-stall [data-price-tag][aria-pressed=true] {
+  background:var(--teal);
+  color:#fffbea;
+  border:2px solid var(--deep);
+  box-shadow:0 4px #123d42;
+  transform:translateY(-2px) rotate(-2deg);
+}
+.price-stall [data-price-shop] {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:4px 2px;
+  background:#fffdf2;
+  border:1px solid #af8858;
+  box-shadow:0 2px 0 #bc9865;
+  font-weight:600;
+}
+.price-stall [data-price-shop] svg { width:min(100%,110px); height:auto }
+.price-stall [data-price-shop] strong { font-weight:850; font-size:18px; margin-bottom:2px }
+.price-stall .price-slot {
+  width:95%;
+  border:2px dashed #877252;
+  padding:3px 0;
+  border-radius:7px;
+  margin-top:5px;
+  color:#68563f;
+  font-weight:800;
+}
+.price-stall [data-placed] .price-slot { border:2px solid #885721; background:#ffda72; color:#5c3214 }
+.price-stall:has([aria-pressed=true]) [data-price-shop] { border-color:var(--teal); box-shadow:0 2px var(--teal) }
+@container (min-width: 350px) {
+  .price-stall .price-prompt,.price-stall [data-price-shop] { font-size:18px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .price-stall [data-price-tag] { transition:none }
+  .price-stall [data-price-tag][aria-pressed=true] { transform:none }
+}
