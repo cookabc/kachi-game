@@ -21,7 +21,7 @@ export async function portable(target) {
   const module = bundle.text.replaceAll('assets/market-town.png', image('market-town.png', 'png'));
   const credits = read('../LICENSE') + '\n' + read('../THIRD_PARTY_NOTICES.md');
   const html = read('index.html')
-    .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + read('style.css') + '</style>')
+    .replace(/<link rel="stylesheet" href="([\w-]+\.css)">/g, (_, file) => '<style>' + read(file) + '</style>')
     .replaceAll('assets/coin.svg', image('coin.svg', 'svg+xml'))
     .replace('assets/owl-broker.png', image('owl-broker.png', 'png'))
     .replace('src="assets/owl-broker.png"', 'data-portrait')

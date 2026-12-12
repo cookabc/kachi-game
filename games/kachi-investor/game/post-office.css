@@ -1,0 +1,117 @@
+/* Correspondence is optional. The street and the six commission buttons
+   keep their normal layout until the signed receipt arrives. */
+.postage { display:block; width:100%; height:auto; pointer-events:none }
+#album {
+  display:flex; justify-content:space-between; align-items:center; gap:4px;
+  width:100%; padding:6px 12px; margin-top:10px; color:var(--deep);
+  background:#faedcc; border:1px dashed #94602c; border-radius:10px;
+}
+#album span+span { color:#814516 }
+#post-office { max-width:550px; max-height:92svh; padding-top:8px; border:3px solid #936533 }
+#post-title { font-size:clamp(20px,4.5vw,26px); outline:none; scroll-margin-top:10px }
+#post-office .dialog-head { padding-block:6px }
+#post-office h3 { font-size:clamp(21px,4vw,27px); line-height:1.22; margin-top:6px }
+.letter-heading { display:flex; align-items:center; gap:18px; margin-top:16px }
+.letter-heading .postage { width:clamp(74px,22vw,100px); flex:none; transform:rotate(-7deg) }
+.post-fine { color:#805121; font-weight:650 }
+#post-office fieldset { margin:14px 0 0; padding:0; min-width:0; border:none }
+#post-office legend { font-weight:750; margin:0 0 6px; padding:0 }
+.picks,.collection,.dial,.post-buttons { display:flex; gap:10px }
+.picks button,.collect,.dial output { flex:1; min-width:0 }
+.picks button { background:#f8ebcc; padding:9px 0; font-size:19px }
+.picks b,.picks span,.collect span,.collect b { display:block }
+.picks button[aria-pressed=true] { background:var(--teal); color:white; border-color:var(--deep) }
+.picks button[aria-pressed=true]::after { content:" ✓" }
+.picks:has(b) button { position:relative; padding-top:14px }
+.picks:has(b) button[aria-pressed=true]::after {
+  position:absolute; top:-5px; right:-3px; background:var(--gold); color:var(--deep);
+  font-size:16px; line-height:20px; width:20px; border-radius:50%;
+}
+.dial { background:var(--deep); padding:6px; border-radius:14px; align-items:center }
+.dial output { color:#ffde86; text-align:center; font-weight:800; font-size:27px }
+.dial button { font-size:24px; min-width:54px }
+.ticks { display:flex; gap:4px; margin-top:8px }
+.ticks i { flex:1; height:8px; border-radius:2px; background:#dfceab }
+.ticks i.lit { background:#d98425 }
+#post-hint:not(:empty) { color:#993525; font-weight:650; border-left:4px solid; padding-left:10px }
+.post-buttons { padding-top:14px; margin-top:14px; border-top:var(--seam); flex-wrap:wrap }
+.post-buttons button { padding:6px 9px; flex:auto; font-size:18px }
+.post-buttons .go:disabled { cursor:default; opacity:1; color:#556963; border-color:#cfbe95; background:#f2e7c9; box-shadow:none }
+.post-buttons .go:focus-visible,.picks button[aria-pressed=true]:focus-visible { outline-color:var(--paper) }
+.collection { padding:18px 0 8px }
+.collect { padding:7px 4px; font-size:18px; background:#faedce }
+.collect:not(.earned) .postage { filter:grayscale(.95); opacity:.66 }
+.collect:disabled { border:2px dashed #b39566; background:#fff8e6; opacity:1; color:#687570; cursor:default }
+.collect.earned { background:#e3f0d5; border-color:var(--green) }
+.collect b { padding-top:8px }
+.mail-reward { display:grid; justify-items:center; padding:18px 6px; background:radial-gradient(#ffd67599,transparent 67%) }
+.mail-reward .postage { width:min(36vw,160px); transform:rotate(-7deg); filter:drop-shadow(0 8px 3px #61491b36) }
+.mail-reward strong { margin-top:16px; font-size:28px; color:var(--deep) }
+#post-office .mail-reward p { margin:0; font-weight:700; color:#814516 }
+#letter-open {
+  grid-area:mission; display:flex; justify-self:start; align-items:center; justify-content:center; gap:14px;
+  width:56%; min-height:64px; text-align:left; padding:4px 10px; color:var(--deep);
+  background:repeating-linear-gradient(-45deg,#b74c37 0 9px,#fff7df 9px 14px,#20656a 14px 23px,#fff7df 23px 28px) top/100% 4px no-repeat,
+    linear-gradient(106deg,#ffedb4,#fff5d7 55%,#ffd989); box-shadow:var(--shadow);
+}
+#letter-open .postage { width:50px; transform:rotate(-8deg); flex:none }
+#letter-open small { display:block; font-size:18px; color:#704719; font-weight:600 }
+.ended #letter-open:not([hidden]) ~ #mission { width:calc(44% - 10px); justify-self:end; align-self:stretch }
+.ended .cleared { position:relative; isolation:isolate }
+.honours { position:absolute; right:0; top:0; display:flex; gap:6px; align-items:center; pointer-events:none }
+.honours .postage { width:clamp(74px,10vh,104px); filter:drop-shadow(0 3px 1px #83541a44) }
+.honours .seal { z-index:-1; margin-right:-16px; transform:rotate(-7deg) }
+.ended .cleared h2 { margin-right:170px }
+.ended .cleared { background:radial-gradient(ellipse 125px 70px at 88% 60%,#fadb824f,transparent) }
+.fanfare { position:absolute; inset:0; overflow:clip; border-radius:inherit; pointer-events:none; z-index:2 }
+.fanfare i { position:absolute; left:var(--x); top:0; width:8px; height:15px; background:var(--tint); opacity:0 }
+.fanfare i:nth-child(3n) { width:17px; height:17px; clip-path:polygon(50% 0,65% 36%,100% 50%,65% 65%,50% 100%,36% 65%,0 50%,36% 36%) }
+.ended .sheet { position:relative }
+@media(prefers-reduced-motion:no-preference) {
+  .fanfare i { animation:paper-fall 1.28s var(--wait) cubic-bezier(.2,.56,.57,.97) both }
+  .honours .postage,.mail-reward .postage { animation:medal .52s cubic-bezier(.22,.7,.26,1) both }
+  .letter-heading .postage { animation:open-letter .32s ease-out }
+  .ended:has(.cleared) .guide[data-answer=yes] .owl { animation:bow .64s ease-in-out }
+  .ended:has(.closed) .guide[data-answer=no] .owl { animation:sigh .62s ease-out }
+  #letter-open:not([hidden]) .postage { animation:beckon .65s .84s ease-out }
+  @keyframes paper-fall {
+    0% { opacity:0; transform:translate(0,-25px) rotate(0) }
+    10%,56% { opacity:.95 }
+    100% { opacity:0; transform:translate(var(--drift),min(48vh,380px)) rotate(500deg) }
+  }
+  @keyframes medal {
+    0% { opacity:0; transform:translateY(-25%) rotate(-25deg) scale(1.45) }
+    53% { opacity:1; transform:translateY(4%) scale(.88) rotate(-3deg) }
+    72% { transform:translateY(-3%) scale(1.08) }
+  }
+  @keyframes open-letter { from { transform:translate(-20%,25%) rotate(12deg); opacity:0 } }
+  @keyframes bow { 32% { transform:translateY(6px) rotate(-9deg) } 64% { transform:translateY(-18px) rotate(7deg) } }
+  @keyframes sigh { 35% { transform:translateY(-3px) rotate(5deg) } 70% { transform:translateY(5px) rotate(-8deg) } }
+  @keyframes beckon { 40% { transform:translateY(-7px) rotate(10deg) } }
+}
+@media(max-width:999px), (max-height:670px) {
+  .honours .postage { width:70px }
+}
+@media(max-width:600px) {
+  #letter-open { gap:6px; padding:5px 2px 3px; line-height:1.15; min-height:54px }
+  #letter-open .postage { width:40px }
+  #letter-open small { font-size:16px }
+  .ended #letter-open:not([hidden]) ~ #mission { line-height:1.18; padding:2px 5px }
+  .ended .cleared h2 { margin-right:118px }
+  .honours { right:-4px }
+  .honours .postage { width:60px }
+  .honours .seal { margin-right:-10px; font-size:18px }
+  .ended .ending-actions button { min-height:44px }
+  .picks,.collection,.post-buttons { gap:8px }
+  .post-buttons button { padding:5px 6px }
+  .letter-heading { gap:12px }
+  .collect,.picks button { font-size:17px }
+  #album { padding:5px 8px }
+}
+@media(max-width:370px) {
+  .honours .seal { display:none }
+  .ended .cleared h2 { margin-right:62px }
+  #album,#letter-open { font-size:16px }
+  .picks button,.collect { font-size:16px }
+  .collect { padding:5px 1px }
+}

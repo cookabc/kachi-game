@@ -2,7 +2,7 @@
  "id": "kachi-investor",
  "title": "Kachi 投资练习室",
  "titleZh": "Kachi 交易街",
- "version": "0.4.0",
+ "version": "0.5.0",
  "engine": "plain",
  "entry": "game/index.html",
  "domain": "Original educational investment simulation: stocks, options and digital-asset safety",

@@ -1,6 +1,9 @@
 import { createRuntime } from './env-runtime.mjs';
 import { createStreet } from './scene.js';
 import { stops, notes, pockets } from './commissions.js';
+import { senderFor, nextSeed } from './letters.js';
+import { postOffice } from './post-office.js';
+import { postage } from './postage.js';
 import { setupSound, receiptSound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -21,7 +24,7 @@ const success = r => r.points === r.maxPoints;
 const ink = delta => delta < 0 ? 'down' : delta > 0 ? 'up' : '';
 const change = delta => `<b class="${ink(delta)}">${signed(delta)}</b>`;
 const state = () => document.documentElement.dataset.gaState;
-let K, runtime, street, lines, route, focusBeforePause;
+let K, runtime, street, lines, route, focusBeforePause, office;
 let revision = 0, reactionEnd = 0, timer;
 
 function commission(s) {
@@ -76,11 +79,21 @@ function cause(s) {
   if (s.cash === 0 && s.result.action === 'wallet-send') return '收款方不支持网络 A，余额全损。点第 6 站，换到 B 试试。';
   if (s.cause === 'loss-limit') return `第 ${s.records.length} 站跌破风险线，还差 ${money(s.floor - s.cash)}。点这站换票试算。`;
   const missing = s.records.flatMap((r, i) => success(r) ? [] : [i + 1]);
-  if (!missing.length) return '六枚章都到手了！点任意一站，换张票算算。';
+  if (!missing.length) return `点各站换票试算。下一封来自${senderFor(nextSeed(seed)).name}！`;
   const gaps = [];
   if (s.stamps < s.needStamps) gaps.push(`少 ${s.needStamps - s.stamps} 枚章`);
   if (s.score < s.passScore) gaps.push(`差 ${s.passScore - s.score} 分`);
   return `${gaps.length ? gaps.join('，') + '。' : '新手委托完成！'}回看第 ${missing.join('、')} 站，试试别的票。`;
+}
+
+// Keep celebration timing independent of both the trading RNG and the ledger.
+function confetti() {
+  const inks = ['#cb532e', '#e2a225', '#379183', '#fdbd40'];
+  const bits = Array.from({length: 24}, (_, i) => {
+    const style = `--x:${(i * 37) % 100}%;--drift:${(i * 83) % 129 - 64}px;--wait:${270 + (i * 79) % 440}ms;--tint:${inks[i % inks.length]}`;
+    return `<i style="${style}"></i>`;
+  });
+  return `<div class="fanfare" aria-hidden="true">${bits.join('')}</div>`;
 }
 
 function ending(s) {
@@ -93,13 +106,15 @@ function ending(s) {
     <span>${r.points}/${r.maxPoints}</span>${change(r.delta)}<span aria-hidden="true">›</span></button></li>`).join('');
   return `<div class="finale ${won ? 'cleared' : 'closed'}">
       <div><p class="kicker">${levels[s.tier]}委托 · 本局结算</p><h2>${title}</h2></div>
-      <strong class="seal" aria-hidden="true">${seal}</strong>
+      ${won ? `<div class="honours" aria-hidden="true"><strong class="seal">${seal}</strong>${postage('owl')}</div>`
+        : `<strong class="seal" aria-hidden="true">${seal}</strong>`}
     </div>
     <p class="total">盖章 ${s.stamps}/${s.of} 站 · 净变化 ${change(s.cash - s.startCash)}</p>
     <p data-ga-cause>${cause(s)}</p>
     <ol class="recap" aria-label="选择一站对比三张票">${recap}</ol>
     <div class="ending-actions"><button class="go" type="button" id="retry-same">重玩本局 ↻</button>
-    <button class="go ghost" type="button" id="retry-next">换个情景 →</button></div>`;
+    <button class="go ghost" type="button" id="retry-next">换个情景 →</button></div>
+    ${won ? confetti() : ''}`;
 }
 
 function showNote(title, body) {
@@ -119,7 +134,7 @@ function guide(index) {
 
 function progress() {
   const s = R.describe(K.S);
-  showNote(levels[s.tier] + '委托 · 这趟还差多少？',
+  showNote(levels[s.tier] + (s.outcome === 'won' ? '委托 · 过关清单' : '委托 · 这趟还差多少？'),
     `<p>已盖 ${s.stamps} 枚章，目标 ${s.needStamps} 枚。每站三项条件全过才能盖章。</p>`
     + `<p>已得 ${s.score} 分，目标 ${s.passScore} 分。分数看委托完成情况，盈亏单独算。</p>`
     + `<p>钱袋 ${money(s.cash)}，${s.cash < s.floor ? '低于' : '高于或等于'}风险线 ${money(s.floor)}。跌破风险线就得收摊。</p>`
@@ -144,7 +159,8 @@ function compare(index) {
 }
 
 function speech(s) {
-  if (s.outcome === 'won') return s.stamps === s.of ? lines.won : lines.partial;
+  if (s.outcome === 'won') return (s.stamps === s.of ? lines.won : lines.partial)
+    .replace('{shop}', senderFor(seed).name);
   if (s.outcome && s.cash === 0) return lines.empty;
   if (s.outcome) return s.cause === 'loss-limit' ? lines.lostLimit : lines.lostMissed;
   if (s.next === R.WALLET && s.spec.walletCase === 'network') return lines.network;
@@ -196,7 +212,8 @@ function render(event) {
   $('tier-title').textContent = levels[s.tier] + '委托';
   document.querySelectorAll('[data-tier]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tier === s.tier)));
   document.querySelector('.ready-goal [data-ga-goal]').textContent = goal(s);
-  $('mission').querySelector('[data-ga-goal]').textContent = ended ? `风险线 ${money(s.floor)} · 查看目标` : goal(s);
+  $('mission').querySelector('[data-ga-goal]').textContent = ended ? '查看目标' : goal(s);
+  if (ended || event !== 'step') office.render(seed, s.outcome, event);
   $('route').innerHTML = route.map((name, i) => {
     const r = s.records[i];
     const here = !ended && i === s.next;
@@ -282,7 +299,8 @@ function bindControls() {
     }
     if (button.id === 'mission') progress();
     if (button.matches('.speech')) {
-      if (!K.S.outcome) guide(K.S.index);
+      if (K.S.outcome === 'won') $('letter-open').click();
+      else if (!K.S.outcome) guide(K.S.index);
       else {
         const missed = K.S.records.findIndex(r => !success(r));
         const last = K.S.records.length - 1;
@@ -291,7 +309,7 @@ function bindControls() {
     }
     if (button.hasAttribute('data-compare')) compare(Number(button.dataset.compare));
     if (button.id === 'retry-same') resetEpisode(seed);
-    if (button.id === 'retry-next') resetEpisode((seed + 1) >>> 0 || 1);
+    if (button.id === 'retry-next') resetEpisode(nextSeed(seed));
   });
   // Validate before the kernel's reset listener can discard the current trip.
   $('use-seed').addEventListener('click', e => {
@@ -328,6 +346,7 @@ try {
     }, R);
   runtime.reset({ seed });
   street = createStreet($('plate'), { onFirstPaint: () => document.body.classList.add('painted') });
+  office = postOffice(() => resetEpisode(nextSeed(seed)));
   render('reset');
   bindControls();
   document.querySelector('[data-ga-ui="start"]').disabled = false;
