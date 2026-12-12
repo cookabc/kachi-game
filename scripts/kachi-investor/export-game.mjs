@@ -4,6 +4,7 @@
 // prunes working copies. Nothing here names a file, so a new NOTICE or run-card.md ships
 // on its own and a game/tools/ folder stays out.
 import fs from 'node:fs';
+import { portable } from './portable.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -39,3 +40,4 @@ fs.rmSync(target, { recursive: true, force: true });
 fs.mkdirSync(target, { recursive: true });
 walk();
 console.log(`Standalone game exported to ${target} (${copied} files)`);
+await portable(target);

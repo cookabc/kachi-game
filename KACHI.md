@@ -1,43 +1,46 @@
 # Kachi 交易街
 
-用 Game-Anything 制作的中文投资冒险游戏。手绘交易街与猫头鹰经纪人阿知串起资金分配、限价下单、财报估值、期权到期、杠杆压力和钱包安全六段原创委托。所有公司、行情、金额与评分都是教学模拟。
+阿知带你逛六站。用一万美元虚拟资金分口袋、看卖盘、读盈利、买看涨期权、坐一趟杠杆过山车，最后守住钱包。每站挑一张票，拿到回执就能继续走。
 
-在工程根目录运行：
+## 试玩
+
+在仓库根目录运行 `npm ci`，再运行 `npm run dev`，打开终端打印的本机地址。开发版通过 HTTP 读取游戏清单和中文台词。
+
+开场选新手、标准或严格。默认标准档，情景编号 1042。用 `?seed=1042&tier=practice` 可以直接打开同一情景的新手档。难度参数支持 `practice`、`standard`、`strict`。相同编号和难度能重现同一局。
+
+- **操作**　点击、触屏或用 Tab 选票，Enter 或空格提交。Esc 暂停或继续。暂停菜单可以换编号重开。
+- **回执**　得分看有没有按委托办，盈亏看这趟行情。点「换张票看」可以用当时的钱袋和行情试算另两张票，不改成绩。
+- **复盘**　结算时逐站点开对照。最近五局保存在本机浏览器，禁止本地存储时只在当前页面内保留。
+- **声音**　音效默认关闭，点击「音效关」可开启。盖章、漏章、过关和收摊各有短音，静音时照样能从回执读懂。画面跟随系统的减少动态效果偏好。
+
+| 委托 | 至少盖章 | 最低分 | 风险线 |
+| --- | ---: | ---: | ---: |
+| 新手 | 3 | 45 | $6,000 |
+| 标准 | 6 | 70 | $7,000 |
+| 严格 | 6 | 85 | $7,500 |
+
+一站的三项条件全过才盖章。标准和严格档的六枚章意味着满分。严格档还提高了现金要求，收紧单股上限和期权预算。任一站结算后钱袋低于风险线，会提前收摊。
+
+## 导出和验证
+
+`npm run build` 从交付白名单生成两个版本。直接双击 `exports/kachi-investor.html` 就能离线玩。需要静态托管时使用 `exports/kachi-investor/`，入口为 `game/index.html`。线上阅读链接需要联网，游戏本身无需外部服务。
 
 ```sh
-npm install
-npm run dev
+npm run test:kachi
+npm run build
+npm run test:browser
+node harness/cli/ga.mjs spec-check games/kachi-investor --lint
+node harness/cli/ga.mjs assets check games/kachi-investor
+node harness/cli/ga.mjs verify games/kachi-investor
 ```
 
-`npm run dev` 启动静态服务并打印本地地址。鼠标或触屏点委托票上的操作；键盘用 Tab、Enter，Esc 暂停或继续。URL 参数：`?seed=1042` 固定情景，`?fast=1` 缩短开场动画，`?lang=zh-CN` 显式声明语言（本包只提供中文）。暂停菜单可以输入编号重开，结算页可以重玩同一情景或换一个情景。
+浏览器测试需要 Playwright Chromium。默认测试离线 HTML。要检查静态包，先启动 HTTP 服务，再设置 `KACHI_URL` 为该服务的完整游戏入口。测试截图在 `exports/kachi-previews/`。平台全量结论还需要独立首屏、盲测与规格评审，不能用自动试玩代替。
 
-## 检查
+## 维护入口
 
-- `npm run test:kachi` —— 规则与环境的单元测试（20 项），测试文件 `scripts/kachi-investor/rules.test.mjs` 位于仓库脚本目录，不进游戏包。
-- `node harness/cli/ga.mjs verify games/kachi-investor` —— 平台校验：包布局、套件、状态机、截图与评审门槛。报告写进 `games/kachi-investor/qa/`，该目录属于流程目录，不进包。
+- [规则及判分](games/kachi-investor/game/rules.js)和[模拟边界](games/kachi-investor/design/domain.md)共同定义六站金额与限制。
+- [委托与回执](games/kachi-investor/game/commissions.js)、[角色对白](games/kachi-investor/game/i18n/character.zh-CN.json)和[界面流程](games/kachi-investor/game/main.js)控制各站的呈现。
+- [街景](games/kachi-investor/game/scene.js)和[音效](games/kachi-investor/game/sound.js)独立于规则随机数。
+- [验收脚本](scripts/kachi-investor/)保留在仓库，独立包不包含开发脚本和过程材料。
 
-## 独立静态包
-
-`npm run build` 按 `harness/kits/schemas/package-layout.json` 的白名单把游戏导出到 `exports/kachi-investor/`（本地产物，不提交）。用任意静态 HTTP 服务打开其中的 `game/index.html` 即可离线游玩，不需要整个仓库。
-
-## 包内结构
-
-- `ga.json` —— 清单：标题、时长、调色板、语言目录。
-- `game/rules.js` —— 六站规则、三档难度、风险线与判分。每站一行：三张票、押上的钱、结算方式和记住的误解。
-- `game/main.js` —— 只画规则给出的观测，并把点击转给内核。
-- `game/scene.js` —— 手绘街景的云影、灯光与盖章火花（canvas）。
-- `game/i18n/` —— `zh-CN.json` 提供标题、副标题与路标；`character.zh-CN.json` 提供阿知的台词。
-- `agents/informed.mjs` —— 自带智能体；`requirements.json` —— 可复核的状态断言。
-- `design/` —— `domain.md`（知识边界）、`rules.md`（规则与判分）、`knowledge.json`（能力清单）、`levels.json`、`art.md`、`palette.json`。
-
-## 状态
-
-自动检查的结果与命令写在 `RUN.md`。规则套件、状态机、渲染、可读性、动效等自动检查已通过；`ga trust` 已签署（`agents/informed.mjs` 只读委托单上公开的字段，mastery 在 64 个留出种子上 100% 通关）。规格评审、独立试玩与首屏评审的结论与具体构建指纹绑定，文案一改就失效，需要随构建重做，所以平台上的整体结论仍是未通过。项目只交付一个完整包，不使用 `overrides/` 或 `supplements/`。
-
-## 模型边界
-
-不模拟真实交易费用、税务、保证金档位、行权交割或链上交互；钱包一站是本地情景，不接收真实地址、私钥或助记词。资料入口：[投资入门指南](https://github.com/xuchonglang/investing-for-beginners)、[Investopedia](https://www.investopedia.com/)。本项目使用原创关卡，仅保留原资料链接。
-
-## 更新
-
-0.2.0：六站委托重做为一屏一决策，票据式操作、盖章回执、钱袋风险线与三档难度；桌面排版按 1920×1080 重排（正文 ≥18px）；阿知台词改由 `game/i18n/character.zh-CN.json` 提供；每站证据面板给出一个公开延伸阅读链接；杠杆保证金下限统一为 $1,000（各档现金都在 $6,000 以上，这个下限实际不会触发）；开场目标行按三条过关条件写全（盖章、得分、钱袋风险线）；最近五局的得分列跟随委托得分（`good`/`target`）；第 3 站估值表的“每股赚”改为“每股盈利（EPS）”；窄于 1600px 或矮于 900px 的窗口里，开场卡改为在窗口内居中，标题不再被裁到屏幕外。
+公司、行情和任务均为虚构教学情景。游戏不提供投资建议，不连接真实资金或钱包。保留[投资入门指南](https://github.com/xuchonglang/investing-for-beginners)与 [Investopedia](https://www.investopedia.com/) 供延伸阅读，未导入原文或插图。

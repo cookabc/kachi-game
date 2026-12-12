@@ -1,36 +1,21 @@
-# Kachi 交易街
+# Kachi 交易街 · 0.3.0
 
-在 Game-Anything 工作区根目录运行：
+揣上 $10,000 虚拟资金，跟阿知走六站。选难度，点「走，逛交易街！」，每站挑一张票。所有公司和行情均为虚构。
 
-```sh
-npm run dev
-```
+## 打开游戏
 
-也可直接运行 `node harness/cli/ga.mjs serve games/kachi-investor`。打开命令打印的本地地址。种子参数示例：`?seed=1042`。
+- 单文件版直接双击 `kachi-investor.html`。启动和游玩无需联网，延伸阅读链接需要网络。
+- 静态包在解压后的 `kachi-investor` 目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，打开 `http://127.0.0.1:8000/game/index.html`。这个目录版依赖 HTTP 加载本地清单。
+- 在完整的 Game-Anything 仓库里，运行 `npm ci` 和 `npm run dev`，打开终端给出的地址。
 
-玩法：开始后逐站查看委托条件和右侧证据，点击一项交易操作，再查看资金变动、条件完成情况及规则明细。六站走完后按三件事判定：盖章站数、得分门槛、钱袋是否守住风险线。新手档 3 站 / 45 分 / 风险线 $6,000，标准档 6 站 / 70 分 / $7,000，严格档 6 站 / 85 分 / $7,500。每站的章要求该站三张检查单全过。收益和得分分开计算。
+## 过关
 
-键盘：Tab 切换控件，Enter / 空格操作，Esc 暂停或继续。手机使用触屏；小屏允许页面纵向滚动。暂停菜单可以输入情景编号并重新开局。结算页可重玩原情景、切换情景或展开六站复盘。最近五局由 Game-Anything 内核保存在当前浏览器本地。
+新手档要盖 3 枚章、拿到 45 分、守住 $6,000。标准档要 6 枚章、70 分、守住 $7,000。严格档要 6 枚章、85 分、守住 $7,500，现金与单股要求也更严。每站三项条件都满足才盖章，六枚章就是 100 分。盈亏和得分各算各的。钱袋跌破风险线会提前结束。
 
-此包使用系统中文字体和本地素材，不依赖远程字体或真实交易服务。需要通过 HTTP 服务器打开，因为页面会读取同包 ga.json；直接双击 file:// 不受支持。
+点击或轻触操作。键盘可用 Tab 选择，Enter 或空格确认，Esc 暂停、继续或关闭当前弹窗。点击阿知的气泡看提示，点目标栏看进度。上方路牌可以看各站提示或复盘已经走过的站。每次试算都从当时的资金出发，不会影响本局。
 
-本地完整规则测试：`npm run test:kachi`（20 项）。自动检查（打开、确定性、可读性、i18n、交互、动效、美术密排、复盘、难度、平衡、规则决定胜负）已全部通过；整体结论仍未通过：规格评审、新手上手试玩与首屏评审的结论都与具体构建指纹绑定，本轮改了开场文案后旧结论失效，需要重做。下列四条命令对应的就是这些仍需外部评审的项：
+结算时可以点任意一站比较三张票，也可以换情景、重玩或返回开场。暂停菜单能输入情景编号。相同编号和难度重现相同的市场变化。浏览器允许时本地保存最近五局与音效偏好。旧版记录未保存难度和编号，不能直接重玩。
 
-```sh
-node harness/cli/ga.mjs session review games/kachi-investor --host manual   # R1–R11 的评审结论
-npx ga session blind games/kachi-investor --host manual                     # 新手上手试玩
-node harness/cli/ga.mjs verify games/kachi-investor --only firstlook        # 独立首屏评审
-node harness/cli/ga.mjs trust games/kachi-investor                          # 审阅 agents/informed.mjs 后签署
-```
+## 工程检查
 
-上面四条命令要在完整的 Game-Anything 仓库里运行；独立导出包不含 `harness/`，按文末的静态服务方式打开即可游玩。
-
-盲测包由 `ga session blind --out` 生成，包内 `ga.json` 只写 id、version 和 entry；游戏启动要读 `env` 声明，所以打包后先把本包的 `env` 块补进盲测包，再用静态服务试一局确认能开局：
-
-```sh
-node -e "const fs=require('fs');const p='/var/tmp/kachi-blind-pack/ga.json';const r=JSON.parse(fs.readFileSync('games/kachi-investor/ga.json'));const b=JSON.parse(fs.readFileSync(p));b.env=r.env;fs.writeFileSync(p,JSON.stringify(b,null,2))"
-```
-
-人类试玩意见与自动测试分开记录。
-
-独立导出包无需安装 Node 依赖。在解压后的 `kachi-investor` 目录启动任意静态 HTTP 服务，例如 `python3 -m http.server 8000 --bind 127.0.0.1`，再打开 `http://127.0.0.1:8000/game/index.html`。
+完整仓库中运行 `npm run test:kachi`、`npm run build`、`npm run test:browser`。平台检查命令为 `node harness/cli/ga.mjs verify games/kachi-investor`。独立试玩、首屏和规格评审需要与当前构建匹配的外部证据。自动测试不能代替这些评审。
