@@ -417,3 +417,24 @@ html[data-fast="1"] * { animation:none!important; transition:none!important }
 .ticket-note,.total,.ready-goal p,#mission { word-break:normal }
 .ticket-note { text-wrap:balance }
 .ticket-note span { display:inline-block; max-width:100% }
+
+/* Leave room for a two-line receipt and the entire risk reminder on phones.
+   Keep the sheet content and controls in the document flow for larger type. */
+@media(max-width:600px) and (max-height:880px) {
+  body:not(.ended) .sheet { padding-block:9px }
+  body:not(.ended) .speech { padding-block:3px; line-height:1.2 }
+  body:not(.ended) .owl { width:56px }
+  .brief-sheet :is(td,th,.datum) { padding-block:1px }
+  .receipt { margin-bottom:4px; padding-bottom:3px; line-height:1.2 }
+  .tickets { gap:8px }
+  .ticket { padding-block:3px; line-height:1.2 }
+  body:not(.ended) #mission { padding-block:4px; line-height:1.2 }
+}
+@media(max-width:600px) and (max-height:830px) {
+  body:not(.ended) .street { gap:5px }
+  body:not(.ended) .speech, .receipt, .requirement, .evidence, .ticket-note,
+  body:not(.ended) #mission { font-size:16px }
+  .ticket-head { font-size:18px }
+  .brief-sheet h2 { font-size:21px; margin-block:0 4px }
+  body:not(.ended) .owl { width:50px }
+}
