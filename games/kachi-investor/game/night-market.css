@@ -101,7 +101,16 @@ html:not([data-ga-state]) #night-quick,html[data-ga-state=ready] #night-quick,
   .night-counter { padding:16px 10px 8px }
   #night-market #night-note,.night-actions { margin-top:8px }
 }
+.full-house #night-honour::before,.full-house #night-honour::after {
+  content:"✦"; color:#edac37; display:inline-block; margin:0 10px;
+  font-size:22px; text-shadow:0 1px 0 #91511d;
+}
 @media (prefers-reduced-motion:no-preference) {
+  .full-house #night-honour::before,.full-house #night-honour::after { animation:night-star .65s .12s ease-out both }
+  @keyframes night-star {
+    from { transform:scale(0) rotate(-90deg) }
+    62% { transform:scale(1.5) rotate(25deg) }
+  }
   #night-lamps .lit .night-lantern { animation:night-swing .75s ease-out }
   #night-win:not([hidden]) { animation:night-arrival .32s ease-out }
   @keyframes night-swing { from { transform:rotate(-28deg) } 45% { transform:rotate(19deg) } 75% { transform:rotate(-7deg) } }

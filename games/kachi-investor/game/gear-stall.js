@@ -21,7 +21,7 @@ export function gearTrial({ margin, minimum, dip }, level, rules) {
       : '满载到站！比清算线高 ' + money(low.equity - low.required);
   const hint = walk.liquidated ? '降挡试试，让低谷权益高过清算线。'
     : missing > 0 ? '加一挡，看看仓位够不够。' : '';
-  const receipt = ok ? `${level} 倍挡载了 ${money(walk.notional)}，跌 ${dip}% 后权益 ${money(low.equity)}，高过清算线 ${money(low.required)}！` : '';
+  const receipt = ok ? `${level} 倍挡 · 仓位 ${money(walk.notional)}。跌 ${dip}% 后，权益 ${money(low.equity)}，清算线 ${money(low.required)}，还多 ${money(low.equity - low.required)}！` : '';
   return { walk, low, ok, result, hint, receipt };
 }
 
@@ -136,7 +136,10 @@ export function gearStall(host, seed, report) {
     host.dataset.gearState = walk.liquidated ? 'halt' : ok ? 'pass' : 'short';
     result.textContent = !ready ? '阿知上车啦！调挡试跑一圈。' : trial.result;
     ride(walk, ready);
-    report({ ready, ok, hint: ready ? hint : '拖动滑杆或按 ＋，试试不同挡位。', receipt });
+    const tip = !ready ? '拖动滑杆或按 ＋，试试不同挡位。'
+      : ok ? '载够了，也过了低谷！交单吧。'
+        : walk.liquidated ? '挡位太高了，往左调一调。' : '还装得下，往右调一调。';
+    report({ ready, ok, hint, tip, receipt });
   }
   for (const button of buttons) button.addEventListener('click', () => {
     slider.valueAsNumber += Number(button.dataset.gearStep);

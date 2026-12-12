@@ -37,12 +37,13 @@ export function priceFeedback({ shops, tags }, slots) {
     const hint = tags.includes(null) ? '亏钱的店不算倍数，挂「亏损」签。' : '股价一样？瞧瞧每股赚了多少。';
     return { ready: false, ok: false, hint, receipt: '' };
   }
+  const tip = '三家都挂好啦，来验一验！';
   const wrong = shops.find((shop, i) => multiple(shop) !== tags[slots[i]]);
   if (wrong) {
     const hint = wrong.earning < 0
       ? `${wrong.name}每股亏 $${-wrong.earning}，市盈率不适用，找找亏损签。`
       : `再瞧瞧${wrong.name}，$${wrong.price} 除以 $${wrong.earning} 是几倍？`;
-    return { ready: true, ok: false, hint, receipt: '' };
+    return { ready: true, ok: false, hint, tip, receipt: '' };
   }
   const loss = shops.find(shop => shop.earning < 0);
   const [a, b] = shops.filter(shop =>
@@ -50,7 +51,7 @@ export function priceFeedback({ shops, tags }, slots) {
   const receipt = loss
     ? `${a.name} ${label(multiple(a))}，${b.name} ${label(multiple(b))}。${loss.name}亏损，市盈率不适用。`
     : `同是 $${a.price} 一股，${a.name}每股赚 $${a.earning} 是 ${label(multiple(a))}，${b.name}赚 $${b.earning} 是 ${label(multiple(b))}。`;
-  return { ready: true, ok: true, hint: '', receipt };
+  return { ready: true, ok: true, hint: '', tip, receipt };
 }
 
 const bakery = `

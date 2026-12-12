@@ -31,7 +31,9 @@ test('one gear fits each night order, with lighter and heavier mistakes to explo
     const pass = matches[0];
     assert.ok(pass.walk.notional >= order.minimum);
     assert.ok(pass.low.equity > pass.low.required);
-    assert.ok(pass.receipt.length <= 50);
+    assert.ok(pass.receipt.length <= 70);
+    assert.ok(pass.receipt.includes('清算线 ' + rules.money(pass.low.required) + '，还多 ' +
+      rules.money(pass.low.equity - pass.low.required)));
     for (const amount of [pass.walk.notional, pass.low.equity, pass.low.required]) {
       assert.ok(pass.receipt.includes(rules.money(amount)));
     }

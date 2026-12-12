@@ -6,9 +6,9 @@ import { nextSeed } from './letters.js';
 import { receiptSound } from './sound.js';
 
 const stalls = [
-  { title: '分金币', mount: coinStall, tip: '再数数，现金袋里留够了吗？', cheer: '叮！每枚金币都找到了家。' },
-  { title: '挂价签', mount: priceStall, tip: '三家都挂好啦，来验一验！', cheer: '开张啦！三家小店都挂上了牌。' },
-  { title: '调车挡', mount: gearStall, tip: '选好挡位，就把单子交给阿知。', cheer: '呼——小车稳稳滑回站台！' },
+  { title: '分金币', mount: coinStall, cheer: '叮！每枚金币都找到了家。' },
+  { title: '挂价签', mount: priceStall, cheer: '开张啦！三家小店都挂上了牌。' },
+  { title: '调车挡', mount: gearStall, cheer: '呼——小车稳稳滑回站台！' },
 ];
 const key = 'kachi:night:v1';
 const $ = id => document.getElementById(id);
@@ -85,10 +85,10 @@ export function nightMarket(currentStop) {
     });
   }
 
-  function update({ ready, hint: tip }) {
+  function update({ ready, hint: feedback, tip }) {
     send.disabled = !ready;
     hint.classList.remove('down');
-    hint.textContent = ready ? stalls[selected].tip : tip;
+    hint.textContent = tip || feedback;
   }
 
   function clear(i) {
@@ -103,6 +103,7 @@ export function nightMarket(currentStop) {
     selected = i;
     lights();
     const done = !!night.bills[i];
+    win.classList.toggle('full-house', done && next() < 0);
     work.hidden = reset.hidden = done;
     work.setAttribute('aria-label', stalls[i].title);
     win.hidden = !done;
@@ -112,10 +113,10 @@ export function nightMarket(currentStop) {
     if (done) {
       const all = next() < 0;
       const title = all ? '夜市掌灯人' : stalls[i].title + ' · 点亮了！';
-      const cheer = all ? (night.missed ? '三盏都亮了！下晚来试试一把过？' : '一把过！三张委托全都一次搞定。') : stalls[i].cheer;
+      const cheer = all ? (night.missed ? '三盏都亮了！下一晚试试一把过？' : '一把过！三张委托全都一次搞定。') : stalls[i].cheer;
       win.innerHTML = `<div class="night-parade" aria-hidden="true">
         ${lantern}<span class="owl" data-mood="${all ? 'win' : 'gift'}">${azhi()}</span>${lantern}</div>
-        <h3>${title}</h3><p>${cheer}</p><p class="night-bill"></p>`;
+        <h3 id="night-honour">${title}</h3><p>${cheer}</p><p class="night-bill"></p>`;
       win.querySelector('.night-bill').textContent = night.bills[i];
       send.textContent = all ? '再逛一晚 · 换新题 →' : '去' + stalls[next()].title + ' →';
       send.disabled = false;
@@ -145,13 +146,13 @@ export function nightMarket(currentStop) {
       save();
       return select(0);
     }
-    const { ready, ok, hint: tip, receipt } = drafts.get(selected).status;
+    const { ready, ok, hint: feedback, receipt } = drafts.get(selected).status;
     if (!ready) return;
     if (!ok) {
       night.missed = true;
       save();
       hint.classList.add('down');
-      hint.textContent = tip;
+      hint.textContent = feedback;
       receiptSound({ points: 0, maxPoints: 1 });
       hint.scrollIntoView({ block: 'nearest' });
       return;

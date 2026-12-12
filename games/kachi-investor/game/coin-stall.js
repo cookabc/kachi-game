@@ -40,7 +40,11 @@ export function coinResult(order, broad, stock) {
   else if (kind === 'times' && broad !== times * stock) hint = `单股每装 1 枚，宽基就得装 ${times} 枚哦。`;
   else if (kind === 'gap' && broad !== stock + gap) hint = `两袋要相差 ${gap} 枚，宽基拿大头。`;
   else if (kind === 'equal' && broad !== stock) hint = '两袋要一样重，从多的那袋挪一枚试试。';
-  return { ready, ok: !hint, hint, receipt: hint ? '' : `现金留了 ${cash} 枚，宽基 ${broad} 枚、单股 ${stock} 枚，刚刚好！` };
+  const tip = !ready ? hint : !hint ? '三袋刚刚好，交给阿知吧！'
+    : left > cash ? `还能从现金袋分出 ${left - cash} 枚。`
+      : left < cash ? `退回 ${cash - left} 枚，零钱就够啦。`
+        : '零钱正好！再瞧瞧两边怎么分。';
+  return { ready, ok: !hint, hint, tip, receipt: hint ? '' : `现金留了 ${cash} 枚，宽基 ${broad} 枚、单股 ${stock} 枚，刚刚好！` };
 }
 
 // Coins stack behind the folded lip. The square hole and milled edges stay
