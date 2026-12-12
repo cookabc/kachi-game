@@ -390,7 +390,11 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     }
   }
 
-  const clock = () => window.GAPlayTime?.() ?? performance.now();
+  // The kernel may be ready at a different point in page load on each run.
+  // Start the street at the same point in its cycle, including on replay.
+  const playTime = () => window.GAPlayTime?.() ?? performance.now();
+  let origin = playTime();
+  const clock = () => Math.max(0, playTime() - origin);
   let lastPaint = -1;
   function paint() {
     if (!width || !height) fit();
@@ -448,9 +452,16 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
 
   return {
     point,
+    reset() {
+      origin = playTime();
+      burstAt = -1e4;
+      laneDirty = true;
+      lastPaint = -1;
+    },
     setStation(next) {
       // rules.js loads before this module, and main.js checks the two tables agree.
       station = RULES.clampStop(next);
+      laneDirty = true;
       lastPaint = -1;
     },
     stamp() {

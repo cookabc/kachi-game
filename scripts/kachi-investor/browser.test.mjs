@@ -51,10 +51,16 @@ async function walk(width, height) {
     assert.equal(args.observation.index, i);
     assert.equal(await page.locator('.evidence').isVisible(), true);
     assert.equal(await page.locator('#speech').isVisible(), true);
+    if (i === 3) {
+      const options = await page.locator('.ticket').allTextContents();
+      assert.equal(options.filter(t => t.includes('权利金/股')).length, 2);
+      assert.doesNotMatch(await page.textContent('#commission'), /到期回本价|买 1 张/);
+    }
     if (i === 4) {
       const before = await snapshot(page);
       await tap('[data-compare="3"]');
       assert.equal(await page.locator('.alternative').count(), 3);
+      assert.match(await page.textContent('.alternative.picked'), /回本价.*试算.*本局到期/);
       await capture('compare');
       await tap('#compare-close');
       assert.deepEqual(await snapshot(page), before);
@@ -64,6 +70,13 @@ async function walk(width, height) {
   await capture('end');
   assert.equal((await snapshot(page)).score, 100);
   assert.equal(await page.locator('.stop.done').count(), 6);
+  assert.equal(await page.textContent('.seal'), '过关');
+  if (width === 390) {
+    assert.ok(await page.locator('#mission').evaluate(e => e.getBoundingClientRect().bottom <= innerHeight));
+    await tap('#mission');
+    assert.match(await page.textContent('#compare-body'), /风险线/);
+    await tap('#compare-close');
+  }
   await tap('[data-compare="5"]');
   await page.keyboard.press('Escape');
   if (width === 1024) {
@@ -76,6 +89,64 @@ async function walk(width, height) {
   assert.equal((await snapshot(page)).seed, 1043);
   console.log(width, height, 'six decisions, comparison, win, replay');
   await page.close();
+}
+
+// A replay must not inherit the last receipt's sparks or the page's age.
+// Compare the street canvas, independently of foreground CSS or history text.
+async function streetReplay() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const epoch = Date.UTC(2026, 0, 1);
+  await page.clock.install({ time: epoch });
+  await page.clock.pauseAt(epoch + 60_000);
+  await page.goto(url);
+  await page.waitForFunction(() => !!window.__GA__, null, { polling: 50, timeout: 5000 });
+  await page.clock.runFor(320);
+  await page.evaluate(() => document.querySelector('[data-ga-ui="start"]').click());
+  const render = async () => {
+    await page.evaluate(() => window.__GA__.reset(1042));
+    await page.clock.runFor(160);
+    await page.evaluate(() => window.__GA__.step('allocate-balanced'));
+    await page.clock.runFor(1008);
+    return page.evaluate(() => {
+      const plate = document.querySelector('#plate');
+      const pixels = plate.getContext('2d').getImageData(0, 0, plate.width, plate.height).data;
+      const saved = window.previousStreet;
+      window.previousStreet = pixels;
+      return saved ? pixels.every((v, i) => v === saved[i]) : false;
+    });
+  };
+  await render();
+  await page.clock.runFor(528);
+  await page.evaluate(() => window.__GA__.step('order-limit'));
+  await page.clock.runFor(64);
+  assert.ok(await render(), 'second stop must match after a replay during a stamp');
+  await page.close();
+  console.log('replay resets the street clock and clears active stamp effects');
+}
+
+async function walletLoss() {
+  const page = await open(390, 844);
+  await page.tap(start);
+  for (let i = 0; i < 5; i++) {
+    const args = await page.evaluate(() => ({observation: window.__GA__.env.observe(), legal: window.__GA__.legalActions()}));
+    await page.tap(action(act(args)));
+  }
+  await page.tap(action('wallet-send'));
+  assert.equal((await snapshot(page)).cash, 0);
+  assert.equal(await page.textContent('.seal'), '止步');
+  assert.match(await page.textContent('#commission h2'), /钱袋空了/);
+  assert.match(await page.textContent('[data-ga-cause]'), /网络 A.*全损/);
+  assert.ok(await page.locator('#mission').evaluate(e => e.getBoundingClientRect().bottom <= innerHeight));
+  await page.waitForTimeout(650);
+  await page.screenshot({path: shots + '/390x844-wallet-loss.png'});
+  await page.tap('.speech');
+  assert.match(await page.textContent('#compare-title'), /第 6 站/);
+  await page.tap('#compare-close');
+  await page.tap('#retry-same');
+  assert.equal((await snapshot(page)).cash, 1000000);
+  assert.equal(await page.locator('.seal').count(), 0);
+  await page.close();
+  console.log('mobile wallet loss, risk line, last stop and retry');
 }
 
 // Measure samples from the real browser output bus in a fresh context. The
@@ -103,17 +174,21 @@ async function audio() {
   const peak = () => page.evaluate(() => window.readPeak());
   await page.click('#sound');
   await page.waitForFunction(() => window.readPeak?.() > 0.01);
-  await page.waitForTimeout(550);
-  assert.equal(await peak(), 0);
+  // A Web Audio buffer can outlive a fixed wall-clock sleep on a busy host.
+  const silent = () => page.waitForFunction(() => window.readPeak() === 0, null, {timeout: 1800});
+  await silent();
   await page.click(action('allocate-balanced'));
   await page.waitForFunction(() => window.readPeak() > 0.01);
   const level = await peak();
   assert.ok(level > 0 && level < 1);
   await page.click('#sound');
-  await page.waitForTimeout(350);
+  await silent();
   await page.click(action('order-market'));
-  await page.waitForTimeout(100);
-  assert.equal(await peak(), 0);
+  // Check the full cue window, including the delayed second note.
+  for (let i = 0; i < 5; i++) {
+    await page.waitForTimeout(80);
+    assert.equal(await peak(), 0);
+  }
   console.log('audio on, stamp peak', level.toFixed(3), 'muted ticket silent');
   await page.close();
 }
@@ -163,6 +238,14 @@ async function keyboard() {
       await press('Enter');
     }
     assert.equal((await snapshot(page)).outcome, 'lost');
+    if (!n) {
+      assert.equal(await page.textContent('.seal'), '缺章');
+      assert.equal(await page.locator('.seal').evaluate(el => el.getAnimations().length), 0);
+      await page.click('.speech');
+      assert.match(await page.textContent('#compare-title'), /第 1 站/);
+      await press('Escape');
+      await page.focus('#retry-same');
+    }
     if (n < 5) await press('Enter');
   }
   const list = page.locator('[data-ga-history] li');
@@ -188,6 +271,8 @@ async function keyboard() {
 
 try {
   for (const size of [[1280,800],[390,844],[320,568],[844,390],[1024,768],[1280,720],[1920,1080],[768,1024]]) await walk(...size);
+  await streetReplay();
+  await walletLoss();
   await keyboard();
   await audio();
   assert.deepEqual(issues, []);
