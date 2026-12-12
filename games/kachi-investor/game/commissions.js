@@ -92,7 +92,7 @@ export const stops = [
       ? `回本价 ${money(r.payoff.breakEven)}。按 ${money(s.trialPrice)} 试算，兑 ${money(r.trial.value)}，扣 ${money(r.trial.cost)}，净变化 ${signed(r.trial.pnl)}。本局到期 ${money(s.expiry)}，兑得 ${money(r.payoff.value)}，也要扣票钱。`
       : '',
     reason: (r, s) => !r.payoff.cost ? '没买票，没花钱，这站也没盖章。'
-      : `回本要 ${money(r.payoff.breakEven)}，试算 ${signed(r.trial.pnl)}。本局到期 ${money(s.expiry)}。`,
+      : `按 ${money(s.trialPrice)} 试算 ${signed(r.trial.pnl)}\n回本价 ${money(r.payoff.breakEven)} · 到期价 ${money(s.expiry)}`,
   },
   {
     place: '杠杆站台', title: '过山车，坐哪排？',
@@ -120,7 +120,7 @@ export const stops = [
     place: '数字金库', title: '谁在敲你的钱包？',
     source: ['私钥', 'p/private-key'],
     ask: (s) => s.walletCase === 'secret' ? '陌生网页让你交出助记词领奖。你怎么回？'
-      : '同一种币，收款方只支持网络 B。核对好网络，先小额试转。',
+      : '收款方只支持网络\u00a0B。先核对网络，再小额试转。',
     facts: (s, cash) => s.walletCase === 'secret'
       ? row('热钱包余额', money(R.HOT_WALLET)) + '<p>「填入 12 个单词，马上领取大奖！」</p>'
       : row('当前网络', '网络 A') + row('收款网络', '网络 B') + row('钱包余额', money(cash)),

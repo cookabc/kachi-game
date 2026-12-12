@@ -84,7 +84,7 @@ meter::-webkit-meter-optimum-value { background:var(--teal) }
 .pocket:nth-child(3) b::before { background:var(--gold); border-color:#a06b2a }
 .receipt { border-bottom:2px dashed #ae9066; padding-bottom:9px; margin-bottom:13px; color:var(--ink) }
 .receipt>div { justify-content:space-between; flex-wrap:wrap; gap:0 8px; font-weight:700 }
-.receipt p { margin:4px 0; color:var(--muted) }
+.receipt p { margin:4px 0; color:var(--muted); white-space:pre-line }
 .receipt strong,.receipt b { font-size:20px }
 .compare-link { border:1px solid var(--edge); border-radius:9px; padding:4px 12px; background:#ffe8ae }
 .guide { grid-area:guide; display:flex; align-items:center; align-self:end; justify-content:center; gap:8px; pointer-events:none; min-width:0 }
@@ -185,7 +185,7 @@ html[data-ga-state="ready"] .street::before { background:linear-gradient(110deg,
 .alternative { padding:12px; border-top:var(--seam); margin-top:12px }
 .alternative.picked { background:#fae7b0; border:2px solid var(--edge); border-radius:12px }
 .alternative h3,.alternative p { margin:0 }
-.alternative p { margin-top:4px }
+.alternative p { margin-top:4px; white-space:pre-line }
 .alternative .math { border-top:var(--seam); margin-top:8px; padding-top:6px }
 .boot-error { position:fixed; inset:20px 20px auto; background:var(--paper); color:var(--red); padding:1em; z-index:9 }
 @media(min-width:1500px) and (min-height:900px) {

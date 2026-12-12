@@ -56,7 +56,12 @@ async function walk(width, height) {
       assert.equal(options.filter(t => t.includes('权利金/股')).length, 2);
       assert.doesNotMatch(await page.textContent('#commission'), /到期回本价|买 1 张/);
     }
+    if (i === 5) assert.match(await page.textContent('.requirement'), /网络\u00a0B/);
     if (i === 4) {
+      const receipt = await page.textContent('.receipt');
+      assert.match(receipt, /按 \$102\.75 试算 \+\$25/);
+      assert.match(receipt, /回本价 \$102\.50 · 到期价 \$108/);
+      assert.match(receipt, /资金变动 \+\$550/);
       const before = await snapshot(page);
       await tap('[data-compare="3"]');
       assert.equal(await page.locator('.alternative').count(), 3);
