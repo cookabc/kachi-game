@@ -113,6 +113,12 @@
     // intrinsic value at the trial price, but only one recovers its premium.
     // Draw after the original quotes to preserve the other five stations.
     var second = pick([[9900, 350], [10150, 250], [10100, 150], [10050, 350]]);
+    // In practice, vary only one term and keep the arithmetic in whole
+    // dollars. Other tiers require comparing both terms of each offer.
+    if (tier.id === 'practice') {
+      spec.optionPremium = 300;
+      second = [10200, 300];
+    }
     spec.secondStrike = second[0];
     spec.secondPremium = second[1];
     spec.trialPrice = (STRIKE + spec.optionPremium + spec.secondStrike + spec.secondPremium) / 2;

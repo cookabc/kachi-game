@@ -463,6 +463,10 @@ test('K4: trial profit decides the stamp independently of expiry, price and tick
       const calls = R.actions(s).filter(a => !a.idle);
       assert.equal(calls.length, 2);
       const o = R.env.observe(s);
+      if (tier.id === 'practice') {
+        assert.equal(calls[0].premium, calls[1].premium);
+        assert.ok([o.trialPrice, ...calls.flatMap(a => [a.premium, a.strike])].every(n => n % 100 === 0));
+      }
       const correct = calls.filter(a => o.trialPrice > a.strike + a.premium);
       assert.equal(correct.length, 1);
       const win = correct[0];
