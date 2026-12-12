@@ -1,5 +1,5 @@
 // Original, optional Web Audio cues. No audio context exists before player input.
-let context, master, current, paper;
+let context, master, current, paper, startedAt;
 let enabled = false;
 const key = 'kachi:sound';
 try { enabled = localStorage.getItem(key) === 'on'; } catch {}
@@ -9,8 +9,13 @@ try { enabled = localStorage.getItem(key) === 'on'; } catch {}
 function hush() {
   if (!current) return;
   const now = context.currentTime;
-  current.gain.setValueAtTime(1, now);
-  current.gain.linearRampToValueAtTime(0, now + 0.008);
+  // A burst of inputs can land in one audio quantum. Cancel an unplayed
+  // cue outright so its attack never stacks with the winning input.
+  if (now === startedAt) current.gain.setValueAtTime(0, now);
+  else {
+    current.gain.setValueAtTime(1, now);
+    current.gain.linearRampToValueAtTime(0, now + 0.008);
+  }
   current = null;
 }
 
@@ -36,7 +41,7 @@ function play(cue) {
   if (!enabled || !window.AudioContext) return;
   try {
     if (!context || context.state === 'closed') {
-      context = new AudioContext();
+      context = new AudioContext({ latencyHint: 'interactive' });
       master = context.createGain();
       master.gain.value = 0.09;
       master.connect(context.destination);
@@ -46,6 +51,7 @@ function play(cue) {
     current = context.createGain();
     current.connect(master);
     const start = context.currentTime;
+    startedAt = start;
 
     function strike(voice, delay, length, level, attack = 0.005) {
       const at = start + delay;
@@ -57,10 +63,10 @@ function play(cue) {
       voice.start(at);
       voice.stop(at + length);
     }
-    function rustle(delay, level) {
+    function rustle(delay, level, attack = 0.012) {
       const source = context.createBufferSource();
       source.buffer = paper;
-      strike(source, delay, paper.duration, level, 0.012);
+      strike(source, delay, paper.duration, level, attack);
     }
     function note(delay, pitch, length, level, endPitch = pitch) {
       const voice = context.createOscillator();
@@ -75,6 +81,11 @@ function play(cue) {
       note(delay, 225, 0.14, 0.88, 105);
       note(delay, 492, 0.08, 0.31, 320);
     }
+    function coin(delay, pitch, level) {
+      // Two inharmonic, quickly damped partials give the rim a metallic ring.
+      note(delay, pitch, 0.19, level);
+      note(delay, pitch * 2.38, 0.083, level * 0.39);
+    }
 
     if (cue === 'on') {
       note(0, 660, 0.18, 0.70);
@@ -85,8 +96,38 @@ function play(cue) {
       note(0.36, 523, 0.32, 0.74);
       note(0.48, 659, 0.34, 0.72);
       note(0.60, 784, 0.40, 0.66);
-      note(0.78, 1047, 0.56, 0.53);
-      note(0.78, 523, 0.55, 0.36);
+      // The envelope unfolds just before the final chord.
+      rustle(0.72, 0.78, 0.032);
+      rustle(0.78, 0.51);
+      note(0.81, 1047, 0.53, 0.49);
+      note(0.81, 659, 0.49, 0.23);
+      note(0.81, 523, 0.52, 0.32);
+    } else if (cue === 'brake') {
+      // A slipping pulley accelerates until the wooden catch hits at 350 ms.
+      rustle(0, 0.67);
+      const wheel = context.createOscillator();
+      wheel.frequency.setValueAtTime(730, start);
+      wheel.frequency.exponentialRampToValueAtTime(205, start + 0.32);
+      strike(wheel, 0, 0.35, 0.36, 0.16);
+      for (const t of [0.078, 0.17, 0.24, 0.29, 0.325]) note(t, 470, 0.036, 0.22, 375);
+      rustle(0.35, 0.74, 0.005);
+      note(0.35, 224, 0.20, 0.78, 138);
+      note(0.35, 495, 0.10, 0.30, 411);
+    } else if (cue === 'empty') {
+      rustle(0, 0.58);
+      coin(0.02, 1568, 0.33);
+      coin(0.11, 1319, 0.35);
+      coin(0.18, 1047, 0.32);
+      coin(0.24, 880, 0.28);
+      coin(0.42, 698, 0.51);
+      coin(0.50, 698, 0.19);
+      stamp(0.64);
+      note(0.69, 262, 0.44, 0.60, 247);
+    } else if (cue === 'gift') {
+      rustle(0, 0.48);
+      note(0.02, 784, 0.25, 0.55);
+      note(0.115, 988, 0.26, 0.55);
+      note(0.21, 1319, 0.45, 0.45);
     } else if (cue === 'lost') {
       rustle(0, 0.50);
       note(0.05, 392, 0.21, 0.58, 349);
@@ -119,6 +160,8 @@ export function setupSound(button) {
   });
 }
 
-export function receiptSound(result, outcome) {
+export function receiptSound(result, outcome, mood) {
+  if (mood === 'win') return play('won');
+  if (mood === 'empty' || mood === 'gift' || (mood === 'brake' && !outcome)) return play(mood);
   play(outcome || (result.points === result.maxPoints ? 'sealed' : 'missed'));
 }
