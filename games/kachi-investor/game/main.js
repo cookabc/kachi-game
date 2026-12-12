@@ -2,6 +2,7 @@ import { createRuntime } from './env-runtime.mjs';
 import { createStreet } from './scene.js';
 import { stops, notes, pockets } from './commissions.js';
 import { senderFor, nextSeed } from './letters.js';
+import { mountRide } from './coaster.js';
 import { postOffice } from './post-office.js';
 import { postage } from './postage.js';
 import { setupSound, receiptSound } from './sound.js';
@@ -71,7 +72,7 @@ function receipt(s) {
     <div><strong>第 ${i + 1} 站 · ${verdict(r)}</strong><span>${r.points}/${r.maxPoints} 分</span></div>
     <p>${stops[i].reason(r, s.spec)}</p>
     <div><span>资金变动 ${change(r.delta)}</span>
-    <button class="compare-link" data-compare="${i}" type="button">换张票看 ↗</button></div>
+    <button class="compare-link" data-compare="${i}" type="button">${i === R.LEVERAGE ? lines.ride.watch : '换张票看'} ↗</button></div>
   </div>`;
 }
 
@@ -117,7 +118,14 @@ function ending(s) {
     ${won ? confetti() : ''}`;
 }
 
+let disposeRide;
+function clearRide() {
+  disposeRide?.();
+  disposeRide = null;
+}
+
 function showNote(title, body) {
+  clearRide();
   $('compare-title').textContent = title;
   $('compare-body').innerHTML = body;
   $('compare').showModal();
@@ -155,7 +163,8 @@ function compare(index) {
       <p><b>${success(r) ? '✓ 盖章' : '× 未盖章'} · ${r.points}/${r.maxPoints} 分</b>　${change(r.delta)}</p>
       ${r.after < K.S.spec.floor ? '<strong class="down">这张票会跌破风险线</strong>' : ''}
     </section>`).join('');
-  showNote(`第 ${index + 1} 站 · 换张票会怎样？`, body);
+  showNote(index === R.LEVERAGE ? lines.ride.title : `第 ${index + 1} 站 · 换张票会怎样？`, body);
+  if (index === R.LEVERAGE) disposeRide = mountRide($('compare-body'), results, lines.ride);
 }
 
 function speech(s) {
@@ -193,6 +202,10 @@ function publishLife() {
 
 function render(event) {
   const s = R.describe(K.S);
+  if ($('compare').open) {
+    clearRide();
+    $('compare').close();
+  }
   seed = K.S.seed;
   if (event !== 'step') $('next-seed').value = String(seed);
   const ended = Boolean(s.outcome);
@@ -281,6 +294,9 @@ function resetEpisode(newSeed, nextTier = tier) {
 
 function bindControls() {
   setupSound($('sound'));
+  $('compare').addEventListener('close', () => {
+    if (!$('compare').open) clearRide();
+  });
   window.addEventListener('ga:run-state', () => {
     if (state() === 'playing') {
       if (focusBeforePause?.isConnected) focusBeforePause.focus({ preventScroll: true });

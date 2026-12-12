@@ -1,0 +1,36 @@
+.ride {
+  margin:12px 0 4px;
+  padding:0 12px 10px;
+  border-radius:16px;
+  border:2px solid var(--edge);
+  background:#fff2cf;
+}
+.ride-head,.ride-stops { display:flex; align-items:center; gap:6px }
+.ride-head { justify-content:space-between; padding:6px 0; font-size:20px }
+.run-ride { background:var(--deep); color:var(--paper); padding:4px 14px; font-size:18px }
+.ride svg { display:block; width:100%; border:2px solid var(--deep); border-radius:10px; overflow:hidden }
+.car:not(.stopped) .barrier { display:none }
+.ride-stops { margin-top:6px }
+.ride-stops button { min-width:0; flex:1; padding:4px 0; line-height:1.25 }
+.ride-stops button[aria-pressed=true],.ride button:hover { background:var(--teal); border-color:var(--deep); color:#fff }
+.ride button:focus-visible { outline-color:var(--gold) }
+.ride-stops b { display:block }
+.ride-details { margin-top:6px }
+.ride :is(td,th) { padding:3px 0 }
+.ride tbody th { width:17%; font-weight:850 }
+.ride tbody tr:first-child th { color:#0d6865 }
+.ride tbody tr:last-child th { color:#98362d }
+.ride td:last-child { font-weight:750 }
+#compare .ride-details p { color:#75401c; min-height:2.6em; line-height:1.3; margin:6px 0 0 }
+@media (max-width:600px) {
+  .ride { margin-inline:-5px; padding:0 7px 6px; font-size:16px }
+  .ride-stops { gap:4px }
+  .ride-head,.run-ride { font-size:17px }
+  .run-ride { padding:4px 9px }
+}
+@media (max-width:350px) {
+  .ride { padding-inline:4px }
+  .ride :is(th,td) { font-size:15px; letter-spacing:-.03em }
+  .ride tbody th { width:12% }
+  #compare-title { font-size:19px }
+}
