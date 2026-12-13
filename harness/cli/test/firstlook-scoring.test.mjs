@@ -1,7 +1,23 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { scoreFirstlook } from '../lib/firstlook.mjs';
+import { firstlookTimeoutMs, scoreFirstlook } from '../lib/firstlook.mjs';
+
+test('firstlook accepts per-request timeouts within the timer range and otherwise defaults to 90 seconds', (t) => {
+  const original = process.env.GA_FIRSTLOOK_TIMEOUT_MS;
+  t.after(() => {
+    if (original === undefined) delete process.env.GA_FIRSTLOOK_TIMEOUT_MS;
+    else process.env.GA_FIRSTLOOK_TIMEOUT_MS = original;
+  });
+  delete process.env.GA_FIRSTLOOK_TIMEOUT_MS;
+  assert.equal(firstlookTimeoutMs(), 90_000);
+  process.env.GA_FIRSTLOOK_TIMEOUT_MS = '300000';
+  assert.equal(firstlookTimeoutMs(), 300_000);
+  for (const value of ['', 'invalid', '0', '-1', '0.5', '2147483648']) {
+    process.env.GA_FIRSTLOOK_TIMEOUT_MS = value;
+    assert.equal(firstlookTimeoutMs(), 90_000, value);
+  }
+});
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/firstlook-labels.json', import.meta.url)));
 const cases = Object.entries(fixture).flatMap(([game, locales]) =>

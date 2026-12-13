@@ -321,7 +321,11 @@ export async function firstlook(ctx, review, judge) {
     source: review ? 'provider' : 'human', problems, unavailable, rows } };
 }
 
-const FIRSTLOOK_TIMEOUT_MS = 90000;
+export function firstlookTimeoutMs() {
+  const ms = Number(process.env.GA_FIRSTLOOK_TIMEOUT_MS);
+  // Larger delays overflow Node's timer and can time out almost immediately.
+  return Number.isInteger(ms) && ms > 0 && ms <= 2_147_483_647 ? ms : 90_000;
+}
 
 export function firstlookPrompt(lang, phase, field) {
   const opening = phase === 'opening';
@@ -352,7 +356,7 @@ export async function reviewFirstlookImage(image, lang, phase, { host } = {}) {
     const schema = { type: 'object', additionalProperties: false, required: [field],
       properties: { [field]: { type: 'string' } } };
     const { answer } = await askImages({ host, model: process.env.GA_FIRSTLOOK_MODEL, images: [{ name: 'screen.png', bytes: image }],
-      prompt, schema, timeout: FIRSTLOOK_TIMEOUT_MS });
+      prompt, schema, timeout: firstlookTimeoutMs() });
     answers.push([field, answer?.[field]]);
   }
   return Object.fromEntries(answers);
@@ -371,6 +375,6 @@ Cases: ${JSON.stringify(inputs)}`;
       properties: { id: { type: 'string' }, same: { type: 'boolean' }, reason: { type: 'string' } },
     } } } };
   const { answer } = await askImages({ host, model: process.env.GA_FIRSTLOOK_MODEL, images: [],
-    prompt, schema, timeout: FIRSTLOOK_TIMEOUT_MS });
+    prompt, schema, timeout: firstlookTimeoutMs() });
   return answer.verdicts;
 }

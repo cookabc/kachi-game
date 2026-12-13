@@ -52,6 +52,8 @@ node harness/cli/ga.mjs verify games/kachi-investor
 
 `test:opening` 对比两个静态入口的首站，核对根目录的请求数，在模块版模拟慢加载和资源中断。`test:sound` 直接渲染音效模块，检查两种采样率下的信号、静音和中断。平台全量结论还需要独立首屏、盲测与规格评审，不能用自动试玩代替。
 
+外部首屏评审的截图问答和语义判分默认每次请求最多等 90 秒。网络较慢时，可在运行验证的终端执行 `export GA_FIRSTLOOK_TIMEOUT_MS=300000`，把单次等待延长到 5 分钟。设置无效时沿用默认值。
+
 ## 维护入口
 
 - [规则及判分](games/kachi-investor/game/rules.js)和[模拟边界](games/kachi-investor/design/domain.md)共同定义六站金额与限制。
