@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { measureArtFrame } from '../lib/artchecks.mjs';
 import { loadEnv } from '../lib/env.mjs';
-import { imageStats, loadPackage, openGame, pressStart, serve } from '../lib/runtime.mjs';
+import { gameReady, imageStats, loadPackage, openGame, pressStart, serve } from '../lib/runtime.mjs';
+import { playerCopy } from '../lib/ux.mjs';
 
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 
@@ -78,6 +79,39 @@ test('scene exposes the Game API before the locale and renderer, then paints the
     assert.match(await page.title(), /\p{Script=Han}/u);
     assert.match(await page.locator('#counter').textContent(), /02\/22/);
     assert.deepEqual(errors, []);
+  } finally {
+    release();
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await browser.close();
+    await server.close();
+  }
+});
+
+test('scene waits for the first playable frame when English copy loads before Phaser', async (t) => {
+  const { dir } = starter(t);
+  const server = await serve(dir);
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: loadPackage(dir).viewport });
+  const phaser = '**/game/vendor/phaser-4.2.1.min.js';
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  try {
+    await page.route(phaser, async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.goto(server.base + '/game/index.html?seed=1&lang=en', { waitUntil: 'domcontentloaded' });
+    await page.evaluate(async () => { await window.GAI18n; });
+    assert.equal(await page.evaluate(() => window.__GA__.version), 1);
+    assert.equal(await page.locator('#goal').textContent(), 'Bring all 22 bays online.');
+    assert.equal(await page.locator('[data-ga-prompt="talk"]').count(), 0);
+    assert.equal(await page.evaluate(gameReady), false);
+
+    release();
+    await page.waitForFunction(gameReady, null, { timeout: 8000 });
+    assert.equal(await pressStart(page), true);
+    const { prompts } = await page.evaluate(playerCopy);
+    assert.deepEqual(prompts, [{ key: 'talk', text: 'Ask keeper', nearAction: true }]);
   } finally {
     release();
     await page.unrouteAll({ behavior: 'ignoreErrors' });
