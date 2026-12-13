@@ -27,7 +27,9 @@ try {
             for (let i = 0; i < 6 && game.status() === 'playing'; i++) {
               seen.add(i);
               const fail = message => errors.push({ seed, choice, stop: i + 1, message });
-              if (document.documentElement.scrollWidth > innerWidth) fail('horizontal overflow');
+              if (document.documentElement.scrollWidth > innerWidth) {
+                fail(`horizontal overflow at ${innerWidth}px: page ${document.documentElement.scrollWidth}px, pause edge ${document.querySelector('#pause').getBoundingClientRect().right}px`);
+              }
               const buttons = [...document.querySelectorAll('.ticket'), document.querySelector('#mission')];
               if (buttons.length !== 4) fail('missing choice');
               for (const button of buttons) {
@@ -51,6 +53,18 @@ try {
       assert.equal(seen, 6);
       assert.deepEqual(errors, []);
     }
+  }
+  // Wide numeric glyphs can push pause offscreen when the balance includes cents.
+  await page.addStyleTag({ content: '.hud .stats dd { font-family: monospace; letter-spacing: .04em }' });
+  for (const width of [390, 430, 480, 481]) {
+    await page.setViewportSize({ width, height: 844 });
+    const edge = await page.evaluate(() => {
+      const game = window.__GA__;
+      game.reset(1042);
+      for (let i = 0; i < 5; i++) game.step(game.legalActions()[0]);
+      return document.querySelector('#pause').getBoundingClientRect().right;
+    });
+    assert.ok(edge <= width, `pause edge ${edge}px exceeds ${width}px with wide digits`);
   }
 } finally {
   await browser.close();
