@@ -1,10 +1,32 @@
 name: Test
 
+# Kachi and its first-look checks run in kachi.yml.
 on:
+  workflow_dispatch:
   push:
     branches: [main]
+    paths: &framework
+      - 'harness/**'
+      - '!harness/cli/lib/firstlook.mjs'
+      - '!harness/cli/test/firstlook*.test.mjs'
+      - 'scripts/**'
+      - '!scripts/kachi-investor/**'
+      - 'gamehub/**'
+      - 'integrations/**'
+      - 'eval/**'
+      - 'package.json'
+      - 'npm-shrinkwrap.json'
+      - 'site.json'
+      - '.github/verify-games.mjs'
+      - '.github/game-verifier.Dockerfile'
+      - '.github/workflows/verify-games.yml'
   pull_request:
     branches: [main]
+    paths: *framework
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -29,12 +51,16 @@ jobs:
           node-version-file: package.json
           cache: npm
           cache-dependency-path: npm-shrinkwrap.json
-      - run: npm ci
+      - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npx --no-install playwright install --with-deps chromium
       # Every shard needs the Python audio meter (numpy); only the first runs pytest.
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            harness/py/pyproject.toml
+            harness/agent-api/python/pyproject.toml
       - run: pip install -e "harness/py[dev]" -e "harness/agent-api/python[multiagent,verifiers]"
       - if: strategy.job-index == 0
         run: python -m playwright install --with-deps chromium

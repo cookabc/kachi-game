@@ -1,0 +1,58 @@
+name: Kachi
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: &kachi
+      - 'games/kachi-investor/**'
+      - 'scripts/kachi-investor/**'
+      - 'harness/kits/schemas/package-layout.json'
+      - 'harness/cli/lib/firstlook.mjs'
+      - 'harness/cli/test/firstlook*.test.mjs'
+      - 'package.json'
+      - 'npm-shrinkwrap.json'
+      - '.github/workflows/kachi.yml'
+  pull_request:
+    branches: [main]
+    paths: *kachi
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  game:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            games/kachi-investor
+            scripts/kachi-investor
+            harness/kits/genre-templates/_shared
+            harness/kits/schemas
+            harness/cli
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: npm-shrinkwrap.json
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - run: npm run test:kachi
+      - run: npm run build
+      - run: npx --no-install playwright install --with-deps --only-shell chromium
+      - name: Check first look, loading, night market, mobile layouts and audio
+        run: |
+          node --test --test-concurrency=2 harness/cli/test/firstlook*.test.mjs \
+            scripts/kachi-investor/{opening,night-market,mobile,sound}.test.mjs
+      - name: Play the extended browser suite
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          node --test --test-concurrency=2 \
+            scripts/kachi-investor/{browser,coaster,motion,navigation,post-office,railway}.test.mjs

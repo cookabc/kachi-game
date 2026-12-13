@@ -1,13 +1,30 @@
 name: Templates
 
-# Report a full verify of each default composition (advisory) and gate the looks that templates declare.
+# Keep pack gates automatic. Run the expensive advisory reports on demand.
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-    paths: ['harness/**', 'scripts/check-template-verify*.mjs', 'scripts/check-pack-materials.mjs', '.github/workflows/templates.yml']
+    paths: &templates
+      - 'harness/kits/genre-templates/**'
+      - 'harness/kits/engine-templates/**'
+      - 'harness/kits/style-packs/**'
+      - 'harness/kits/art-kits/**'
+      - 'harness/kits/art-recipes/**'
+      - 'harness/cli/lib/init.mjs'
+      - 'harness/cli/lib/styles.mjs'
+      - 'harness/cli/lib/runtime.mjs'
+      - 'harness/cli/test/pack-materials.test.mjs'
+      - 'harness/skills/ga-build/starter*/**'
+      - 'scripts/check-template-verify*.mjs'
+      - 'scripts/check-pack-materials.mjs'
   pull_request:
     branches: [main]
-    paths: ['harness/**', 'scripts/check-template-verify*.mjs', 'scripts/check-pack-materials.mjs', '.github/workflows/templates.yml']
+    paths: *templates
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -27,6 +44,7 @@ jobs:
           matrix="$(node scripts/check-pack-materials.mjs --matrix)"
           jq -r '"checks=\(.checks | tojson)", "packs=\(.packs | tojson)"' <<< "$matrix" >> "$GITHUB_OUTPUT"
   verify:
+    if: github.event_name == 'workflow_dispatch'
     needs: list
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -43,9 +61,14 @@ jobs:
           node-version-file: package.json
           cache: npm
           cache-dependency-path: npm-shrinkwrap.json
-      - run: npm ci
+      - run: npm ci --prefer-offline --no-audit --no-fund
       # The runner's apt mirror fails now and then; try the browser install three times.
-      - run: for try in 1 2 3; do npx --no-install playwright install --with-deps chromium && exit 0; sleep 20; done; exit 1
+      - run: &install-browser |
+          for attempt in 1 2 3; do
+            npx --no-install playwright install --with-deps chromium && exit 0
+            if (( attempt == 3 )); then exit 1; fi
+            sleep 20
+          done
       # Templates are starting materials: a full verify here is a report, not a gate.
       # The finished game a user makes still has to pass ga verify in its own flow.
       - continue-on-error: true
@@ -79,9 +102,9 @@ jobs:
           node-version-file: package.json
           cache: npm
           cache-dependency-path: npm-shrinkwrap.json
-      - run: npm ci
+      - run: npm ci --prefer-offline --no-audit --no-fund
       # The runner's apt mirror fails now and then; try the browser install three times.
-      - run: for try in 1 2 3; do npx --no-install playwright install --with-deps chromium && exit 0; sleep 20; done; exit 1
+      - run: *install-browser
       - env:
           PACK: ${{ matrix.pack }}
         run: node scripts/check-pack-materials.mjs --pack "$PACK" --smoke
@@ -99,8 +122,8 @@ jobs:
           node-version-file: package.json
           cache: npm
           cache-dependency-path: npm-shrinkwrap.json
-      - run: npm ci
+      - run: npm ci --prefer-offline --no-audit --no-fund
       # The runner's apt mirror fails now and then; try the browser install three times.
-      - run: for try in 1 2 3; do npx --no-install playwright install --with-deps chromium && exit 0; sleep 20; done; exit 1
+      - run: *install-browser
       - run: node --test harness/cli/test/pack-materials.test.mjs scripts/check-template-verify.test.mjs
       - run: node scripts/check-pack-materials.mjs

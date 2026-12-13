@@ -54,6 +54,13 @@ node harness/cli/ga.mjs verify games/kachi-investor
 
 外部首屏评审的截图问答和语义判分默认每次请求最多等 90 秒。网络较慢时，可在运行验证的终端执行 `export GA_FIRSTLOOK_TIMEOUT_MS=300000`，把单次等待延长到 5 分钟。设置无效时沿用默认值。
 
+## GitHub Actions
+
+- **Kachi** 在游戏、打包脚本或首屏评审改动时运行规则测试，构建两个版本，再用 Chromium 检查首屏评审、加载、夜市、手机布局和音效。手动运行还会检查六站通关、过山车、动画、导航、邮局和电车。
+- **Test** 在框架或公共依赖改动时运行四组完整测试。**Templates** 在模板相关改动时自动检查素材包与组合，手动运行会额外生成所有模板的验证报告。
+
+三个工作流都可以在 Actions 中选择 **Run workflow**。同一分支连续推送时，后一次触发的同名工作流会取消前一次运行。手动运行与自动运行互不影响。
+
 ## 维护入口
 
 - [规则及判分](games/kachi-investor/game/rules.js)和[模拟边界](games/kachi-investor/design/domain.md)共同定义六站金额与限制。
