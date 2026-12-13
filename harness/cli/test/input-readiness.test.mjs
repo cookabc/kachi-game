@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
@@ -19,25 +18,16 @@ test('input waits for `phaser` controls and rejects a missing legal control', as
       return context;
     },
   });
-  const delayed = browserWith(async (context) => {
-    let signalInjected;
-    const injected = new Promise((resolve) => { signalInjected = resolve; });
-    await context.exposeBinding('gaAgentInjected', () => { signalInjected(); });
-    await context.addInitScript(() => {
-      Object.defineProperty(window, '__GA_AGENTS__', {
-        configurable: true,
-        set(value) {
-          Object.defineProperty(window, '__GA_AGENTS__', { value, writable: true, configurable: true });
-          void window.gaAgentInjected();
-        },
-      });
-    });
-    await context.route('**/vendor/phaser-*.min.js', async (route) => {
-      await injected;
-      await delay(1200);
-      await route.continue();
-    });
-  });
+  // Phaser now paints before agent injection. Delay the controls after Start
+  // so the input probe still has to wait for clickable targets on its own.
+  const delayed = browserWith((context) => context.addInitScript(() => {
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('[data-ga-ui="start"]')) return;
+      const hotspots = document.getElementById('hotspots');
+      hotspots.inert = true;
+      setTimeout(() => { hotspots.inert = false; }, 1200);
+    }, true);
+  }));
   const healthy = await input({ pkg, browser: delayed, base: server.base });
   assert.equal(healthy.status, 'PASS', JSON.stringify(healthy));
   assert.deepEqual(healthy.details.ids, ['upper', 'lower', 'talk', 'wait']);
