@@ -24,6 +24,12 @@ English · [简体中文](README_zh.md)
 
 </div>
 
+## Kachi 交易街 — a six-stop investing game
+
+**Kachi 交易街** is the game in this repository: an original, fictional six-stop investing simulation built on Game-Anything — split $10,000 of virtual money into pockets, read the order book and earnings, buy call options and ride a leverage coaster. Play offline in the browser; the game guide (Chinese) lives in [KACHI.md](https://github.com/cookabc/kachi-game/blob/HEAD/KACHI.md).
+
+Start it locally with `npm ci` and `npm run dev` from the repository root, then open the address printed by the dev server.
+
 ## Learn by Playing
 
 **Learn through play, and apply your knowledge in realistic interactive game environments.**
