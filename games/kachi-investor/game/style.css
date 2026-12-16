@@ -219,10 +219,10 @@ html[data-ga-state="ready"] .street::before { background:linear-gradient(110deg,
 }
 @media(min-width:1000px) and (max-height:820px) {
   .street { padding-top:var(--space-3); padding-bottom:var(--space-21); gap:var(--space-3) 3vw }
-  .sheet,.ended .sheet { padding:var(--space-4) var(--space-5) }
+  .sheet,.ended .sheet { padding:var(--space-3) var(--space-5) }
   .evidence { margin:var(--space-2) 0 0 }
   .datum,th,td { padding:var(--space-1) 0 }
-  .receipt { padding-bottom:var(--space-2); margin-bottom:var(--space-2) }
+  .receipt { padding-bottom:var(--space-1); margin-bottom:var(--space-1) }
   .receipt p { margin:var(--space-1) 0 }
   .ticket { padding:var(--space-2) var(--space-4) }
   .owl { width:clamp(116px,19vh,156px) }
@@ -254,14 +254,14 @@ html[data-ga-state="ready"] .street::before { background:linear-gradient(110deg,
   .owl { width:90px }
   .datum,th,td { padding:var(--space-1) 0 }
   .pocket { min-height:44px }
-  .sheet,.ended .sheet { max-height:none; padding:var(--space-4) var(--space-5); overflow:visible }
+  .sheet,.ended .sheet { max-height:none; padding:var(--space-3) var(--space-4); overflow:visible }
   .evidence { margin:var(--space-2) 0 0; padding:var(--space-1) var(--space-3); font-size:18px }
-  .ticket { padding:var(--space-2) var(--space-3) }
+  .ticket { padding:var(--space-1) var(--space-3) }
   .ready { inset:10px; width:min(92vw,560px) }
   .menu-card { padding:var(--space-4) }
 }
 @media(max-width:600px) {
-  .street,.ended .street { gap:var(--space-2); padding:var(--space-2) var(--space-3) }
+  .street,.ended .street { gap:var(--space-1); padding:var(--space-1) var(--space-3) }
   .route { border-radius:12px }
   .stop b { display:none }
   .stop[aria-current] { flex-direction:row; gap:var(--space-1) }
@@ -439,7 +439,7 @@ html[data-fast="1"] * { animation:none!important; transition:none!important }
   body:not(.ended) .sheet { padding-block:var(--space-2) }
   body:not(.ended) .speech { padding-block:var(--space-1); line-height:1.2 }
   body:not(.ended) .owl { width:56px }
-  .brief-sheet :is(td,th,.datum) { padding-block:var(--space-1) }
+  .brief-sheet :is(td,th,.datum) { padding-block:0 }
   .receipt { margin-bottom:var(--space-1); padding-bottom:var(--space-1); line-height:1.2 }
   .tickets { gap:var(--space-2) }
   .ticket { padding-block:var(--space-1); line-height:1.2 }
@@ -476,11 +476,14 @@ html[data-fast="1"] * { animation:none!important; transition:none!important }
 }
 @media(max-width:600px) and (max-height:760px) {
   body:not(.ended) .street { gap:var(--space-1); padding-block:var(--space-1) }
-  .tickets { gap:var(--space-2) }
-  .ticket { padding-block:var(--space-1); line-height:1.15 }
+  body:not(.ended) .hud { gap:var(--space-1) }
+  body:not(.ended) .hud button { padding:var(--space-1) var(--space-3) }
+  .tickets { gap:var(--space-1) }
+  .ticket { padding-block:0; line-height:1.15; gap:0 var(--space-2) }
+  body:not(.ended) .speech { padding-block:0 }
   .ticket-head { font-size:17px }
   .evidence { margin-top:var(--space-1) }
-  .brief-sheet .datum,.brief-sheet td,.brief-sheet th,.evidence p { padding-block:0 }
+  .brief-sheet :is(td,th,.datum),.evidence p { padding-block:0 }
   .brief-sheet h2 { margin-bottom:var(--space-1) }
   .receipt p { margin-block:0 }
   .pockets { gap:var(--space-1) }
@@ -497,5 +500,6 @@ html[data-fast="1"] * { animation:none!important; transition:none!important }
   .receipt .origin { display:none }
   .receipt p { grid-area:3/1/4/-1; margin-top:var(--space-1) }
   .receipt strong,.receipt b { font-size:16px }
-  .receipt { margin-bottom:var(--space-1); padding-bottom:var(--space-1) }
+  .receipt { margin-bottom:0; padding-bottom:0 }
+  .receipt p { margin-top:0 }
 }
