@@ -1,9 +1,9 @@
 .gear-stall {
-  container-type:inline-size; display:grid; grid-template-columns:minmax(0,1fr); gap:6px;
+  container-type:inline-size; display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-2);
   text-align:center; font-size:17px; line-height:1.32; color:#173e42; font-variant-numeric:tabular-nums;
 }
 .gear-stall .gear-order {
-  padding:5px 0; margin:0; background:#ffe5a53b; border-block:1px dashed #ac8659;
+  padding:var(--space-1) 0; margin:0; background:#ffe5a53b; border-block:1px dashed #ac8659;
   font-weight:700; font-size:clamp(16px, 4.8cqi, 18px);
 }
 .gear-stall .gear-order b { color:#913f2b; white-space:nowrap }
@@ -16,7 +16,7 @@
 .gear-stall dl div+div { border-left:1px dashed #ac8659 }
 .gear-stall dd { margin:0; font-size:18px; font-weight:850 }
 .gear-stall .gear-lever {
-  display:flex; gap:8px; align-items:center; padding:4px;
+  display:flex; gap:var(--space-2); align-items:center; padding:var(--space-1);
   background:#1b414d; border-radius:14px; color:#ffe291;
 }
 .gear-stall .gear-lever b { min-width:42px; font-size:18px }
