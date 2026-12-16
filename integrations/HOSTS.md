@@ -2,7 +2,7 @@
 
 ## Install into a Workspace
 
-Open your games folder in a supported host and paste the setup request from [Quick Start](../README.md#quick-start).
+Open your games folder in a supported host and paste the setup request from [harness guide](../harness/README.md#make-the-first-playable-build).
 You can also use the shell instructions there. Use Node.js 20.10 or later. If you already have the
 release archive, run these commands in the games folder.
 

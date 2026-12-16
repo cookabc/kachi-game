@@ -24,16 +24,17 @@ test('the host tables match hosts.json', () => {
 test('check reports a hand edit to a host table without replacing it, and generation repairs it', (t) => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'ga-host-drift-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  for (const item of [script, 'harness/cli/lib/hosts.json', 'integrations', 'README.md', 'README_zh.md']) {
+  for (const item of [script, 'harness/cli/lib/hosts.json', 'integrations']) {
     cpSync(path.join(root, item), path.join(dir, item), { recursive: true });
   }
-  const readme = path.join(dir, 'README_zh.md');
-  const edited = readFileSync(readme, 'utf8').replace('| nanobot | — | — |', '| nanobot | ✓ | — |');
-  writeFileSync(readme, edited);
+  const hosts = path.join(dir, 'integrations', 'HOSTS.md');
+  const edited = readFileSync(hosts, 'utf8').replace('| nanobot | `.agents/skills` | `AGENTS.md` | — | — |', '| nanobot | `.agents/skills` | `AGENTS.md` | ✓ | — |');
+  assert.notEqual(edited, readFileSync(hosts, 'utf8'));
+  writeFileSync(hosts, edited);
   const check = sync(dir, '--check');
   assert.equal(check.status, 1);
-  assert.match(check.stderr, /Host table drift: README_zh\.md/u);
-  assert.equal(readFileSync(readme, 'utf8'), edited);
+  assert.match(check.stderr, /Host table drift: integrations\/HOSTS\.md/u);
+  assert.equal(readFileSync(hosts, 'utf8'), edited);
   assert.equal(sync(dir).status, 0);
   assert.equal(sync(dir, '--check').status, 0);
 });

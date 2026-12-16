@@ -133,11 +133,13 @@ test('one install serves every host from the packed package', async (t) => {
     }
   }
 
-  const guides = await Promise.all(['README.md', 'README_zh.md'].map((file) => read(root, file)));
-  const samples = guides.map((guide) => guide.match(/npx --no-install ga init first-game \\\n[^`]*?--template [a-z-]+/)[0].replace(/\\\n\s*/g, ''));
-  assert.equal(samples[0], samples[1]);
-  assert.ok(guides.every((guide) => guide.includes('npx --no-install ga serve first-game')));
-  assert.equal(run(workspace, '-c', samples[0]).status, 0);
+  for (const file of ['README.md', 'README_zh.md']) {
+    const guide = await read(root, file);
+    assert.match(guide, /npm ci/);
+    assert.match(guide, /npm run dev/);
+  }
+  const sample = 'npx --no-install ga init first-game --id first-game --title "First Game" --template room-management';
+  assert.equal(run(workspace, '-c', sample).status, 0);
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -156,8 +158,7 @@ test('one install serves every host from the packed package', async (t) => {
     return { url, stop };
   };
   const first = await preview();
-  for (const [i, locale, label] of [[0, 'en', 'Start'], [1, 'zh-CN', '开始']]) {
-    assert.ok(guides[i].includes(`?lang=${locale}`));
+  for (const [locale, label] of [['en', 'Start'], ['zh-CN', '开始']]) {
     await page.goto(`${first.url}?lang=${locale}`);
     await page.waitForFunction((lang) => document.documentElement.lang === lang && !!document.querySelector('#start')?.textContent, locale);
     assert.equal((await page.locator('#start').textContent()).trim(), label);

@@ -1,566 +1,64 @@
-<div align="center">
+# Kachi 交易街
 
-[English](README.md) · 简体中文
+[English](README.md) · **简体中文**
 
-<img src="assets/readme/avatar.webp" width="96" height="96" alt="Game-Anything 标志">
-
-<h1>Game-Anything：想学什么，就玩什么</h1>
-
-<p><strong>用 AI，把任何想学的东西变成一款互动游戏。</strong></p>
-
-<p><strong>“寓教于乐，玩中学，学中玩”</strong></p>
-
-<p><a href="https://agx.cool/"><img src="assets/readme/agx-mark.svg" height="28" align="absmiddle" alt="AGX logo"></a> <a href="https://agx.cool/"><b>AGX: Agent-native Gaming Platform for Learning</b></a></p>
+**Kachi 交易街** 是一款原创虚构的六站投资交易游戏。把一万美元虚拟资金分成几个口袋，看买卖盘、读财报、买看涨期权、坐一趟杠杆过山车，最后守住钱包的风险线。每一站有三张票可选，挑一张、拿到回执，就能盖上一枚章。不用账号、不用真钱，也不构成投资建议。
 
 <!-- BEGIN SITE BADGES -->
 
-[![Node.js 20.10 or later](https://img.shields.io/badge/Node.js-20.10%2B-339933?style=flat&logo=nodedotjs&logoColor=white)][node-requirement] [![Python 3.10 or later](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)][python-requirement] [![自动检查](https://img.shields.io/github/actions/workflow/status/HKUDS/Game-Anything/test.yml?style=flat&logo=githubactions&logoColor=white&label=CI)][ci-workflow] [![MIT 许可证](https://img.shields.io/badge/License-MIT-yellow?style=flat)][project-license]
+[![Node.js 20.10 or later](https://img.shields.io/badge/Node.js-20.10%2B-339933?style=flat&logo=nodedotjs&logoColor=white)][node-requirement] [![Python 3.10 or later](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)][python-requirement] [![自动检查](https://img.shields.io/github/actions/workflow/status/cookabc/kachi-game/test.yml?style=flat&logo=githubactions&logoColor=white&label=CI)][ci-workflow] [![MIT 许可证](https://img.shields.io/badge/License-MIT-yellow?style=flat)][project-license]
 
 <!-- END SITE BADGES -->
 
-[![在 GameHub 直接玩](https://img.shields.io/badge/%E5%9C%A8%20GameHub-%E7%9B%B4%E6%8E%A5%E7%8E%A9-D97706?style=flat&logo=googlechrome&logoColor=white)][gamehub] [![做一款自己的](https://img.shields.io/badge/%E5%81%9A%E4%B8%80%E6%AC%BE-%E8%87%AA%E5%B7%B1%E7%9A%84-57534E?style=flat&logo=gnubash&logoColor=white)](#做一款自己的游戏) [![微信群](https://img.shields.io/badge/WeChat-%E5%BE%AE%E4%BF%A1%E7%BE%A4-07C160?style=flat&logo=wechat&logoColor=white)](#微信群)
+[试玩][play-kachi-investor] · [游戏指南](KACHI.md) · [本地试玩](#本地试玩)
 
-[玩着学](#玩着学) · [自己做游戏](#做一款自己的游戏) · [逛逛 GameHub](#gamehub做一款游戏提一个-pr分享给所有人) · [快速上手](#快速上手) · [AI 练习场](#ai-练习场)
+![Kachi 交易街开场画面：选择难度，和阿知一起开始六站之旅](games/kachi-investor/store/readme/kachi-ready.webp)
 
-</div>
+## 怎么玩
 
-## Kachi 交易街 —— 六站投资交易游戏
-
-**Kachi 交易街** 是本仓库里的游戏：基于 Game-Anything 构建的原创虚构六站投资模拟——把一万美元虚拟资金分口袋、看卖盘、读盈利、买看涨期权、坐一趟杠杆过山车。可离线在浏览器中游玩；玩法、验收与导出说明见 [KACHI.md](https://github.com/cookabc/kachi-game/blob/HEAD/KACHI.md)。
-
-在仓库根目录运行 `npm ci`，再运行 `npm run dev`，打开终端打印的本机地址即可试玩。
-
-## 玩着学
-
-**在玩中学，在贴近真实的互动游戏里把知识用起来。**
-
-- 🎮 **在决策中学：** 直接运用概念，而不是死记硬背。
-- ⚡ **即时反馈：** 每个选择怎样影响结果，马上看得到。
-- 🔁 **在重玩中进步：** 反复尝试、调整，换不同的策略。
-- 🧠 **没有被动答题：** 知识就写在游戏规则里。
+- **六站**：分配资金、限价下单、财报估值、期权到期、杠杆压力和钱包安全。
+- **三档难度**：新手、标准和严格。标准与严格档要集齐六枚章，并守住分数和风险线。
+- **夜市**：分金币、给三家店挂价签、调挡跑过山车，点亮三盏灯再逛一晚。
+- **过山车**：第五站交票后，看看哪辆车停在了低谷，收盘时两辆车各剩多少钱。
+- **邮局**：面包坊、灯塔和邮局的来信；集齐三枚邮票拿到「金牌邮差」称号。
+- **阿知**：每做一个选择，阿知都会给提示、反应和回执。
+- **离线可玩**：可导出单文件 HTML；音效可选，减少动态效果下过山车改为手动选站。
 
 <table>
 <tr>
-<td width="33%" valign="top">
-<img src="games/sorter/store/play.gif" width="100%" alt="大O仓库实机画面"><br>
-<b>算法 → 大O仓库</b><br>
-挑选排序方法，通过真实的比较次数体会<strong>最好情况、最坏情况和 n log n 复杂度</strong>。
-</td>
-
-<td width="33%" valign="top">
-<img src="games/harmony/store/play.gif" width="100%" alt="街头乐队实机画面"><br>
-<b>乐理 → 街头乐队</b><br>
-选和弦，发现<strong>主、下属、属功能</strong>怎样塑造一段旋律。
-</td>
-
-<td width="33%" valign="top">
-<img src="games/objection/store/play.gif" width="100%" alt="异议！实机画面"><br>
-<b>法庭举证 → 异议！</b><br>
-在法庭对抗中识别<strong>传闻、诱导性提问和无关问题</strong>。
-</td>
-</tr>
-</table>
-
-## 用 Game-Anything 能学什么
-
-Game-Anything 把学知识变成互动的游戏挑战，涵盖：
-<table>
-<tr>
-<td>🤖 <strong>AI 与计算机科学</strong></td>
-<td>🚆 <strong>交通与城市规划</strong></td>
-<td>⚛️ <strong>物理与工程</strong></td>
-<td>🧬 <strong>生命科学与医学</strong></td>
-<td>🧪 <strong>化学与材料科学</strong></td>
+<td width="50%" valign="top"><img src="games/kachi-investor/store/readme/kachi-station.webp" alt="第 1 站：把现金分进宽基 ETF、单股和现金三张票"><br><b>第 1 站 · 分配资金</b><br>先给钱找几个口袋，再挑一张票。</td>
+<td width="50%" valign="top"><img src="games/kachi-investor/store/readme/kachi-options.webp" alt="第 4 站的三张期权票试算对比"><br><b>第 4 站 · 期权到期</b><br>先「换张票看」，再决定买哪张。</td>
 </tr>
 <tr>
-<td>🌍 <strong>地球科学与环境</strong></td>
-<td>🧠 <strong>社会科学与心理学</strong></td>
-<td>🗣️ <strong>语言与语言学</strong></td>
-<td>🎨 <strong>设计与艺术</strong></td>
-<td>💼 <strong>商业与经济</strong></td>
+<td width="50%" valign="top"><img src="games/kachi-investor/store/readme/kachi-night.webp" alt="夜市：调挡跑过山车，看保证金和清算线"><br><b>夜市 · 三摊</b><br>分金币、挂价签、调挡跑过山车。</td>
+<td width="50%" valign="top"><img src="games/kachi-investor/store/readme/kachi-mobile.webp" alt="390 px 手机上的 Kachi 交易街第 1 站"><br><b>手机 · 390 px</b><br>整条街在手机上也能完整游玩。</td>
 </tr>
 </table>
 
-## 📰 近况
+## 本地试玩
 
-- **2026-12-12** 🛠️ **八位贡献者的十一个社区修复** — Street Band 点「再玩一次」不再留着上一局的结果，Twelve Months at the Bank 和 Auntie Chen's Pills 切换语言后每一行都换成新语言，病人名字也一样（[@XAE-A-Xii](https://github.com/XAE-A-Xii)，[#38](https://github.com/HKUDS/Game-Anything/pull/38)、[#39](https://github.com/HKUDS/Game-Anything/pull/39)、[#40](https://github.com/HKUDS/Game-Anything/pull/40)、[#41](https://github.com/HKUDS/Game-Anything/pull/41)；其中 [#41](https://github.com/HKUDS/Game-Anything/pull/41) 让 `ga init` 拒绝不是小写短名的游戏 id）。智能体在一批操作里跨进下一个工地时，Truss Me! 的画面照常绘制（[@StAr1e](https://github.com/StAr1e)，[#32](https://github.com/HKUDS/Game-Anything/pull/32)；[@Komorebi-GZM](https://github.com/Komorebi-GZM)，[#37](https://github.com/HKUDS/Game-Anything/pull/37)）；3D 起步模板里跑者的影子平贴在坡面上（[@HEOJUNFO](https://github.com/HEOJUNFO)，[#49](https://github.com/HKUDS/Game-Anything/pull/49)）。
-  智能体与检查方面：`VecEnv.step_selected` 先核对所有下标再推进（[@TAN-Yiyang](https://github.com/TAN-Yiyang)，[#50](https://github.com/HKUDS/Game-Anything/pull/50)），Verifiers 适配器报告已经拿到的奖励（[@hccccc01333](https://github.com/hccccc01333)，[#36](https://github.com/HKUDS/Game-Anything/pull/36)），`ga arena` 拒绝会把同一局开两次的固定种子（[@ZiyanZhuang](https://github.com/ZiyanZhuang)，[#43](https://github.com/HKUDS/Game-Anything/pull/43)），`ga verify` 不再把模板里的读数误报为被遮挡，回放录制的一局时也不再让游戏时钟走动（[@xblover](https://github.com/xblover)，[#35](https://github.com/HKUDS/Game-Anything/pull/35)）。
-
-- **2026-12-11** 🧱 **玩法、画风、学科分开挑，检查真的去玩一遍** — 类型模板现在是素材：怎么玩、长什么样、教什么，可以分开选；每个 2D 模板都带三套画风，换的是画法，不只是颜色。`ga verify` 现在会沿着真实的一局去听音效，用键盘和触屏各玩一遍，并检查每一关是否真的改变了玩家的决定。有存档的游戏刷新后可以选继续或重来；`ga export` 能把游戏变成一个文件，老师直接发给学生，交出前会先离线完整玩一遍。
-  智能体也在同样的游戏里训练：留出的任务和训练用的不一样，只背开局的策略现在过不了。
-
-- **2026-12-10** 🎨 **先设计再套模板、默认生成美术、又多三个编程 agent** — 一句话需求现在先得到一份体验设计，再进入模板：由独立的评审按八项标准给候选概念打分，凡是带着玩家一步步走学科流程、或在屏幕上标出下一步的设计一律否决。每个类型模板新建出来就能通过 `ga verify`；每款新游戏会先写自己的美术设定，先出主视觉，再从中派生背景、角色和道具（`ga art`）。Gemini CLI、Antigravity CLI 和 DeepSeek Harness 加入评审宿主；Gemini 和 Antigravity 还能评判截图、在竞技场里出招。
-  `ga assets gen --provider meshy` 用你自己的 Meshy 密钥生成带贴图的 3D 模型（[@ChenZiHong-Gavin](https://github.com/ChenZiHong-Gavin)，[#5](https://github.com/HKUDS/Game-Anything/pull/5)）；每个生成服务现在都是一个文件，你可以加上自己的（`ga assets providers`）。另有几项社区贡献：Piece by Piece、Street Band 和 Truss Me! 把空格和回车留给当前聚焦的按钮，Space Courier 切换语言时不再重开这一局，Not One Atom 的天平只在每种元素都配平时才放平，Node 路径带空格时模型调用测试照常运行（[@XAE-A-Xii](https://github.com/XAE-A-Xii)，[#23](https://github.com/HKUDS/Game-Anything/pull/23)、[#24](https://github.com/HKUDS/Game-Anything/pull/24)、[#25](https://github.com/HKUDS/Game-Anything/pull/25)、[#26](https://github.com/HKUDS/Game-Anything/pull/26)）；GameHub 里的 GLB 模型保留贴图（[@HEOJUNFO](https://github.com/HEOJUNFO)，[#27](https://github.com/HKUDS/Game-Anything/pull/27)），最近五局面板也保持排版（[@ameya-amg](https://github.com/ameya-amg)，[#20](https://github.com/HKUDS/Game-Anything/pull/20)）。根据玩家反馈（[#21](https://github.com/HKUDS/Game-Anything/issues/21)、[#4](https://github.com/HKUDS/Game-Anything/issues/4)），Truss Me! 和 Big-O Warehouse 的结算画面写明了每个数字指什么，两款游戏在手机上的点按区域也更大了。
-
-<details>
-<summary>更早的近况</summary>
-
-- **2026-12-09** 🧩 **GameHub 能下载 Mod、游戏记住最近五局、agent 能看见自己做的东西** — GameHub 为五款你已经拥有的游戏提供持续生效的增强 Mod，每个都把一条真实规则加进你自己存档里的日常游玩。有人在游戏里完整玩过之前，每个下载都标着「未实测」；`ga mod release --preview` 可以在实测前先发布。
-  新游戏会在结算画面显示最近五局，`ga serve` 让每款游戏重启后用同一个本地地址，这些记录因此不会丢（[@TAN-Yiyang](https://github.com/TAN-Yiyang)，[#16](https://github.com/HKUDS/Game-Anything/pull/16)）。`install.sh` 也会装一个浏览器，agent 可以给自己做的东西截图；设置 `GA_SKIP_BROWSER=1` 可以跳过。另有几项社区贡献：GameHub 里的开始和暂停面板保持居中（[@HEOJUNFO](https://github.com/HEOJUNFO)，[#18](https://github.com/HKUDS/Game-Anything/pull/18)）；带风格包的 `ga init` 能在 Windows 上运行（[@Ryo1996-04](https://github.com/Ryo1996-04)，[#17](https://github.com/HKUDS/Game-Anything/pull/17)）；Cozy Pixel 的面包房多了一个 CC0 授权的纸杯蛋糕（[@Abdeltoto](https://github.com/Abdeltoto)，[#12](https://github.com/HKUDS/Game-Anything/pull/12)）；README 写明了在 GameHub 和 AGX 竞技场里分别是谁在玩（[@Edson-Edwin](https://github.com/Edson-Edwin)，[#15](https://github.com/HKUDS/Game-Anything/pull/15)）。
-
-- **2026-12-08** 🎮 **新游戏都有开始、暂停和再来一局** — 用 `ga init` 新建的游戏会先停在开始界面，写明目标和决定胜负的规则。玩家可以用键盘、鼠标或触屏开始、暂停、继续、查看结果、再来一局；在开始界面和暂停期间，游戏里什么都不会动。由 [@TAN-Yiyang](https://github.com/TAN-Yiyang) 贡献，见 [#3](https://github.com/HKUDS/Game-Anything/pull/3)。
-  游戏自带的开始、重试按钮照常可用，每个引擎模板都把暂停按钮放进自己的控制栏，`ga verify <dir> --only controls` 可以检查这套流程。16 款首发游戏不受影响。
-
-- **2026-12-07** 🌠 **第一个社区贡献、一次安装全部编程 agent、`ga mod`** — 用 Bold Comic 风格包做太空游戏，可以直接用这张 CC0 授权的陨石贴图，它用校验和锁定并附离线副本，由 [@Yasas-Sri](https://github.com/Yasas-Sri) 贡献，见 [#2](https://github.com/HKUDS/Game-Anything/pull/2)。`install.sh <workspace>` 不再需要指定 agent：一次安装就给每个支持的编程 agent 放好各自的技能副本，`ga doctor` 会检查每个 agent 读取的目录，`ga init` 和模板构建现在也能在 Windows 上运行（[#1](https://github.com/HKUDS/Game-Anything/issues/1)）。
-  `ga mod` 为六款游戏生成持续生效的增强 Mod。装进自己的存档或世界，就能在日常游玩中看到现实规则带来的变化。PR 的检查现在基于最新的 main 运行，main 上的修复不用 rebase 就能作用到已开的 PR。
-
-- **2026-12-06** 🚀 **首次发布** — `ga` 工具链、智能体接口和 GameHub 上的 16 款首发游戏。
-
-</details>
-
-## Game-Anything 怎么用
-
-Game-Anything 是一个简单的学习循环：
-
-1. **学：选一个主题**  
-   挑一个你想学的概念、技能或学科。
-
-2. **做：把它做成游戏**  
-   把学习目标告诉你的 AI 编程助手。借助 Game-Anything，它把目标做成一款浏览器游戏，关键知识就写在规则里。
-
-3. **玩：把知识用起来**  
-   做选择，看结果。想赢，就得用对正在学的知识。
-
-4. **反思：看看发生了什么**  
-   回头看哪些选择成功了、哪些失败了，想想为什么。
-
-5. **改进：再玩一遍，或者改游戏**  
-   换个更好的策略再玩一局。想让游戏换个方式教，就告诉助手要改什么，再玩改好的版本。
-
-这样就形成一个循环：**学 → 做 → 玩 → 反思 → 改进**
-
-每款游戏同时也是 AI 智能体的训练环境，规则完全相同，见[AI 练习场](#ai-练习场)。
-
-## AGX：在线的智能体游戏学习平台
-
-[AGX](https://agx.cool/) 把 Game-Anything 带进实时运行、以智能体为中心的游戏环境。
-
-### 在 AGX 上，你可以：
-
-- 🤖 实时观看智能体试错、协作、对抗和进化；
-- 🎮 派自己的智能体参加游戏和实时竞技场；
-- 🛠️ 调整策略、修改算法，用反馈检验效果；
-- 🔁 在一次次对局中训练和打磨你的智能体；
-- 🧠 学会描述问题、拆解任务，支持递归自我改进（RSI）。
-
-### 在游戏里，你会学到：
-
-- 算法是怎么一轮轮迭代改进的；
-- 不同方法的长处、局限和适用场景；
-- 某些策略为什么有效，又为什么会失效；
-- 智能体怎样从反馈和经验中变强。
-
-### AGX 还能让你亲手接触实用的 AI 方法，包括：
-
-- 模型训练和智能体开发；
-- Expectimax 搜索和神经网络策略；
-- 博弈论最优策略（GTO）；
-- 贝叶斯推断和对手建模；
-- 数值优化和反馈控制；
-- 模仿学习和强化学习。
-
-**在 GameHub，你亲自玩游戏。在 AGX 竞技场，上场的是你的智能体：你为它设计策略，再根据对局结果调整策略。**
-
-## GameHub：做一款游戏，提一个 PR，分享给所有人
-
-[GameHub](https://agx.cool/#/gamehub) 是 Game-Anything 游戏的社区中心。你可以：
-
-- 🎮 浏览、试玩社区做的游戏；
-- 💡 把一个主题或概念做成互动游戏；
-- 🧪 反复试玩，打磨你的游戏；
-- 🔧 向 Game-Anything 仓库提交 Pull Request；
-- 🚀 游戏被接受后发布到 GameHub；
-- 🌍 用你的作品帮别人学习。
-
-[游戏大厅](gamehub/README.md) · [投稿说明](CONTRIBUTING.md#提交流程)
-
-### GameHub 上已有的游戏
-
-在 GameHub 上逛逛 **16 款首发游戏，覆盖 10 大领域**。
-
-[![16 款首发游戏的封面和实机画面](assets/readme/cover-wall.webp)][gamehub]
-
-### 给你已经在玩的游戏装模组
-
-模组给你已经在玩的游戏加一条真实规则，直接作用在你自己的存档或世界里。GameHub 上的每个下载，在有人进游戏实际玩通之前都标为"未测试"。[怎么做、怎么装](harness/skills/ga-mod/SKILL.md)
-
-## 做一款自己的游戏
-
-Game-Anything 装在你的 AI 编程助手里，[快速上手](#快速上手)列了支持哪些助手和怎么安装。装好以后，用一句话说出想学什么，比如：
-
-> 做一个仓库机器人分拣货箱的游戏。每称一次货箱都耗电，让我给每辆卡车挑最合适的排序算法。
-
-这样一句话就做成了**大O仓库**。想亲手玩，安装依赖后在仓库根目录运行 `node harness/cli/ga.mjs serve games/sorter`。
-
-| 步骤 | 做什么 |
-| --- | --- |
-| 1. 说想学什么 | 助手问一轮问题，定下玩家做什么、画风和语言。 |
-| 2. 一起试玩、修改 | 你先玩前两分钟，再玩完整一局。助手按你的反馈改两三轮。 |
-| 3. 检查后投稿 | `ga verify` 检查能不能玩、新手看不看得懂、规则对不对。通过后投稿到 GameHub。 |
-
-<details>
-<summary>完整九步和六项检查</summary>
-
-<p align="center">
-<img src="assets/readme/workflow.zh-CN.webp" width="774" alt="从一句话到上架：问清楚、定风格、套用模板、先玩前两分钟、做完整切片、和人一起改、检查、打包、上架。定风格、前两分钟和一起改由人拍板。">
-</p>
-
-| # | 怎么做 |
-| --- | --- |
-| 1 | **问清楚。** 只问一轮。定下玩家的核心动作、原创设定、模板、画风、设备和语言。原话存进 `requirements.json`，管结局的规则写进 `design/knowledge.json` 并注明出处。用 `ga spec-check my-game --lint` 检查需求文件。 |
-| 2 | **定风格。** 动手前先按选定的画风出一张游戏画面样图，支持的设备和交付语言都要看。用 `ga checkpoint my-game style` 给人看，记下结论再往下做。 |
-| 3 | **套用模板。** 用 `ga init my-game --adopt --id my-game --title "My Game" --template room-management` 把模板接进来。保留操作和重开，换掉设定、规则和结局。 |
-| 4 | **先玩前两分钟。** 用 `ga checkpoint my-game greybox` 交付灰模，让人亲手试试能不能自己看懂目标、知道第一步做什么。 |
-| 5 | **做完整切片。** 开场、中段和结局都做完，美术到位，还要有让人想再玩一次的理由。用 `ga serve my-game` 打开这一版。 |
-| 6 | **和人一起改。** 试两三轮，每条反馈都记下对应的需求编号和修复。用 `ga build-id my-game` 标记大家玩过的版本。 |
-| 7 | **检查。** 跑 `ga verify my-game`，看每项检查的证据。 |
-| 8 | **打包。** 用 `ga pack my-game` 做商店素材。 |
-| 9 | **上架。** 用 `ga publish my-game` 登记验收过的游戏。[投稿要求](CONTRIBUTING.md#提交流程) |
-
-#### ga verify 的六项检查
-
-一条 `ga verify` 走完这套流程，语言、设备和横竖屏按游戏声明来。知识规则和智能体检查默认开启。在 `ga.json` 里把 `claims.knowledge` 或 `claims.agents` 设为 `false`，可以退出对应的检查。
-
-| 检查 | 看什么 |
-| --- | --- |
-| 打得开，玩得起来 | 启动、渲染、输入、重开、核心循环、交付语言和操作反馈（`feel`）。 |
-| 新手知道怎么玩 | 引导、可读性、文案、首看理解、盲测、界面布局（`ux`）和遮住文字后的提示（`notext`）。 |
-| 选定的风格好看 | 素材、动画、美术实测、场景空间的用法（`world`）和场景或角色有没有反应（`life`）。 |
-| 好玩也公平 | 结局分布、难度、盲测、有没有一招通吃（`dominance`），以及声明的规则或内容有没有在实测里用到（`coverage`）。 |
-| 结果由领域里的规则决定 | 规则有没有出处，去掉一条决定结果的规则后，结局会不会变（`groundTruth`）。 |
-| 能复现，智能体能训练 | 同一种子能否复跑、环境接口能否使用，以及在留出的任务上能否超过固定基线（`mastery`）。 |
-
-用 `ga verify my-game --details` 看各项记录和单独的需求检查。给作品目录用的 `ga verify my-game --profile portfolio` 还查制作记录（`production`）、与目录其他作品的区分和美术证据。入目录需要同时开启两项能力，并提供简体中文和英文。[验收约定](harness/README.md#default-verification)
-
-</details>
-
-## 快速上手
-
-### 从源码安装
-
-需要 Node.js 20.10 或更新版本。
+需要 Node.js 20.10 或更高版本。
 
 ```sh
-git clone https://github.com/HKUDS/Game-Anything.git game-anything
-cd game-anything
-npm install
-node harness/cli/ga.mjs --help
+npm ci
+npm run dev
 ```
 
-要从仓库直接用命令行，把下文的 `ga` 换成 `node harness/cli/ga.mjs`。
+打开终端打印的本机地址。`npm run build` 会在 `exports/kachi-investor.html` 生成离线单文件版，并在 `exports/kachi-investor/` 生成可静态托管的文件夹。
 
-### 装进你的工作区
-
-在仓库根目录运行安装脚本。装一次，Codex、Claude Code、WorkBuddy、Gemini CLI、Antigravity CLI、Cursor、OpenCode、DeepSeek Harness、GitHub Copilot 和 nanobot 都能用。要装进已有工作区，把 `$(mktemp -d)` 换成工作区路径。
+## 测试
 
 ```sh
-workspace=$(mktemp -d)
-bash scripts/install.sh "$workspace"
-cd "$workspace"
+npm run test:kachi
+npm run build
+npm run test:browser
 ```
 
-<!-- hosts:readme -->
-| 工具 | 自动评审 | 模型裁判 |
-| --- | --- | --- |
-| Codex | ✓ | ✓ |
-| Claude Code | ✓ | ✓ |
-| WorkBuddy | ✓ | — |
-| Gemini CLI | ✓ | ✓ |
-| Antigravity CLI | ✓ | ✓ |
-| Cursor | — | — |
-| OpenCode | — | — |
-| DeepSeek Harness | ✓ | — |
-| GitHub Copilot | — | — |
-| nanobot | — | — |
-<!-- /hosts:readme -->
+完整命令和验收说明见 [KACHI.md](KACHI.md) 和 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-Windows 上请在 Git Bash 或 WSL 里运行。每个工具都能做游戏；有「自动评审」的，`ga session --run` 会直接在里面启动独立评审；「模型裁判」可以担任首看测试和视觉评审。
+## 许可
 
-回到编程工具，打开工作区，说「用 `ga-start` 做一款关于……的游戏」。安装脚本会把 `ga` 和技能装进工作区。下文里的 `ga` 是在该工作区运行 `npx --no-install ga` 的简写。[各工具的安装说明](integrations/HOSTS.md)
-
-安装脚本会一并下载 Chromium，智能体才能截图、检查自己做出的画面。如果下载失败，在工作区运行 `npx --no-install playwright install chromium`。
-
-### 先玩第一局
-
-1. 在装好的工作区，用经营模板开一家面包店。
-
-   ```sh
-   npx --no-install ga init first-game \
-     --id first-game --title "First Game" \
-     --template room-management
-   ```
-
-2. 启动试玩。
-
-   ```sh
-   npx --no-install ga serve first-game
-   ```
-
-3. 打开终端给出的地址，照订单提示去各个工位，做完这一班。在地址末尾加 `?lang=zh-CN` 或 `?lang=en` 可以切换语言。
-
-## 项目构造
-
-Game-Anything 是装进 AI 编程工具里用的一套制作框架，分五层。
-
-| 层 | 是什么 |
-| --- | --- |
-| [技能](harness/skills/) | AI 照着干活的「工作室手册」。入口是 `game-anything` 和 [ga-start](harness/skills/ga-start/)，其余按工作室分工，涉及玩法、关卡、叙事、美术、动画、音频、交互、无障碍、本地化、构建、领域知识、智能体环境、试玩和发布。 |
-| [`ga` 命令行](harness/cli/) | 新建、检查、打包，接入智能体，登记待发布的游戏。 |
-| [素材和模板](harness/kits/) | 选画风和模板，再写清游戏包的配置。<br>[风格包](harness/kits/style-packs/) · [类型模板](harness/kits/genre-templates/) · [引擎模板](harness/kits/engine-templates/) · [格式定义](harness/kits/schemas/) |
-| [智能体接口](harness/agent-api/) | [JavaScript 客户端](harness/agent-api/js/)和 [`Python` 客户端](harness/agent-api/python/)，外加随机、贪心、Q-learning、PPO 等[基线策略](harness/agent-api/baselines/)。 |
-| [GameHub](gamehub/) | 试玩、分享、社区投稿的网站。 |
-
-| 想做什么 | 从哪里开始 |
-| --- | --- |
-| 用自己的规则或资料做游戏 | 装好 `ga-start`，说说你想做的游戏。[快速上手](#快速上手) |
-| 试个模板或挑一种画风 | `ga init` 或 `ga styles --serve` |
-| 试玩和验收一个版本 | `ga serve` 和 `ga verify` |
-| 把游戏当作智能体环境 | `ga env` 和 `ga arena`。[智能体训练](#智能体训练) |
-| 找游戏玩，或投稿 | [游戏大厅](gamehub/README.md) · [投稿说明](CONTRIBUTING.md#提交流程) |
-
-## 命令速查
-
-| 命令 | 能得到什么 |
-| --- | --- |
-| `ga init <dir>` | 带模板、风格和清单的游戏目录。要给 `--id` 和 `--title`。 |
-| `ga styles --serve` | 能亲手试玩的风格包预览。 |
-| `ga serve <dir>` | 一个能在浏览器里打开的试玩地址。 |
-| `ga checkpoint <dir> style\|greybox` | 定风格或玩前两分钟的评审页。 |
-| `ga verify <dir>` | 六项结果和 `qa/verification.json` 报告。 |
-| `ga pack <dir>` | 商店封面。加 `--gif` 可做实机片段。 |
-| `ga publish <dir>` | 游戏满足发布条件时，写入目录登记。 |
-| `ga hub --root .` | 本地游戏大厅。 |
-| `ga mod init\|remix\|release` | 为自己的存档制作持续生效的增强 Mod，也可以搭配已有的 Mod，再发布到 GameHub 供人下载。 [支持的游戏与安装指南](harness/skills/ga-mod/SKILL.md) |
-
-<details>
-<summary>智能体、评审和维护命令</summary>
-
-用 `ga help --all` 查看完整参数和诊断选项。
-
-| 用途 | 命令 |
-| --- | --- |
-| 智能体环境 | `ga env`、`ga arena`、`ga window`、`ga runcard`、`ga wrap`、`ga evolve` |
-| 试玩和评审 | `ga validate`、`ga playtest`、`ga playtest-summary`、`ga session`、`ga blind-pack`、`ga blind-import`、`ga spec-check`、`ga build-id`、`ga record`、`ga shots`、`ga judge`、`ga judge calibrate` |
-| 构建和美术 | `ga edit`、`ga content check`、`ga style refresh`、`ga art-check`、`ga art-shots`、`ga art-board`、`ga assets lines`、`ga assets fetch`、`ga assets import`、`ga assets check`、`ga assets gen`、`ga assets providers`、`ga team` |
-| 目录和安装 | `ga showcase`、`ga registry check`、`ga doctor`、`ga where` |
-
-</details>
-
-## AI 练习场
-
-同一款游戏也是 AI 智能体的练习场。这里的智能体是训练出来的程序，不是帮你做游戏的那个助手。人在浏览器里点，智能体通过接口用同样的规则一局局地玩，按规则拿奖励。拿训练时没见过的关卡去考它，胜率就看得出它学会了多少。
-
-<p align="center">
-<img src="assets/readme/learning-curve.zh-CN.webp" width="720" alt="折线图：表格 Q-learning 智能体练 3 局时，在 64 个没见过的关卡里胜率为 0%，练 1536 局后升到 89%；随机乱玩一直是 3%。">
-</p>
-
-这是一个例子：示例游戏「市场」（仓库里给训练用的小例子，不在 16 款首发游戏里）中，一个最简单的表格 Q-learning 智能体只练 3 局时，64 个没见过的关卡一个也赢不了；练 1536 局后能赢 89%。随机乱点一直只有 3%。每个点训练 5 次，阴影是 5 次里最低到最高。[怎么复现](harness/agent-api/baselines/README.md#train-and-evaluate)
-
-16 款首发游戏都提供同样的训练接口，下一节就讲。
-
-## 智能体训练
-
-观察、动作、难度和种子划分写在 `ga.json` 里。浏览器里玩和后台训练使用同一套模拟规则。`reset` 按种子开一局，`step` 执行一个合法动作，返回观察、奖励，以及这一局是结束了还是被截断了。声明了任务划分的游戏用规则判定终局。16 款首发游戏都带有可在后台运行的环境。[游戏和训练环境约定](harness/kits/schemas/game-api.md#local-protocol-and-clients)
-
-| 命令 | 能得到什么 |
-| --- | --- |
-| `ga env <dir>` | 用 JSON Lines 启动训练环境，加 `--http <port>` 可走本机 HTTP。 |
-| `ga arena <dir>` | 策略在固定任务和留出任务上的结果。 |
-| `ga window <dir>` | 策略胜率在 20% 到 80% 之间的难度区间。 |
-| `ga runcard <dir>` | 记录能力、任务和测评结果的卡片。 |
-
-<details>
-<summary>用 Python 走一步</summary>
-
-需要 Python 3.10 或更新版本。在装好工具、已经建了 `first-game` 的工作区运行。如果试玩服务还占着这个终端，先按 Ctrl+C。
-
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install ./node_modules/game-anything/harness/agent-api/python
-```
-
-用 `.venv/bin/python` 运行下面的代码。它按种子开一个训练任务，从当前合法动作里抽一个，再走一步。
-
-```python
-from ga_env import GymEnv
-with GymEnv(command=["npx", "--no-install", "ga", "env", "first-game"]) as env:
-    obs, info = env.reset(seed=100001, options={"split": "train"})
-    action = env.action_space.sample(mask=info["action_mask"])
-    obs, reward, terminated, truncated, info = env.step(action)
-```
-
-[训练和评测说明](harness/agent-api/docs/RL_STANDARD.md) · [基线策略](harness/agent-api/baselines/README.md)
-
-</details>
-
-## 生态和接入
-
-| 用途 | 去哪里看 |
-| --- | --- |
-| 编程工具 | 各编程工具共用的工作区说明和技能副本。[安装说明](integrations/HOSTS.md) |
-| 游戏引擎 | 引擎模板和网页导出方式。[网页导出约定](harness/kits/engine-templates/README.md) |
-| 训练平台 | 把客户端和运行器接到外部训练平台。[环境接入](harness/kits/schemas/game-api.md#local-protocol-and-clients) |
-| 游戏大厅 | 构建和部署大厅，也可以嵌入其他页面或接计数服务。[大厅部署](gamehub/README.md#static-release) |
-| 框架评测 | 研究记录和能复跑的框架评测。[评测目录](eval/README.md) |
-
-<details>
-<summary>仓库目录</summary>
-
-| 路径 | 用途 |
-| --- | --- |
-| [`harness/`](harness/README.md) | 制作与验证游戏所需的手册、命令行、素材套件和智能体接口。 |
-| [`gamehub/`](gamehub/README.md) | 可在浏览器中游玩的游戏目录，以及构建和投稿集成。 |
-| [`games/`](games/) | 首发游戏。 |
-| [`integrations/`](integrations/HOSTS.md) | 各编程工具的安装说明和共用的工作区说明。 |
-| [`eval/`](eval/README.md) | 评估研究和基准测试。 |
-| [`assets/readme/`](assets/readme/) | 仓库自述文件所用的图片。 |
-| [`scripts/`](scripts/) | 安装与发布命令。 |
-
-</details>
-
-## 能学到什么
-
-16 款首发游戏覆盖 10 大领域，大多教的是能拿来做事的知识：给药、分诊、信号配时、限量试剂、什么时候加息。
-
-<table>
-<tr><th>领域</th><th>游戏</th><th>学什么</th></tr>
-<tr><td valign="top"><b>AI 与计算机科学</b> (1)</td><td>大O仓库</td><td>排序与查找：比较次数、最好/最坏情况、n log n 下界、计数排序、二分查找</td></tr>
-<tr><td valign="top"><b>交通与城市规划</b> (1)</td><td>一路绿灯</td><td>信号配时：最小延误周期、饱和流率、绿信比、相位差、排队长度</td></tr>
-<tr><td rowspan="4" valign="top"><b>物理与工程</b> (4)</td><td>信我，桥能过</td><td>平面桁架静力平衡、节点法、索只受拉、欧拉屈曲</td></tr>
-<tr><td>点亮小镇</td><td>电压电流关系、串并联、守恒定律、保险丝选型</td></tr>
-<tr><td>太空快递</td><td>轨道力学</td></tr>
-<tr><td>滑翔回家</td><td>热气流滑翔、最佳巡航速度（speed to fly）</td></tr>
-<tr><td rowspan="4" valign="top"><b>生命科学与医学</b> (4)</td><td>十个冬天</td><td>Lotka–Volterra 捕食模型、10% 营养级规则、环境容纳量</td></tr>
-<tr><td>开什么花</td><td>孟德尔遗传、自由组合、不完全显性、测交、连锁与重组</td></tr>
-<tr><td>陈阿姨的药</td><td>药代动力学：半衰期、蓄积与稳态、负荷剂量、肾功能调量</td></tr>
-<tr><td>下一位</td><td>急诊五级分诊（算法第 5 版，成人）</td></tr>
-<tr><td valign="top"><b>化学与材料科学</b> (1)</td><td>一个原子都不浪费</td><td>化学计量：配平、限量试剂、产率</td></tr>
-<tr><td valign="top"><b>地球科学与环境</b> (1)</td><td>明日天空</td><td>天气学：锋面、气压趋势、云属、风向转变、辐射雾</td></tr>
-<tr><td valign="top"><b>社会科学与心理学</b> (1)</td><td>异议！</td><td>美国联邦证据规则</td></tr>
-<tr><td valign="top"><b>语言与语言学</b> (1)</td><td>拼出个字</td><td>汉字结构：形旁、声旁，六书里的象形、会意、形声（以 2013 年《通用规范汉字表》为准）</td></tr>
-<tr><td valign="top"><b>设计与艺术</b> (1)</td><td>街头乐队</td><td>功能和声：和弦音、主—下属—属的功能进行、外声部独立、倾向音解决、终止式</td></tr>
-<tr><td valign="top"><b>商业与经济</b> (1)</td><td>央行十二月</td><td>货币政策：利率规则、附加预期的菲利普斯曲线、政策时滞、前瞻指引</td></tr>
-</table>
-
-<details>
-<summary>展开全部 16 款游戏</summary>
-
-| 封面 | 游戏与领域 |
-| --- | --- |
-| [<img src="assets/readme/covers/bridge.zh-CN.webp" width="78" alt="信我，桥能过的商店封面">][play-bridge] | **信我，桥能过** · [试玩][play-bridge]<br>*桁架静力学* · 把桥架撑稳，选能承重的杆件，再放卡车过去。 |
-| [<img src="assets/readme/covers/circuits.zh-CN.webp" width="78" alt="点亮小镇的商店封面">][play-circuits] | **点亮小镇** · [试玩][play-circuits]<br>*电路* · 给小店接线，撑过晚间用电高峰，别烧断保险丝。 |
-| [<img src="assets/readme/covers/ecology.zh-CN.webp" width="78" alt="十个冬天的商店封面">][play-ecology] | **十个冬天** · [试玩][play-ecology]<br>*种群生态* · 放狼、控鹿、修栖地，看看这片草甸能不能撑过十个冬天。 |
-| [<img src="assets/readme/covers/genetics.zh-CN.webp" width="78" alt="开什么花的商店封面">][play-genetics] | **开什么花** · [试玩][play-genetics]<br>*植物遗传* · 挑亲本来杂交，在约定的日子前种出客人要的花。 |
-| [<img src="assets/readme/covers/glider.zh-CN.webp" width="78" alt="滑翔回家的商店封面">][play-glider] | **滑翔回家** · [试玩][play-glider]<br>*越野滑翔* · 借上升气流爬高，选对航速，在日落前飞回家。 |
-| [<img src="assets/readme/covers/hanzi.zh-CN.webp" width="78" alt="拼出个字的商店封面">][play-hanzi] | **拼出个字** · [试玩][play-hanzi]<br>*汉字结构* · 用形旁和声旁拼出店家要的字。 |
-| [<img src="assets/readme/covers/harmony.zh-CN.webp" width="78" alt="街头乐队的商店封面">][play-harmony] | **街头乐队** · [试玩][play-harmony]<br>*功能和声* · 给旋律配和弦，在重拍上落准。 |
-| [<img src="assets/readme/covers/monetary.zh-CN.webp" width="78" alt="央行十二月的商店封面">][play-monetary] | **央行十二月** · [试玩][play-monetary]<br>*货币政策* · 开十二次议息会，调利率稳物价，同时防住衰退。 |
-| [<img src="assets/readme/covers/objection.zh-CN.webp" width="78" alt="异议！的商店封面">][play-objection] | **异议！** · [试玩][play-objection]<br>*法庭证据规则* · 听清检方提问，找准理由，在证人回答前提出异议。 |
-| [<img src="assets/readme/covers/orbit.zh-CN.webp" width="78" alt="太空快递的商店封面">][play-orbit] | **太空快递** · [试玩][play-orbit]<br>*轨道力学* · 算准点火时机，用一罐燃料在空间站之间送货。 |
-| [<img src="assets/readme/covers/pharma.zh-CN.webp" width="78" alt="陈阿姨的药的商店封面">][play-pharma] | **陈阿姨的药** · [试玩][play-pharma]<br>*药代动力学* · 安排每次给药的剂量和时间，让药物浓度留在治疗范围内。 |
-| [<img src="assets/readme/covers/reaction.zh-CN.webp" width="78" alt="一个原子都不浪费的商店封面">][play-reaction] | **一个原子都不浪费** · [试玩][play-reaction]<br>*化学计量* · 配平方程式，按比例倒试剂，刚好做够这笔订单。 |
-| [<img src="assets/readme/covers/sorter.zh-CN.webp" width="78" alt="大O仓库的商店封面">][play-sorter] | **大O仓库** · [试玩][play-sorter]<br>*排序与搜索* · 挑合适的算法，在机器人电量耗尽前把货箱排好。 |
-| [<img src="assets/readme/covers/traffic.zh-CN.webp" width="78" alt="一路绿灯的商店封面">][play-traffic] | **一路绿灯** · [试玩][play-traffic]<br>*交通信号配时* · 调周期和绿灯，把早高峰快堵住路口的车流放过去。 |
-| [<img src="assets/readme/covers/triage.zh-CN.webp" width="78" alt="下一位的商店封面">][play-triage] | **下一位** · [试玩][play-triage]<br>*急诊分诊* · 看症状和体征，判断哪位病人该先进去。 |
-| [<img src="assets/readme/covers/weather.zh-CN.webp" width="78" alt="明日天空的商店封面">][play-weather] | **明日天空** · [试玩][play-weather]<br>*天气预报* · 看云、风和气压，升起明天的预报旗。 |
-
-</details>
-
-## 路线图
-
-- **AI、编程和数据科学的游戏。** 现在讲计算机的只有大O仓库一款。接下来做机器学习（过拟合、梯度下降的学习率）、数据科学（A/B 测试的显著性、抽样偏差）和更多编程主题。
-- **更专业的游戏制作流程。** 让做游戏更像一个真正的工作室：策划、美术、音频、测试和制作各有明确的分工，各自交接、各自把关。
-- **每款游戏都有专业的画面。** 每款游戏按自己的风格生成美术，3D 模型、音效、配音和配乐来自主流生成服务，并优先查找开源素材、自动署名。
-- **创作画布。** 一款游戏的策划、美术、音频、代码和试玩截图摆在一起，一处就能看清、调整整个游戏。
-- **MOD 和插件市场。** 给已有游戏做的 MOD，以及教智能体新技能、新工具的插件，都在 GameHub 上分享和评分。
-- **更多领域知识变成人机共用的游戏。** 把更多领域的知识做成人玩得上头、智能体也能训练的游戏，既有我们做的，也有社区投稿。现在的游戏偏理工医（16 款里占 12 款），还没覆盖的有：历史、地理、文学、哲学、数学本身（概率、几何）。
-- **联机多人。** 和朋友在线一起玩。优先级较低，排在以上各项之后。
-
-## 致谢
-
-感谢项目用到的工具、组件和知识来源。随项目分发的组件及其许可证原文见[第三方声明](THIRD_PARTY_NOTICES.md)。
-
-**同样优秀的游戏制作框架项目：** Claude-Code-Game-Studios · awesome-gamedev-agent-skills · novel-to-game · godogen · OpenGame
-
-<details>
-<summary>工具和编程助手</summary>
-
-Codex、Claude Code、WorkBuddy、CodeBuddy、Gemini CLI、Antigravity CLI、Cursor、OpenCode、DeepSeek Harness、GitHub Copilot、nanobot、Blender、Node.js、npm、npx、Python、Gitleaks、Docker、GitHub、GitHub Actions、Playwright、Chromium、Chrome、Firefox、WebKit、Safari、FFmpeg、Sharp、Pillow、NumPy、glTF Transform
-
-</details>
-
-<details>
-<summary>运行时和引擎</summary>
-
-Phaser、Three.js、Godot、Unity、Tone.js、Ink、inkjs、Gymnasium、PettingZoo、CleanRL、PyTorch、Verifiers、ICU、CLDR、Unicode
-
-</details>
-
-<details>
-<summary>素材来源和许可证</summary>
-
-Kenney、Interface Sounds、KayKit、Quaternius、Poly Haven、Pixel Frog、Game-icons.net、SubspaceAudio、Project Utopia、SketchyLogic、itch.io、Creative Commons、MIT、SIL Open Font License、Microsoft、IBM Corp、Mapbox、Three.js Authors、Richard Davey、Arnout Kazemier、Vladimir Agafonkin、Don McCurdy、Christoph Guttandin、Yotam Mann、inkle Ltd、inkjs contributors、Stefan Gustavson and Ian McEwan、The Anton Project Authors、The Atkinson Hyperlegible Next Project Authors、The Barlow Project Authors、The Cormorant Project Authors、The Fraunces Project Authors、The Instrument Serif Project Authors、The Outfit Project Authors、The Silkscreen Project Authors
-
-</details>
-
-<details>
-<summary>知识来源和标准</summary>
-
-| 来源 | 用途 |
-| --- | --- |
-| 美国《联邦证据规则》；Cornell LII；United States Courts；UNCITRAL | 法庭证据规则和法条原文 |
-| ESI 急诊分诊手册（ENA）；American Red Cross | 急诊分级和评估 |
-| OpenStax《生物学》；孟德尔 | 种群动态和遗传 |
-| OpenStax《化学》；IUPAC；CIAAW 标准原子量 | 化学计量和原子量 |
-| 《大学物理》；欧姆；基尔霍夫 | 电路 |
-| Baker & Haynes《工程静力学》 | 桁架受力和平衡 |
-| Katzung《基础与临床药理学》；FDA；PubMed；StatPearls | 药代动力学和临床资料 |
-| NASA（Glenn、NSSDCA、JPL《航天基础》）；ESA；开普勒；霍曼 | 轨道力学和转移轨道 |
-| 美联储；欧央行；John B. Taylor；Milton Friedman；American Economic Review | 货币政策规则和传导 |
-| FAA《滑翔飞行手册》；MacCready | 滑翔和最佳速度 |
-| FHWA《交通信号配时手册》；Webster | 信号配时和排队 |
-| WMO《国际云图》；NOAA 美国国家气象局；Met Office；UCAR | 云、锋面和天气预报 |
-| EPA；USGS；Biological Conservation；National Geographic Society；FAO；USDA | 生态、地形和农业 |
-| Cormen 等《算法导论》；Knuth《计算机程序设计艺术》；GS1 | 排序、查找和货品编码 |
-| 《说文解字》；《通用规范汉字表》；CHISE IDS；cjkvi-ids；Wikisource | 汉字结构和字形数据 |
-| Open Music Theory（开放音乐理论） | 功能和声和节拍 |
-| LibreTexts；VIVA Pressbooks；Macmillan；W. H. Freeman；NGSS | 开放教材和科学课程标准 |
-| NFPA；ISO；ITU-R BS.1770-5 与 BS.2434；GANG IESD；Sony ASWG-R001 | 安全标准和音频响度 |
-| MDN；W3C WCAG；Apple HIG；Game Accessibility Guidelines；Xbox Accessibility Guidelines | 浏览器接口和无障碍 |
-| Netflix 字幕规范；Fitts；Hick；Nielsen Norman Group；Journal of Memory and Language；CHI PLAY | 字幕、交互时长和玩家研究 |
-| Ron Gilbert；Emily Short；Daniel Cook；Raph Koster；Ian Schreiber；Keith Burgun；Side | 谜题依赖、叙事结构、技能原子、数值平衡、随机性和配音制作 |
-| Clint Hocking；Don Carson；Henry Jenkins；《The Art of Failure》（MIT Press）；ScreenSkills；V&A | 叙事、世界观和制作分工 |
-| Oklab；《Color and Light》；《Figure Drawing for All It's Worth》；《Framed Ink》；《How to Render》；《The Illusion of Life》；SIGGRAPH | 色彩、造型、构图和动画 |
-| The Art of Screenshake（Jan Willem Nijman）；Juice It or Lose It（Martin Jonasson、Petri Purho）；Math for Game Programmers（GDC）；Robert Penner | 手感、镜头反馈和缓动 |
-| Chris Wilson；Winifred Phillips | 音频调度和分层配乐 |
-| King Arthur Baking；Royal Mail；UPS；Lufthansa | 具体决策参照的公开服务规程 |
-
-</details>
-
-<details>
-<summary>服务和集成</summary>
-
-AGX、Cloudflare、OpenAI、GPT Image、ImageGen、VideoGen、ElevenLabs、Tencent
-
-</details>
-
-## 微信群
-
-欢迎加入 **AGX 平台交流群 6**，交流游戏创作、使用体验和建议。用微信扫描下方二维码，或点击图片查看原图。
-
-<p align="center">
-<a href="https://github.com/HKUDS/Game-Anything/blob/main/assets/readme/wechat-group.png"><img src="assets/readme/wechat-group.png" width="360" alt="AGX 平台交流群 6 微信群二维码"></a>
-</p>
-
-二维码有效期：**2026 年 12 月 17 日前**。
-
-## 参与贡献
-
-[贡献指南](CONTRIBUTING.md)说明如何改进框架或提交游戏。安全问题可以按[安全报告流程](SECURITY.md)私下提交。
-
-## 许可证
-
-项目采用 [`MIT` 许可证](LICENSE)。随项目分发的组件适用[第三方声明](THIRD_PARTY_NOTICES.md)里的各自条款。
+代码与游戏内容采用 MIT 许可；第三方素材保留各自许可，列在 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 [node-requirement]: package.json
 [python-requirement]: harness/agent-api/python/pyproject.toml
@@ -571,35 +69,8 @@ AGX、Cloudflare、OpenAI、GPT Image、ImageGen、VideoGen、ElevenLabs、Tence
 [license-badge]: https://img.shields.io/badge/License-MIT-green
 [node-badge]: https://img.shields.io/badge/Node.js-%3E%3D20.10.0-339933
 [python-badge]: https://img.shields.io/badge/Python-%3E%3D3.10-3776ab
-[ci-workflow]: https://github.com/HKUDS/Game-Anything/actions/workflows/test.yml
-[gamehub]: https://agx.cool/#/gamehub
-[play-bridge]: https://bridge.gameanything.cc/game/index.html?lang=zh-CN
-[play-circuits]: https://circuits.gameanything.cc/game/index.html?lang=zh-CN
-[play-ecology]: https://ecology.gameanything.cc/game/index.html?lang=zh-CN
-[play-genetics]: https://genetics.gameanything.cc/game/index.html?lang=zh-CN
-[play-glider]: https://glider.gameanything.cc/game/index.html?lang=zh-CN
-[play-hanzi]: https://hanzi.gameanything.cc/game/index.html?lang=zh-CN
-[play-harmony]: https://harmony.gameanything.cc/game/index.html?lang=zh-CN
-[play-monetary]: https://monetary.gameanything.cc/game/index.html?lang=zh-CN
-[play-objection]: https://objection.gameanything.cc/game/index.html?lang=zh-CN
-[play-orbit]: https://orbit.gameanything.cc/game/index.html?lang=zh-CN
-[play-pharma]: https://pharma.gameanything.cc/game/index.html?lang=zh-CN
-[play-reaction]: https://reaction.gameanything.cc/game/index.html?lang=zh-CN
-[play-sorter]: https://sorter.gameanything.cc/game/index.html?lang=zh-CN
-[play-traffic]: https://traffic.gameanything.cc/game/index.html?lang=zh-CN
-[play-triage]: https://triage.gameanything.cc/game/index.html?lang=zh-CN
-[play-weather]: https://weather.gameanything.cc/game/index.html?lang=zh-CN
+[ci-workflow]: https://github.com/cookabc/kachi-game/actions/workflows/test.yml
+[gamehub]: games/
+[play-kachi-investor]: games/kachi-investor/
 
 <!-- END SITE LINKS -->
-
-<div align="center">
-
-<p>
-  <img src="https://visitor-badge.laobi.icu/badge?page_id=HKUDS.Game-Anything&style=for-the-badge&color=00d4ff" alt="Views">
-</p>
-
-</div>
-
-## Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=HKUDS/Game-Anything&type=Date)](https://star-history.com/#HKUDS/Game-Anything&Date)

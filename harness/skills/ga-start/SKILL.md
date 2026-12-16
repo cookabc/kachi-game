@@ -30,7 +30,7 @@ npx --no-install ga next <dir>
 For a new game, pick a short directory name from the request. For a round already in
 progress, use `ga next <dir>`. Look for `production/flow.json` or follow
 [recovery](references/recover-review.md) if the game folder is unclear. For setup or
-a demo, use the [Quick Start](../../../README.md#quick-start).
+a demo, use [Make the first playable build](../../README.md#make-the-first-playable-build).
 
 Follow the **current stage** that `ga next` prints. Open only the matching row under
 [What I Need Now](../game-anything/SKILL.md#what-i-need-now) and the linked craft

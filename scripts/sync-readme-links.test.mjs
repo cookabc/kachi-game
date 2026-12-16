@@ -38,7 +38,7 @@ for (const [file, locale, label] of [['README.md', 'en', 'Play'], ['README_zh.md
     assert.doesNotMatch(fallback, optionalBadge);
     assert.match(fallback, /\[gamehub\]: games\//);
     const ids = [...fallback.matchAll(new RegExp(`\\[${label}\\]\\[play-([^\\]]+)\\]`, 'g'))];
-    assert.equal(ids.length, 16);
+    assert.equal(ids.length, 1);
     for (const [, id] of ids) {
       assert.ok(fallback.includes(`[play-${id}]: games/${id}/\n`));
       await access(new URL(`../games/${id}/ga.json`, import.meta.url));
@@ -77,17 +77,17 @@ for (const [file, locale, label] of [['README.md', 'en', 'Play'], ['README_zh.md
     assert.deepEqual(readSite({ hubBaseUrl: 'https://games.example.org/project/hub/', repo: 'example/game-anything' }), site);
     const hosted = syncReadme(readme, { ...options, ...site });
     assert.ok(hosted.includes(`[gamehub]: https://games.example.org/project/hub/?lang=${locale}`));
-    assert.equal([...hosted.matchAll(new RegExp(`\\[play-[^\\]]+\\]: https://games\\.example\\.org/project/hub/play/[^/]+/\\?lang=${locale}\\n`, 'g'))].length, 16);
+    assert.equal([...hosted.matchAll(new RegExp(`\\[play-[^\\]]+\\]: https://games\\.example\\.org/project/hub/play/[^/]+/\\?lang=${locale}\\n`, 'g'))].length, 1);
     assert.ok(hosted.includes(`(${liveCi})][ci-workflow]`));
     assert.equal(syncReadme(hosted, { ...options, ...site }), hosted);
     assert.equal(syncReadme(hosted, { ...options, ...local }), syncReadme(readme, { ...options, ...local }));
     const live = readSite({ hubBaseUrl: '', lobbyUrl: 'https://lobby.example.org/#/hub', playUrl: 'https://{id}.example.org/game/index.html', repo: '' });
     const linked = syncReadme(readme, { ...options, ...live });
     assert.ok(linked.includes('[gamehub]: https://lobby.example.org/#/hub\n'));
-    assert.equal([...linked.matchAll(new RegExp(`\\[play-([a-z]+)\\]: https://\\1\\.example\\.org/game/index\\.html\\?lang=${locale}\\n`, 'g'))].length, 16);
+    assert.equal([...linked.matchAll(new RegExp(`\\[play-([a-z-]+)\\]: https://\\1\\.example\\.org/game/index\\.html\\?lang=${locale}\\n`, 'g'))].length, 1);
     assert.throws(() => readSite({ hubBaseUrl: '', playUrl: 'https://example.org/game/', repo: '' }), /playUrl must contain \{id\}/);
     assert.throws(() => readSite({ hubBaseUrl: '', lobbyUrl: 'http://example.org/', repo: '' }), /must be empty or HTTPS/);
-    assert.throws(() => syncReadme(readme.replace(`[${label}][play-bridge]`, `[${label}](games/bridge/)`), { ...options, ...site }), {
+    assert.throws(() => syncReadme(readme.replace(`[${label}][play-kachi-investor]`, `[${label}](games/kachi-investor/)`), { ...options, ...site }), {
       message: /Each game must have one Play link/,
     });
   });
@@ -98,10 +98,10 @@ test('npm copies use GitHub links for repository content', async () => {
   const github = 'https://github.com/example/game-anything';
   const source = syncReadme(readme, { hub: '', github, locale: 'en', node: '>=20', python: '>=3.10' });
   const packed = packedReadme(source, github);
-  assert.ok(packed.includes(`src="${github}/raw/HEAD/assets/readme/avatar.webp"`));
-  assert.ok(packed.includes(`![The 16 launch games](${github}/raw/HEAD/assets/readme/cover-wall.webp)`));
-  assert.ok(packed.includes(`[third-party notices](${github}/blob/HEAD/THIRD_PARTY_NOTICES.md)`));
-  assert.ok(packed.includes(`[play-objection]: ${github}/tree/HEAD/games/objection/`));
+  assert.ok(packed.includes(`![Kachi 交易街 opening screen: choose a tier and start the six-stop journey with Azhi](${github}/raw/HEAD/games/kachi-investor/store/readme/kachi-ready.webp)`));
+  assert.ok(packed.includes(`[Game guide (中文)](${github}/blob/HEAD/KACHI.md)`));
+  assert.ok(packed.includes(`[THIRD_PARTY_NOTICES.md](${github}/blob/HEAD/THIRD_PARTY_NOTICES.md)`));
+  assert.ok(packed.includes(`[play-kachi-investor]: ${github}/tree/HEAD/games/kachi-investor/`));
   assert.throws(() => packedReadme(source, ''), /Set site.json repo/);
 });
 
