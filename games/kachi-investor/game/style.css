@@ -436,14 +436,15 @@ html[data-fast="1"] * { animation:none!important; transition:none!important }
 /* Leave room for a two-line receipt and the entire risk reminder on phones.
    Keep the sheet content and controls in the document flow for larger type. */
 @media(max-width:600px) and (max-height:880px) {
-  body:not(.ended) .sheet { padding-block:var(--space-2) }
-  body:not(.ended) .speech { padding-block:var(--space-1); line-height:1.2 }
+  body:not(.ended) .sheet { padding-block:var(--space-1) }
+  body:not(.ended) .speech { padding-block:0; line-height:1.2 }
   body:not(.ended) .owl { width:56px }
   .brief-sheet :is(td,th,.datum) { padding-block:0 }
-  .receipt { margin-bottom:var(--space-1); padding-bottom:var(--space-1); line-height:1.2 }
-  .tickets { gap:var(--space-2) }
-  .ticket { padding-block:var(--space-1); line-height:1.2 }
+  .receipt { margin-bottom:0; padding-bottom:0; line-height:1.2 }
+  .tickets { gap:var(--space-1) }
+  .ticket { padding-block:0; line-height:1.2 }
   body:not(.ended) #mission { padding-block:var(--space-1); line-height:1.2 }
+  .pockets { gap:var(--space-1) }
 }
 @media(max-width:600px) and (max-height:830px) {
   body:not(.ended) .street { gap:var(--space-1) }
