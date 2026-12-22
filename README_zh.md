@@ -71,6 +71,6 @@ npm run test:browser
 [python-badge]: https://img.shields.io/badge/Python-%3E%3D3.10-3776ab
 [ci-workflow]: https://github.com/cookabc/kachi-game/actions/workflows/test.yml
 [gamehub]: games/
-[play-kachi-investor]: games/kachi-investor/
+[play-kachi-investor]: https://kachi-game.vercel.app/
 
 <!-- END SITE LINKS -->

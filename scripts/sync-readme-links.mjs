@@ -35,8 +35,8 @@ export function readSite({ hubBaseUrl, lobbyUrl = '', playUrl = '', repo, npm = 
     return { label: label.trim(), url: escapeLinkUrl(new URL(url).href) };
   });
   const https = (value) => typeof value === 'string' && (!value || (URL.canParse(value) && new URL(value).protocol === 'https:'));
-  if (!https(lobbyUrl) || !https(playUrl.replace('{id}', 'id')) || (playUrl && !playUrl.includes('{id}'))) {
-    throw new Error('site.json lobbyUrl and playUrl must be empty or HTTPS URLs, and playUrl must contain {id}.');
+  if (!https(lobbyUrl) || !https(playUrl.replace('{id}', 'id'))) {
+    throw new Error('site.json lobbyUrl and playUrl must be empty or HTTPS URLs. playUrl may use {id}; without it, it is the single-game entry for every play link.');
   }
   const settings = { github, lobby: lobbyUrl, play: playUrl, npm: npm.trim(), pypi: pypi.trim(), community: communityLinks };
   if (typeof hubBaseUrl !== 'string') {
@@ -99,7 +99,7 @@ export function syncReadme(source, { hub, lobby = '', play = '', github, locale,
     ...(python ? [`[python-badge]: ${badge('Python', python, '3776ab')}`] : []),
     `[ci-workflow]: ${ciWorkflow}`,
     `[gamehub]: ${lobby || hubLink('', 'games/')}`,
-    ...ids.map((id) => `[play-${id}]: ${play ? `${play.replace('{id}', id)}?lang=${locale}` : hubLink(`play/${id}/`, `games/${id}/`)}`),
+    ...ids.map((id) => `[play-${id}]: ${play ? (play.includes('{id}') ? `${play.replace('{id}', id)}?lang=${locale}` : play) : hubLink(`play/${id}/`, `games/${id}/`)}`),
     '', '<!-- END SITE LINKS -->',
   ];
   return source.replace(badgeSection, () => badges.join('\n')).replace(block, () => lines.join('\n'));

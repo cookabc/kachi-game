@@ -1,10 +1,10 @@
 {
   "hubBaseUrl": "",
   "lobbyUrl": "",
-  "playUrl": "",
+  "playUrl": "https://kachi-game.vercel.app/",
   "repo": "cookabc/kachi-game",
   "npm": "",
   "pypi": "",
   "community": [],
-  "comment": "Kachi 交易街 README 的徽章与链接来源。repo 用于 CI 徽章及打包后 README 的仓库链接；README.md / README_zh.md 中的站点徽章区块和链接定义区块由 scripts/sync-readme-links.mjs 生成，改这里后运行该脚本。"
+  "comment": "Kachi 交易街 README 的徽章与链接来源。repo 用于 CI 徽章及打包后 README 的仓库链接；playUrl 是线上试玩入口（单游戏直接使用根地址，无需 {id}）；README.md / README_zh.md 中的站点徽章区块和链接定义区块由 scripts/sync-readme-links.mjs 生成，改这里后运行该脚本。"
 }

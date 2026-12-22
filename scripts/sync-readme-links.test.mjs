@@ -85,7 +85,10 @@ for (const [file, locale, label] of [['README.md', 'en', 'Play'], ['README_zh.md
     const linked = syncReadme(readme, { ...options, ...live });
     assert.ok(linked.includes('[gamehub]: https://lobby.example.org/#/hub\n'));
     assert.equal([...linked.matchAll(new RegExp(`\\[play-([a-z-]+)\\]: https://\\1\\.example\\.org/game/index\\.html\\?lang=${locale}\\n`, 'g'))].length, 1);
-    assert.throws(() => readSite({ hubBaseUrl: '', playUrl: 'https://example.org/game/', repo: '' }), /playUrl must contain \{id\}/);
+    const rootPlay = readSite({ hubBaseUrl: '', playUrl: 'https://example.org/game/', repo: '' });
+  assert.equal(rootPlay.play, 'https://example.org/game/');
+  const rooted = syncReadme(readme, { ...options, ...rootPlay });
+  assert.ok(rooted.includes('[play-kachi-investor]: https://example.org/game/\n'));
     assert.throws(() => readSite({ hubBaseUrl: '', lobbyUrl: 'http://example.org/', repo: '' }), /must be empty or HTTPS/);
     assert.throws(() => syncReadme(readme.replace(`[${label}][play-kachi-investor]`, `[${label}](games/kachi-investor/)`), { ...options, ...site }), {
       message: /Each game must have one Play link/,
