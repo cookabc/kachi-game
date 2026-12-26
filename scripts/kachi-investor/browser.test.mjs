@@ -301,7 +301,64 @@ async function keyboard() {
   console.log('keyboard, tiers, sound preference, pause, invalid seed, replay, five-run history');
 }
 
+async function tripRecovery() {
+  const page = await open(390, 844, 'reduce');
+  const key = 'kachi-investor:trip:v1';
+  const ready = async () => {
+    await page.reload();
+    await page.waitForSelector(start + ':enabled');
+  };
+  const play = async () => {
+    const args = await page.evaluate(() => ({observation: window.__GA__.env.observe(), legal: window.__GA__.legalActions()}));
+    await page.tap(action(act(args)));
+  };
+  await page.tap(start);
+  await play();
+  await play();
+  const original = await snapshot(page);
+  const get = () => page.evaluate(k => JSON.parse(sessionStorage.getItem(k)), key);
+  const put = data => page.evaluate(([k, value]) => sessionStorage.setItem(k, JSON.stringify(value)), [key, data]);
+  const saved = await get();
+  assert.deepEqual(Object.keys(saved).sort(), ['actions', 'seed', 'tier', 'version']);
+  for (const invalid of [{seed: 7}, {tier:'strict'}, {actions:[saved.actions[0], 'bad-ticket']}, {version:'expired'}]) {
+    await put({...saved, ...invalid});
+    await ready();
+    assert.ok(await page.isHidden('#continue-trip'));
+    assert.equal((await snapshot(page)).turn, 0);
+  }
+  await put({...saved, cash:9999999, score:9000});
+  await ready();
+  assert.equal((await snapshot(page)).records.length, 0);
+  assert.equal(await page.innerText('#continue-trip'), '继续第 3 站');
+  await page.screenshot({path:shots + '/continue-trip.png'});
+  await page.focus('#continue-trip');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#ready', {state:'hidden'});
+  assert.deepEqual(await snapshot(page), original);
+  assert.ok(await page.isVisible('.receipt'));
+  for (let n = 2; n < 6; n++) await play();
+  assert.equal((await snapshot(page)).outcome, 'won');
+  assert.equal(await get(), null);
+  await put(saved);
+  await ready();
+  await page.tap(start);
+  assert.equal((await snapshot(page)).turn, 0);
+  assert.equal(await get(), null);
+  await play();
+  await page.keyboard.press('Escape');
+  await page.click('#use-seed');
+  assert.equal(await get(), null);
+  await page.addInitScript(() => Object.defineProperty(window, 'sessionStorage', { get() { throw Error('blocked'); } }));
+  await ready();
+  await page.tap(start);
+  await play();
+  assert.equal((await snapshot(page)).turn, 1);
+  await page.close();
+  console.log('session recovery, exact replay, invalid choices, storage denial, reset and settlement');
+}
+
 try {
+  await tripRecovery();
   for (const size of [[1280,800],[390,844],[320,568],[844,390],[1024,768],[1280,720],[1920,1080],[768,1024]]) await walk(...size);
   await streetReplay();
   await walletLoss();

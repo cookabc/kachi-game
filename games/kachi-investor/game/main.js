@@ -381,6 +381,52 @@ function focusPlay() {
   }
 }
 
+// Keep only human choices. Never load a saved balance or a game state from storage.
+const tripKey = 'kachi-investor:trip:v1';
+let pendingTrip;
+let tripVersion;
+
+function saveTrip(clear = false) {
+  try {
+    if (clear || K.S.outcome) sessionStorage.removeItem(tripKey);
+    else sessionStorage.setItem(tripKey, JSON.stringify({
+      version: tripVersion, seed, tier: tier.id, actions: K.S.records.map(r => r.action)
+    }));
+  } catch { /* Storage is optional, including in offline file viewers. */ }
+}
+
+function readTrip() {
+  let data;
+  try {
+    const raw = sessionStorage.getItem(tripKey);
+    if (!raw || raw.length > 2048) return;
+    data = JSON.parse(raw);
+  } catch { return; }
+  if (data?.version !== tripVersion || data.seed !== seed || data.tier !== tier.id ||
+      !Array.isArray(data.actions) || !data.actions.length || data.actions.length >= stops.length) return;
+  const opening = K.api.snapshot();
+  return K.api.withoutNotifications(() => {
+    try {
+      for (const id of data.actions) {
+        if (typeof id !== 'string' || !K.api.step(id) || K.S.outcome) return;
+      }
+      return K.api.snapshot();
+    } finally {
+      K.api.restore(opening);
+    }
+  });
+}
+
+function offerTrip() {
+  pendingTrip = readTrip();
+  const button = $('continue-trip');
+  button.hidden = !pendingTrip;
+  if (pendingTrip) {
+    button.textContent = `继续第 ${pendingTrip.index + 1} 站`;
+    button.focus({ preventScroll: true });
+  }
+}
+
 function resetEpisode(newSeed, nextTier = tier) {
   const changingTrip = state() === 'ended' && seed !== newSeed;
   seed = newSeed;
@@ -390,6 +436,7 @@ function resetEpisode(newSeed, nextTier = tier) {
   url.searchParams.set('tier', tier.id);
   history.replaceState(null, '', url);
   runtime.reset({ seed });
+  if (state() === 'ready') offerTrip();
   // Consecutive trips can have identical opening tickets. Acknowledge the
   // switch in the visible first-stop guide even when the footer is offscreen.
   if (changingTrip) {
@@ -401,11 +448,21 @@ function resetEpisode(newSeed, nextTier = tier) {
 
 function bindControls() {
   setupSound($('sound'));
+  $('continue-trip').addEventListener('click', () => {
+    if (state() !== 'ready' || !pendingTrip) return;
+    K.api.restore(pendingTrip);
+    document.querySelector('[data-ga-ui="start"]').click();
+  });
   $('compare').addEventListener('close', () => {
     if (!$('compare').open) clearRide();
   });
   window.addEventListener('ga:run-state', () => {
     if (state() === 'playing') {
+      if (pendingTrip) {
+        if (!K.S.records.length) saveTrip(true);
+        pendingTrip = undefined;
+        $('continue-trip').hidden = true;
+      }
       if (focusBeforePause?.isConnected && focusBeforePause.getClientRects().length) {
         focusBeforePause.focus({ preventScroll: true });
         focusBeforePause.scrollIntoView({ block: 'nearest' });
@@ -424,7 +481,10 @@ function bindControls() {
     if (!button) return;
     if (button.dataset.tier) resetEpisode(seed, R.TIERS.find(t => t.id === button.dataset.tier));
     if (button.dataset.gaAction && state() === 'playing' && !document.querySelector('dialog[open]')) {
-      if (K.api.step(button.dataset.gaAction)) receiptSound(K.S.result, K.S.outcome, $('guide').dataset.mood);
+      if (K.api.step(button.dataset.gaAction)) {
+        saveTrip();
+        receiptSound(K.S.result, K.S.outcome, $('guide').dataset.mood);
+      }
     }
     if (button.hasAttribute('data-stop')) guide(Number(button.dataset.stop));
     if (button.hasAttribute('data-pocket')) {
@@ -453,7 +513,10 @@ function bindControls() {
   // Validate before the kernel's reset listener can discard the current trip.
   $('use-seed').addEventListener('click', e => {
     e.stopImmediatePropagation();
-    if ($('next-seed').reportValidity()) resetEpisode($('next-seed').valueAsNumber);
+    if ($('next-seed').reportValidity()) {
+      saveTrip(true);
+      resetEpisode($('next-seed').valueAsNumber);
+    }
   }, true);
   $('recent-runs').addEventListener('click', e => {
     const row = e.target.closest('[data-replay]');
@@ -516,6 +579,8 @@ try {
   document.querySelector('[data-ga-ui="start"]').disabled = false;
   $('ready').removeAttribute('aria-busy');
   $('opening').hidden = true;
+  tripVersion = manifest.version;
+  offerTrip();
   window.dispatchEvent(new Event('kachi-ready'));
 } catch (error) {
   window.dispatchEvent(new Event('kachi-boot-error'));

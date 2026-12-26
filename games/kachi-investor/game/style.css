@@ -619,3 +619,11 @@ html[data-fast="1"] * { animation:none!important; transition:none!important }
  .chart-controls button {font-size:15px}
  .chart-head,.chart-line small {font-size:12px}
 }
+
+.depart { display:flex; align-items:stretch; gap:10px }
+.depart .go { flex:1; min-width:0 }
+.depart .restart-trip, .depart:has(#continue-trip:not([hidden])) .new-trip { display:none }
+.depart:has(#continue-trip:not([hidden])) .restart-trip { display:inline }
+#ready .depart:has(#continue-trip:not([hidden])) .go { padding-inline:4px; font-size:clamp(16px, 4vw, 20px) }
+#ready #continue-trip { flex:1.5 }
+#ready #continue-trip:not([hidden]) + .go { color:var(--deep); background:var(--paper) }

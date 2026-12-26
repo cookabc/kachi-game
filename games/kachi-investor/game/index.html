@@ -56,7 +56,10 @@
      <span>资金风险线<b id="pass-floor"></b></span>
     </div>
    </div>
-   <button class="go" data-ga-ui="start" type="button" disabled>走，逛交易街！<span aria-hidden="true">→</span></button>
+   <div class="depart">
+    <button class="go toggles" id="continue-trip" type="button" hidden></button>
+    <button class="go" data-ga-ui="start" type="button" disabled><span class="new-trip">走，逛交易街！<span aria-hidden="true">→</span></span><span class="restart-trip">从头开始</span></button>
+   </div>
    <button type="button" id="night-open" class="toggles" aria-haspopup="dialog">逛夜市<span id="night-count"></span></button>
    <button type="button" id="album" class="toggles" aria-haspopup="dialog">集邮册</button>
    <p class="fine">约 5 分钟 · 只用虚拟资金</p>
