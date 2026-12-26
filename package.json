@@ -67,7 +67,9 @@
     "test:post": "node scripts/kachi-investor/post-office.test.mjs",
     "test:sound": "node --test scripts/kachi-investor/sound.test.mjs",
     "build": "node scripts/kachi-investor/export-game.mjs",
-    "test:browser": "node scripts/kachi-investor/browser.test.mjs"
+    "test:browser": "node scripts/kachi-investor/browser.test.mjs",
+    "maintain": "uv run --no-project --python 3.12 --with-requirements maintenance/requirements.txt python -B maintenance/check.py",
+    "architecture": "uv run --no-project --python 3.12 --with-requirements maintenance/requirements.txt python -B maintenance/check.py --graph"
   },
   "engines": {
     "node": ">=20.10.0"

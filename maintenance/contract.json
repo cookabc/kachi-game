@@ -1,0 +1,41 @@
+{
+  "workflow": ".github/workflows/maintenance.yml",
+  "required": [
+    "npm-shrinkwrap.json",
+    "scripts/kachi-investor/rules.test.mjs",
+    "vercel.json",
+    "games/kachi-investor/LICENSE",
+    "games/kachi-investor/THIRD_PARTY_NOTICES.md",
+    "scripts/kachi-investor/export.test.mjs",
+    ".github/workflows/kachi.yml",
+    "README.md",
+    "README_zh.md"
+  ],
+  "runtime": [
+    "@gltf-transform/core",
+    "@gltf-transform/extensions",
+    "@gltf-transform/functions",
+    "draco3dgltf",
+    "es-module-lexer",
+    "esbuild",
+    "meshoptimizer",
+    "parse5",
+    "playwright",
+    "sharp"
+  ],
+  "core": {
+    "games/kachi-investor/game/rules.js": "(?!)"
+  },
+  "published": [
+    "games/kachi-investor/THIRD_PARTY_NOTICES.md",
+    "harness/skills/ga-start/SKILL.md",
+    "integrations/HOSTS.md"
+  ],
+  "vendor": {},
+  "directives": {},
+  "upstream": "3113b38da01c259f2a541d277dbff3f97f07a36f",
+  "entrypoints": [
+    "games/kachi-investor/game/main.js",
+    "scripts/kachi-investor/export-game.mjs"
+  ]
+}

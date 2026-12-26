@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文**
 
-**Kachi 交易街** 是一款原创虚构的六站投资交易游戏。把一万美元虚拟资金分成几个口袋，看买卖盘、读财报、买看涨期权、坐一趟杠杆过山车，最后守住钱包的风险线。每一站有三张票可选，挑一张、拿到回执，就能盖上一枚章。不用账号、不用真钱，也不构成投资建议。
+和阿知一起走过交易街。每张票都是一次选择，委托是否完成和实际赚赔分开看。回头试试另一张票，看看判断改变后钱袋会怎样。所有行情均为虚构教学情景。
 
 <!-- BEGIN SITE BADGES -->
 
@@ -10,19 +10,9 @@
 
 <!-- END SITE BADGES -->
 
-[试玩][play-kachi-investor] · [游戏指南](KACHI.md) · [本地试玩](#本地试玩)
+[试玩][play-kachi-investor] · [游戏指南](KACHI.md) · [维护](AGENTS.md) · [本地试玩](package.json)
 
 ![Kachi 交易街开场画面：选择难度，和阿知一起开始六站之旅](games/kachi-investor/store/readme/kachi-ready.webp)
-
-## 怎么玩
-
-- **六站**：分配资金、限价下单、财报估值、期权到期、杠杆压力和钱包安全。
-- **三档难度**：新手、标准和严格。标准与严格档要集齐六枚章，并守住分数和风险线。
-- **夜市**：分金币、给三家店挂价签、调挡跑过山车，点亮三盏灯再逛一晚。
-- **过山车**：第五站交票后，看看哪辆车停在了低谷，收盘时两辆车各剩多少钱。
-- **邮局**：面包坊、灯塔和邮局的来信；集齐三枚邮票拿到「金牌邮差」称号。
-- **阿知**：每做一个选择，阿知都会给提示、反应和回执。
-- **离线可玩**：可导出单文件 HTML；音效可选，减少动态效果下过山车改为手动选站。
 
 <table>
 <tr>
@@ -34,27 +24,6 @@
 <td width="50%" valign="top"><img src="games/kachi-investor/store/readme/kachi-mobile.webp" alt="390 px 手机上的 Kachi 交易街第 1 站"><br><b>手机 · 390 px</b><br>整条街在手机上也能完整游玩。</td>
 </tr>
 </table>
-
-## 本地试玩
-
-需要 Node.js 20.10 或更高版本。
-
-```sh
-npm ci
-npm run dev
-```
-
-打开终端打印的本机地址。`npm run build` 会在 `exports/kachi-investor.html` 生成离线单文件版，并在 `exports/kachi-investor/` 生成可静态托管的文件夹。
-
-## 测试
-
-```sh
-npm run test:kachi
-npm run build
-npm run test:browser
-```
-
-完整命令和验收说明见 [KACHI.md](KACHI.md) 和 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 许可
 

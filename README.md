@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README_zh.md)
 
-**Kachi 交易街** is an original, fictional six-stop investing game. Split $10,000 of virtual money into pockets, read order books and earnings, buy call options and ride a leverage coaster — then keep your wallet above the risk line. Every stop offers three tickets; pick one, get a receipt and earn a stamp. No account, no real money, no investment advice.
+Walk the trading street with Azhi. Read the commission, pick a ticket and compare the receipt with the change in your purse. Try another ticket to see how a different choice plays out. All market scenarios are fictional.
 
 <!-- BEGIN SITE BADGES -->
 
@@ -10,19 +10,9 @@
 
 <!-- END SITE BADGES -->
 
-[Play][play-kachi-investor] · [Game guide (中文)](KACHI.md) · [Run locally](#run-locally)
+[Play][play-kachi-investor] · [Game guide (中文)](KACHI.md) · [Maintenance](AGENTS.md) · [Local play](package.json)
 
 ![Kachi 交易街 opening screen: choose a tier and start the six-stop journey with Azhi](games/kachi-investor/store/readme/kachi-ready.webp)
-
-## How it plays
-
-- **Six stops** — allocation, limit orders, earnings, option expiry, leverage pressure and wallet safety.
-- **Tiers** — practice, standard and strict. Standard and strict need all six stamps plus the score and risk line.
-- **Night market** — hand out coins, hang price tags on three stalls and tune the coaster. Light three lanterns to stay another night.
-- **Coaster** — after the fifth ticket, see which car stops in the trough and how much money each car has left.
-- **Post office** — letters from the bakery, the lighthouse and the post office; collect three stamps for the Gold Postman title.
-- **Azhi the owl** — hints, reactions and receipts follow every choice.
-- **Offline** — single-file HTML export, optional sound and a reduced-motion path that turns the coaster into manual stops.
 
 <table>
 <tr>
@@ -34,27 +24,6 @@
 <td width="50%" valign="top"><img src="games/kachi-investor/store/readme/kachi-mobile.webp" alt="Kachi 交易街 on a 390 px phone: station 1 with tickets"><br><b>Phone · 390 px</b><br>The whole street fits on a phone.</td>
 </tr>
 </table>
-
-## Run locally
-
-Requires Node.js 20.10 or later.
-
-```sh
-npm ci
-npm run dev
-```
-
-Open the address printed by the dev server. `npm run build` exports the offline single-file HTML at `exports/kachi-investor.html` and the static folder `exports/kachi-investor/`.
-
-## Tests
-
-```sh
-npm run test:kachi
-npm run build
-npm run test:browser
-```
-
-The full command list and acceptance notes are in [KACHI.md](KACHI.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

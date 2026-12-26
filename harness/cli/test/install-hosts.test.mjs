@@ -134,9 +134,12 @@ test('one install serves every host from the packed package', async (t) => {
 
   for (const file of ['README.md', 'README_zh.md']) {
     const guide = await read(root, file);
-    assert.match(guide, /npm ci/);
-    assert.match(guide, /npm run dev/);
+    assert.match(guide, /\]\(package\.json\)/);
+    assert.doesNotMatch(guide, /npm (ci|run dev)/);
   }
+  const { scripts } = await readJSON(root, 'package.json');
+  assert.equal(scripts.dev, 'node harness/cli/ga.mjs serve games/kachi-investor');
+  await lstat(path.join(root, 'games/kachi-investor/ga.json'));
   const sample = 'npx --no-install ga init first-game --id first-game --title "First Game" --template room-management';
   assert.equal(run(workspace, '-c', sample).status, 0);
   const browser = await chromium.launch();
