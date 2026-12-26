@@ -1,3 +1,4 @@
+import { replayJourney } from './journey.js';
 import { mountDaily } from './day-window.js';
 import { mountAtlas } from './atlas.js';
 import { createRuntime } from './env-runtime.mjs';
@@ -401,19 +402,8 @@ function readTrip() {
     if (!raw || raw.length > 2048) return;
     data = JSON.parse(raw);
   } catch { return; }
-  if (data?.version !== tripVersion || data.seed !== seed || data.tier !== tier.id ||
-      !Array.isArray(data.actions) || !data.actions.length || data.actions.length >= stops.length) return;
-  const opening = K.api.snapshot();
-  return K.api.withoutNotifications(() => {
-    try {
-      for (const id of data.actions) {
-        if (typeof id !== 'string' || !K.api.step(id) || K.S.outcome) return;
-      }
-      return K.api.snapshot();
-    } finally {
-      K.api.restore(opening);
-    }
-  });
+  if (data?.version !== tripVersion || data.seed !== seed || data.tier !== tier.id) return;
+  return replayJourney({ rules: R, kernel: window.GAKernel, seed, tier, actions: data.actions });
 }
 
 function offerTrip() {

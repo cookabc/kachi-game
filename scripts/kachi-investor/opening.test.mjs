@@ -128,3 +128,53 @@ try {
 } finally {
   await mapBrowser.close();
 }
+
+const idleBrowser = await chromium.launch();
+try {
+  const page = await idleBrowser.newPage({viewport: {width: 390, height: 844}, locale: 'zh-CN'});
+  await page.addInitScript(() => {
+    const raf = window.requestAnimationFrame.bind(window);
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    window.frameCount = window.streetCount = 0;
+    window.requestAnimationFrame = f => raf(time => {
+      window.frameCount++;
+      f(time);
+    });
+    CanvasRenderingContext2D.prototype.drawImage = function(...args) {
+      if (this.canvas.id === 'plate') window.streetCount++;
+      return draw.apply(this, args);
+    };
+  });
+  const idle = async label => {
+    await page.waitForTimeout(320);
+    await page.evaluate(() => { window.frameCount = 0; });
+    await page.waitForTimeout(250);
+    assert.equal(await page.evaluate(() => window.frameCount), 0, label);
+  };
+  const advancing = async () => {
+    const prior = await page.evaluate(() => window.streetCount);
+    await page.waitForFunction(n => window.streetCount >= n + 3, prior, {timeout: 2500});
+  };
+  await page.goto(new URL('../../exports/kachi-investor.html?seed=72', import.meta.url).href);
+  await page.waitForSelector('body.painted');
+  await idle('the atlas does not request frames while waiting for input');
+  await page.click('[data-ga-ui=start]');
+  await advancing();
+  await page.click('#pause');
+  await idle('a paused trip consumes no animation frames');
+  await page.click('[data-ga-ui=resume]');
+  await advancing();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await idle('reduced motion stops the street loop');
+  const snap = await page.evaluate(() => window.__GA__.snapshot());
+  const before = await page.evaluate(() => window.streetCount);
+  await page.setViewportSize({width:640, height:480});
+  await page.waitForFunction(n => window.streetCount > n, before, {timeout:2500});
+  await idle('resize wakes one static paint and then settles');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await advancing();
+  assert.deepEqual(await page.evaluate(() => window.__GA__.snapshot()),snap);
+  console.log('Street frames stop and restart on readiness, pause, preferences and viewport changes');
+} finally {
+  await idleBrowser.close();
+}

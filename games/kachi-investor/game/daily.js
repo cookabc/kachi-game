@@ -1,3 +1,5 @@
+import { replayJourney } from './journey.js';
+
 const calendarDate = date => typeof date === 'string' && /^[1-9]\d{3}-\d{2}-\d{2}$/.test(date)
   && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0,10) === date;
 const pad = n => String(n).padStart(2, '0');
@@ -46,13 +48,7 @@ export function dailyBook({ rules, kernel, version, storage }) {
   const tier = rules.TIERS.find(t => t.id === 'practice');
 
   function replay(day, actions, finished) {
-    if (!Array.isArray(actions) || !actions.length || actions.length > rules.PHASES.length) return null;
-    const game = kernel({ ...rules, init: (seed, tools) => rules.init(seed, tools, tier.difficulty) });
-    game.api.reset(day.seed);
-    for (const id of actions) {
-      if (typeof id !== 'string' || !game.api.step(id)) return null;
-    }
-    return Boolean(game.S.outcome) === finished ? game.api.snapshot() : null;
+    return replayJourney({ rules, kernel, tier, seed: day.seed, actions, finished });
   }
 
   function read(source) {
@@ -64,12 +60,13 @@ export function dailyBook({ rules, kernel, version, storage }) {
       return entries.filter(entry => entry?.version === version && calendarDate(entry.date)
         && Array.isArray(entry.actions) && entry.actions.length <= rules.PHASES.length
         && entry.actions.every(action => typeof action === 'string' && action.length <= 64));
-    } catch { return []; }
+    } catch { return null; }
   }
 
-  function write(source, day, actions) {
+  function write(source, day, actions, records = read(source)) {
+    if (!records) return false;
     try {
-      const entries = read(source).filter(entry => entry.date !== day.date);
+      const entries = records.filter(entry => entry.date !== day.date);
       if (actions.length) entries.unshift({ version, date:day.date, actions });
       if (!entries.length) storage[source].removeItem(key);
       else storage[source].setItem(key, JSON.stringify(entries.slice(0, recent)));
@@ -77,18 +74,23 @@ export function dailyBook({ rules, kernel, version, storage }) {
     } catch { return false; }
   }
 
-  const load = (source, day) => replay(day, read(source).find(item => item.date === day.date)?.actions,
-    source === 'localStorage');
-  const best = day => load('localStorage', day);
-  const save = (day, actions) => write('sessionStorage', day, actions);
+  const load = (records, day, finished) =>
+    replay(day, records?.find(item => item.date === day.date)?.actions, finished);
+  const best = day => load(read('localStorage'), day, true);
+  const resume = day => load(read('sessionStorage'), day, false);
+  const save = (day, actions) => {
+    if (!Array.isArray(actions) || (actions.length && !replay(day, actions, false))) return false;
+    return write('sessionStorage', day, actions);
+  };
 
   function finish(day, actions) {
     const run = replay(day, actions, true);
     if (!run) return null;
     save(day, []);
-    const previous = best(day);
+    const records = read('localStorage');
+    const previous = load(records, day, true);
     const improved = outranks(day, run, previous);
-    return { previous, run, improved, saved: !improved || write('localStorage', day, actions) };
+    return { previous, run, improved, saved: !improved || write('localStorage', day, actions, records) };
   }
-  return { tier, save, resume: day => load('sessionStorage', day), best, finish };
+  return { tier, save, resume, best, finish };
 }

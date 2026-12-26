@@ -58,7 +58,8 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
   let station = 0;
   let burstAt = -1e4;
   let paintedOnce = false;
-  let handle = 0;
+  let handle = null;
+  let stopped = false;
   const motionQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const reducedMotion = () => Boolean(motionQuery?.matches);
 
@@ -366,52 +367,79 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     }
   }
 
-  plate.addEventListener('load', () => {
+  function wake() {
+    if (stopped || document.hidden || handle !== null) return;
+    handle = requestAnimationFrame(() => {
+      handle = null;
+      if (stopped || document.hidden) return;
+      paint();
+      const status = document.documentElement.dataset.gaState;
+      if (!reducedMotion() && status !== 'ready' && status !== 'paused') wake();
+    });
+  }
+
+  function refresh() {
+    laneDirty = true;
+    lastPaint = -1;
+    wake();
+  }
+
+  function visibility() {
+    if (!document.hidden) return refresh();
+    if (handle !== null) cancelAnimationFrame(handle);
+    handle = null;
+  }
+
+  function onLoad() {
     loaded = true;
     base = null;
-  });
+    wake();
+  }
+  plate.addEventListener('load', onLoad);
   plate.src = PLATE_URL;
 
-  const resize = new ResizeObserver(() => fit());
-  resize.observe(canvas);
-  fit();
-
-  const boxes = new ResizeObserver(() => { laneDirty = true; });
-  const watchBoxes = () => {
-    for (const id of ['commission', 'tickets']) {
-      const node = document.getElementById(id);
-      if (node) boxes.observe(node);
-    }
-  };
-  watchBoxes();
-  window.addEventListener('resize', () => { laneDirty = true; });
-
-  function loop() {
-    handle = requestAnimationFrame(loop);
-    paint();
+  function resizeStreet() {
+    fit();
+    refresh();
   }
-  handle = requestAnimationFrame(loop);
+  const resize = new ResizeObserver(resizeStreet);
+  resize.observe(canvas);
+  const boxes = new ResizeObserver(refresh);
+  for (const id of ['commission', 'tickets']) {
+    const node = document.getElementById(id);
+    if (node) boxes.observe(node);
+  }
+  window.addEventListener('resize', resizeStreet);
+  window.addEventListener('ga:run-state', refresh);
+  document.addEventListener('visibilitychange', visibility);
+  motionQuery?.addEventListener('change', refresh);
+  resizeStreet();
 
   return {
     point,
     reset() {
       origin = playTime();
       burstAt = -1e4;
-      laneDirty = true;
-      lastPaint = -1;
+      refresh();
     },
     setStation(next) {
       station = RULES.clampStop(next);
-      laneDirty = true;
-      lastPaint = -1;
+      refresh();
     },
     stamp() {
       burstAt = clock();
+      wake();
     },
     stop() {
-      cancelAnimationFrame(handle);
+      stopped = true;
+      if (handle !== null) cancelAnimationFrame(handle);
       resize.disconnect();
       boxes.disconnect();
+      window.removeEventListener('resize', resizeStreet);
+      window.removeEventListener('ga:run-state', refresh);
+      document.removeEventListener('visibilitychange', visibility);
+      motionQuery?.removeEventListener('change', refresh);
+      plate.removeEventListener('load', onLoad);
     },
   };
 }

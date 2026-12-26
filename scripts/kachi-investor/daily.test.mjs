@@ -118,3 +118,57 @@ test('an inaccessible store cannot block or misrepresent a completed challenge',
   assert.equal(result.saved, false);
   assert.equal(result.run.score, 100);
 });
+
+test('an unreadable book never replaces its high score with a weaker game', () => {
+  const target = storage(), archive = book(target);
+  const perfect = play(day);
+  archive.finish(day, actions(perfect));
+  const read = target.localStorage.getItem;
+  let attempts = 0;
+  target.localStorage.getItem = key => {
+    if (++attempts === 1) throw new Error('temporarily locked');
+    return read(key);
+  };
+  const result = archive.finish(day, actions(play(day, day.stops[0])));
+  assert.equal(result.saved, false);
+  assert.equal(attempts, 1);
+  assert.deepEqual(archive.best(day), perfect);
+});
+
+test('invalid partial routes never destroy a replayable trip', () => {
+  const archive = book(storage());
+  const legal = actions(play(day));
+  assert.equal(archive.save(day, legal.slice(0, 2)), true);
+  const previous = archive.resume(day);
+  for (const bad of [null, [legal[0], legal[0]], [false], legal, [legal[0].repeat(500)]]) {
+    assert.equal(archive.save(day, bad), false);
+    assert.deepEqual(archive.resume(day), previous);
+  }
+});
+
+test('replaying a trip uses a private kernel and enforces the original tier and terminal state', async () => {
+  const {replayJourney} = await import('../../games/kachi-investor/game/journey.js');
+  for (const tier of rules.TIERS) {
+    const current = kernel({...rules, init:(seed,tools)=>rules.init(seed,tools,tier.difficulty)});
+    current.api.reset(72);
+    const route = {rules,kernel,tier,seed:72,actions:[]};
+    const opening = current.api.snapshot();
+    assert.equal(replayJourney(route), null);
+    while (!current.S.outcome) {
+      const choice = act({ legal:current.api.legalActions(), observation:rules.env.observe(current.S) });
+      route.actions.push(choice);
+      assert.equal(current.api.step(choice),true);
+      const before = current.api.snapshot();
+      const result = replayJourney({...route,finished:Boolean(before.outcome)});
+      assert.deepEqual(result,before);
+      assert.notEqual(result.records,current.S.records);
+      assert.equal(replayJourney({...route,finished:!before.outcome}),null);
+      assert.deepEqual(current.api.snapshot(),before);
+    }
+    assert.equal(opening.records.length,0);
+    for (const seed of [0, -1, null, 0xffffffff+1, NaN, 0.5]) {
+      assert.equal(replayJourney({...route,seed,finished:true}),null);
+    }
+    assert.equal(replayJourney({...route,tier:{...tier},finished:true}),null);
+  }
+});

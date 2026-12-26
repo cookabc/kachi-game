@@ -24,6 +24,8 @@
     "sharp"
   ],
   "core": {
+    "games/kachi-investor/game/journey.js": "(?!)",
+    "games/kachi-investor/game/daily.js": "\\./journey\\.js",
     "games/kachi-investor/game/rules.js": "(?!)"
   },
   "published": [
