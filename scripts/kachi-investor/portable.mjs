@@ -31,5 +31,4 @@ export async function portable(target) {
     .replaceAll('assets/owl-broker.png', image('owl-broker.png', 'png'));
   if (/<(?:script|img|link) [^>]*(?:src|href)="(?!data:)/.test(html)) throw new Error('Missing portable resource');
   writeFileSync(target + '.html', html);
-  console.log('Offline edition exported to ' + target + '.html');
 }

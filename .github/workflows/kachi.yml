@@ -1,6 +1,8 @@
 name: Kachi
 
 on:
+  schedule:
+    - cron: '28 4 1 * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -10,6 +12,7 @@ on:
       - 'harness/kits/schemas/package-layout.json'
       - 'harness/cli/lib/firstlook.mjs'
       - 'harness/cli/test/firstlook*.test.mjs'
+      - 'vercel.json'
       - 'package.json'
       - 'npm-shrinkwrap.json'
       - '.github/workflows/kachi.yml'
@@ -52,7 +55,7 @@ jobs:
           node --test --test-concurrency=2 harness/cli/test/firstlook*.test.mjs \
             scripts/kachi-investor/{opening,night-market,mobile,sound}.test.mjs
       - name: Play the extended browser suite
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
         run: |
           node --test --test-concurrency=2 \
             scripts/kachi-investor/{browser,coaster,motion,navigation,post-office,railway}.test.mjs
