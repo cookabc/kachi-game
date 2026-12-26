@@ -1,4 +1,3 @@
-/* Articulated SVG. Pivots stay in its own viewBox, even on a compact HUD. */
 .azhi { display:block; width:100%; height:auto; overflow:visible }
 .az-head { transform-origin:100px 121px }
 .az-body,.az-bow { transform-origin:100px 153px }
@@ -13,7 +12,6 @@
 .az-stars,.az-alert { transform-origin:100px 74px }
 .az-prop,.az-smile,.az-droop { display:none }
 
-/* Every outcome remains legible without motion. */
 .owl:is([data-mood=win],[data-mood=gift]) :is(.az-stars,.az-smile),
 .owl[data-mood=win] .az-mail,
 .owl[data-mood=gift] .az-prize,

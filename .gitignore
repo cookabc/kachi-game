@@ -2,18 +2,15 @@
 node_modules/
 .env
 .ga-tmp/
-# Reference screenshots of other games and third-party media stay local.
 games/*/design/refs/
 legacy/*/design/refs/frame-*.jpg
 legacy/*/design/refs/owner-*.jpg
 legacy/*/design/refs/*.mp4
 
-# files tests write into fixtures
 /harness/cli/test/fixtures/**/qa/shots/
 /harness/cli/test/fixtures/**/qa/verification.json
 /harness/cli/test/fixtures/**/qa/subsets/
 
-# Keep generated QA and production media local.
 **/qa/**/*.png
 **/qa/**/*.jpg
 **/qa/**/*.jpeg
@@ -30,10 +27,8 @@ legacy/*/design/refs/*.mp4
 **/production/evidence/**/*.webm
 **/production/evidence/**/*.mp4
 **/production/evidence/**/*.wav
-# per-run verify subsets are regenerated on every run
 games/*/qa/subsets/
 harness/kits/genre-templates/*/qa/subsets/
-# local-only outputs
 registry.preview.json
 exports/
 /work/

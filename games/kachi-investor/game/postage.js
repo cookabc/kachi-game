@@ -1,5 +1,3 @@
-// An engraved plate per shop. All geometry is local to the viewBox so a page
-// can hold several impressions of the same stamp without shared paint IDs.
 const paper = 'M2 2'
   + 'h3a3 3 0 0 0 6 0h3'.repeat(8)
   + 'v3a3 3 0 0 0 0 6v3'.repeat(9)

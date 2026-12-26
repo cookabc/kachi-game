@@ -1,4 +1,3 @@
-// Run before the module graph. A failed import cannot reach main's catch.
 (() => {
   const note = document.getElementById('opening-note');
   const retry = document.querySelector('#opening a');

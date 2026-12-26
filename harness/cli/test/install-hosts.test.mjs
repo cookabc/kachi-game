@@ -40,7 +40,6 @@ function install(workspace, ...args) {
   });
 }
 
-// Some hosts (nanobot) resolve each SKILL.md and drop it when the real path leaves the skill folder.
 async function insideFolder(folder, file) {
   const inside = path.relative(await realpath(folder), await realpath(file));
   return !inside.startsWith('..') && !path.isAbsolute(inside);

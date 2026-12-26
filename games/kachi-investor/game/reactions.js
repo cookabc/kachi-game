@@ -1,7 +1,5 @@
 import { postage } from './postage.js';
 
-// React to the receipt, never to a hypothetical trade or a change of price
-// alone. A losing investment that met the mandate still gets the stamp.
 export function reaction({ outcome, result, cash }) {
   if (outcome === 'won') return 'win';
   if (outcome) return cash === 0 ? 'empty' : 'loss';
@@ -9,8 +7,6 @@ export function reaction({ outcome, result, cash }) {
   return result.points === result.maxPoints ? 'stamp' : 'miss';
 }
 
-// The miniature stage is clipped to the award. Pieces have a fixed sequence
-// so a burst never uses a random number belonging to the market.
 function fanfare() {
   const inks = ['#cb532e', '#e2a225', '#218677', '#fdbd40'];
   const pieces = Array.from({ length: 22 }, (_, i) => {
@@ -22,8 +18,6 @@ function fanfare() {
   return `<div class="fanfare">${pieces.join('')}</div>`;
 }
 
-// A token hits the break between networks. This vignette only appears on
-// the simulated wrong-network loss. Other early stops have their own seal.
 function brokenRoute() {
   return `<svg viewBox="0 0 112 53" class="broken-route" stroke-linejoin="round" stroke-linecap="round">
     <path stroke="#7f6446" fill="#fff0c5" stroke-width="2" d="M18 12H94a15 15 0 0 1 0 30H18a15 15 0 1 1 0-30Z"/>

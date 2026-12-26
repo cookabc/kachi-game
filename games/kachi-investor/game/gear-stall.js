@@ -1,5 +1,3 @@
-// Night market only. Each gentler dip band lets one more gear through.
-// Vary the load within that gear so a lighter car can't take the order.
 export function gearChallenge(seed) {
   const n = seed - 1;
   const band = n % 3;
@@ -10,7 +8,6 @@ export function gearChallenge(seed) {
 }
 
 export function gearTrial({ margin, minimum, dip }, level, rules) {
-  // Both quotes are relative to the start. A stopped car never sees the rebound.
   const walk = rules.marginPath(margin, level, [-dip / 100, 0]);
   const low = walk.path[1];
   const { money } = rules;
@@ -29,8 +26,6 @@ const pitch = 126;
 const x = t => 36 + t * pitch;
 const y = t => t === 1 ? 90 : 48;
 
-// The two cubic spans have linear x, so the derivative gives wheel angle
-// without sampling SVG geometry or interpolating any market amounts.
 function pose(t) {
   const i = Math.min(1, Math.floor(t));
   const u = t - i;
@@ -110,7 +105,6 @@ export function gearStall(host, seed, report) {
     cancelAnimationFrame(frame);
     const end = ready ? walk.path.length - 1 : 0;
     const start = performance.now();
-    // Wall time keeps the fair running while the main game is paused.
     function advance() {
       const instant = reduce.matches || document.documentElement.dataset.fast === '1';
       const u = instant || !end ? 1 : Math.min(1, (performance.now() - start) / (450 * end));

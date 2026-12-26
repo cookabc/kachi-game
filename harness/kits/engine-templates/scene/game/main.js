@@ -41,7 +41,6 @@ let stagedActors = [];
 window.__GA_ART_STAGE__ = () => ({ scene: 'relay-yard', subjects: stagedActors });
 const post = shaded ? postProcessing(Phaser, look) : null;
 
-// The first frame reconciles the latest snapshot, including any early resets or steps.
 let pending = { snap: true, reset: true };
 K.on((kind, action) => {
   pending = { kind, action, snap: kind !== 'step' || Boolean(pending?.snap),
@@ -573,7 +572,6 @@ class YardScene extends Phaser.Scene {
     if (keeper) for (const relay of targets.filter((other) => other !== keeper)) {
       const dx = keeper.x - relay.x, dy = keeper.y - relay.y;
       if (Math.max(Math.abs(dx), Math.abs(dy)) >= 54) continue;
-      // If projected targets are too close even at 44px, keep the question beside the keeper.
       if (Math.abs(dx) >= Math.abs(dy)) keeper.x = relay.x + 54 * (Math.sign(dx) || -1);
       else keeper.y = relay.y + 54 * (Math.sign(dy) || -1);
     }
@@ -662,7 +660,6 @@ class YardScene extends Phaser.Scene {
         const speech = bubble.getBoundingClientRect();
         const above = speech.top - halfHeight - gap;
         const below = speech.bottom + halfHeight + gap;
-        // Keep the anchored speech and its skip button clear, even during the stamp's impact scale.
         if (x + halfWidth + gap > speech.left && x - halfWidth - gap < speech.right
             && y > above && y < below) {
           y = above >= minY || (below > maxY && above >= halfHeight) ? above : below;

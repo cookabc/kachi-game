@@ -1,7 +1,3 @@
-// Generate the host tables in integrations/HOSTS.md from
-// harness/cli/lib/hosts.json, between <!-- hosts:NAME --> and <!-- /hosts:NAME --> markers.
-//   node scripts/sync-hosts.mjs          write them
-//   node scripts/sync-hosts.mjs --check  report drift without writing
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 

@@ -1,5 +1,3 @@
-// The rail follows the underlying price, measured from the opening quote.
-// Inspect only the completed station. A liquidated car has no later quotes.
 const x0 = 43, pitch = 111, gap = 54;
 const x = i => x0 + i * pitch;
 const y = change => 66 - change * 240;
@@ -13,13 +11,10 @@ export function rideData(results) {
     path: walk.path,
     stopped: walk.liquidated,
   })).sort((a, b) => a.leverage - b.leverage);
-  // The lower leverage path currently always reaches the close.
   const course = cars[0].path.map(p => p.change);
   return { cars, course };
 }
 
-// Smooth at each measured quote. Both tracks use the same curve for the
-// illustration and the derivative for the angle of the wheels.
 function point(course, t) {
   const i = Math.min(Math.floor(t), course.length - 2);
   const u = t - i;
@@ -80,7 +75,6 @@ function car({leverage}, lane) {
   </g>`;
 }
 
-// Only this dialog owns the replay clock. No market values are interpolated.
 export function mountRide(panel, results, copy) {
   const { cars, course } = rideData(results);
   const last = course.length - 1;
@@ -142,8 +136,6 @@ export function mountRide(panel, results, copy) {
     if (instant()) return show(stage === last ? 0 : stage + 1);
     playing = true;
     run.textContent = copy.pause;
-    // The kernel subtracts time on the invitation and in the pause menu
-    // from animation-frame timestamps. Start on that same clock.
     const at = window.GAPlayTime?.() ?? performance.now();
     const advance = now => {
       const elapsed = Math.max(0, now - at);

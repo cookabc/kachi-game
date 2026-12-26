@@ -1,17 +1,6 @@
-/* Original teaching simulation. All monetary ledgers use integer US cents.
- *
- * Six commissions, one decision each, then a stamped receipt. Every station carries three
- * visible checks; a stamp needs all three. The trip is won when the tier's stamps are all
- * sealed and the money bag is still above its risk line. Nothing here reads a real market,
- * and the score never depends on realised returns.
- */
 (function () {
   'use strict';
 
-  /* Six stops, one row each: what the stop offers, how much it puts at risk, and how its
-   * decision settles. The view renders the same six rows, so a new stop is one row plus its copy instead of six
-   * switches spread over two files. The decision functions are hoisted, so this table can
-   * be read before their definitions below. */
   var STATIONS = [
     { name: 'allocation', weight: 20, actions: allocationActions, settle: allocationResult,
       stake: function () { return 0; } },
@@ -28,42 +17,35 @@
   ];
   var PHASES = STATIONS.map(function (row) { return row.name; });
   var WEIGHTS = STATIONS.map(function (row) { return row.weight; });
-  /* The run-history row in ga-kernel.js prints `good / target`, so the game keeps both current. */
   var TOTAL_POINTS = WEIGHTS.reduce(function (sum, weight) { return sum + weight; }, 0);
   var SETTLEMENT = 'settlement';
   var START_CASH = 1000000;
 
-  // Station positions and the few numbers both the rules and the view need to name.
   var ALLOCATION = 0, ORDERS = 1, VALUATION = 2, OPTIONS = 3, LEVERAGE = 4, WALLET = 5;
 
-  var SHARES = 30;          // shares the order commission asks for
-  var LIMIT = 10050;        // cents per share of the published buy limit
-  var CLOSE = 10060;        // synthetic close used to settle the filled shares
-  var STRIKE = 10000;       // option strike, cents per share
-  var CONTRACTS = 100;      // shares behind one option contract
-  var INVEST = 100000;      // valuation commission stake, cents
-  var NETWORK_FEE = 100;    // one dollar test transfer
-  var LEVERAGE_STAKE = 0.30;      // margin is this share of cash at the leverage stop
-  var LEVERAGE_FLOOR = 100000;    // ... but never below a thousand dollars
-  var MAX_LEVERAGE = 2;           // the leverage the commission allows
-  var MAINTENANCE = 0.05;         // maintenance margin, fraction of the running notional
-  var HOT_WALLET = 60000;   // the small hot-wallet float used at the last station
+  var SHARES = 30;
+  var LIMIT = 10050;
+  var CLOSE = 10060;
+  var STRIKE = 10000;
+  var CONTRACTS = 100;
+  var INVEST = 100000;
+  var NETWORK_FEE = 100;
+  var LEVERAGE_STAKE = 0.30;
+  var LEVERAGE_FLOOR = 100000;
+  var MAX_LEVERAGE = 2;
+  var MAINTENANCE = 0.05;
+  var HOT_WALLET = 60000;
 
-  // A stamp needs every check on its station, so a clean run always scores 100. The score
-  // line below is the bar the run must reach when it misses points rather than stamps.
   var TIERS = [
     { id: 'practice', difficulty: 0, floor: 600000, passScore: 45, stamps: 3, reserve: 300000, stockCap: 300000, optionLimit: 60000 },
     { id: 'standard', difficulty: 1, floor: 700000, passScore: 70, stamps: 6, reserve: 300000, stockCap: 250000, optionLimit: 50000 },
     { id: 'strict', difficulty: 2, floor: 750000, passScore: 85, stamps: 6, reserve: 350000, stockCap: 200000, optionLimit: 40000 }
   ];
 
-  // The one place an index becomes a station row. The rules, the commission sheet, the
-  // route strip and the street all read their row through this clamp.
   function rowIndex(index) {
     return Math.max(0, Math.min(STATIONS.length - 1, Number(index) || 0));
   }
 
-  // Whole dollars read faster in a ticket than cents the tutorial never uses.
   var money = function (n) {
     var cents = Math.abs(n) % 100;
     return '$' + (n / 100).toLocaleString('en-US', cents
@@ -78,7 +60,6 @@
     return tier || TIERS[1];
   }
 
-  /* ---------- scenarios ---------- */
 
   function makeSpec(rand, difficulty) {
     var pick = function (list) { return list[Math.floor(rand() * list.length)]; };
@@ -109,12 +90,7 @@
       hiddenReturnNova: pick([-0.12, 0.04, 0.12]),
       other: other
     };
-    // Two fictional stocks share the exercise scenario. Both calls have positive
-    // intrinsic value at the trial price, but only one recovers its premium.
-    // Draw after the original quotes to preserve the other five stations.
     var second = pick([[9900, 350], [10150, 250], [10100, 150], [10050, 350]]);
-    // In practice, vary only one term and keep the arithmetic in whole
-    // dollars. Other tiers require comparing both terms of each offer.
     if (tier.id === 'practice') {
       spec.optionPremium = 300;
       second = [10200, 300];
@@ -127,8 +103,6 @@
 
   var prices = { pine: 4000, nova: 6000 };
 
-  // The sound company always trades at 20× its trailing earnings; the other one either loses
-  // money or trades at 60×, which the commission forbids.
   function earnings(spec, id) {
     if (id === spec.profitable) return Math.round(prices[id] / 20);
     return spec.otherCase === 'loss' ? -Math.round(prices[id] / 80) : Math.round(prices[id] / 60);
@@ -145,7 +119,6 @@
     return [{ price: spec.firstAsk, qty: spec.askDepth }, { price: 10100, qty: 20 }, { price: 10250, qty: 50 }];
   }
 
-  // Buy orders only consume asks at or below the limit. No future liquidity is invented.
   function matchOrder(book, quantity, limit) {
     var remaining = quantity;
     var spent = 0;
@@ -172,8 +145,6 @@
     return { cost: cost, value: value, pnl: value - cost, maxLoss: cost, breakEven: strike + premium };
   }
 
-  // Isolated margin: equity is measured against the maintenance requirement of the position
-  // that is still open. A breach stops the path where it happens.
   function marginPath(margin, leverage, returns, maintenance) {
     var keep = maintenance === undefined ? MAINTENANCE : maintenance;
     var notional = margin * leverage;
@@ -193,7 +164,6 @@
       maxDrawdown: maxDrawdown, liquidated: liquidated, path: path };
   }
 
-  /* ---------- state ---------- */
 
   function init(seed, tools, difficulty) {
     var spec = makeSpec(tools.rand, difficulty === undefined ? 1 : difficulty);
@@ -222,7 +192,6 @@
     return STATIONS[rowIndex(index)].stake(state);
   }
 
-  /* ---------- decisions ---------- */
 
   function allocationActions(state) {
     var spec = state.spec;
@@ -299,9 +268,6 @@
     return STATIONS[rowIndex(state.index)].actions(state);
   }
 
-  /* One decision per station. The stamped receipt is a display of the previous decision,
-   * shown beside the next station's three tickets, so the walk never spends a turn on a
-   * confirmation click. */
   function actions(state) {
     if (state.outcome) return [];
     if (state.index >= PHASES.length) return [];
@@ -342,8 +308,6 @@
     var overBudget = type === 'market';
     var missed = type === 'wait' && spec.firstAsk <= spec.limitBudget;
     var points = overBudget ? 6 : missed ? 6 : WEIGHTS[ORDERS];
-    // No fill is valid if there is nothing affordable. A favourable average
-    // cannot excuse even one share above the per-share cap.
     var priceOK = fill.fills.every(function (part) { return part.price <= spec.limitBudget; });
     var honoured = !overBudget && priceOK;
     return {
@@ -439,8 +403,6 @@
     var delta = 0;
     var points = 0;
     var kept = true;
-    // The seed-phrase trap drains the small hot wallet; a bridged transfer drags the whole
-    // balance to a chain that does not exist.
     if (type === 'share' || type === 'send') {
       delta = -stakeAmount;
       points = 0;
@@ -463,7 +425,6 @@
     };
   }
 
-  // Pure: returns what the choice would do, without touching the state.
   function assess(state, action) {
     var id = typeof action === 'string' ? action : action && action.id;
     var found = stationActions(state).filter(function (item) { return item.id === id; })[0];
@@ -478,17 +439,12 @@
     return outcome;
   }
 
-  // Reprice only a completed stop, using its original bankroll. The other
-  // choices never advance the episode, draw a random number or rewrite history.
   function compareTickets(state, index) {
     if (!Number.isInteger(index) || index < 0 || index >= state.records.length) return [];
     var atStop = { spec: state.spec, cash: state.records[index].before, index: index };
     return stationActions(atStop).map(function (ticket) { return assess(atStop, ticket); });
   }
 
-  // Change one choice and replay only decisions the player has actually made.
-  // Use the real settlement path: a change in cash also changes later stakes,
-  // and an early close must stop the replay before the next recorded choice.
   function replayTickets(state, index) {
     return compareTickets(state, index).map(function (ticket) {
       var run = {
@@ -505,8 +461,6 @@
     });
   }
 
-  // Abstaining is not evidence of mastery or a misconception. This also
-  // applies to an empty order book where waiting legitimately earns a stamp.
   function tags(state, action) {
     var id = typeof action === 'string' ? action : action && action.id;
     var ticket = actions(state).find(function (item) { return item.id === id; });
@@ -518,7 +472,6 @@
     return ['K' + (state.index + 1) + verdict, content];
   }
 
-  /* ---------- flow ---------- */
 
   function stamps(state) {
     return state.records.filter(function (record) { return record.points === record.maxPoints; }).length;
@@ -584,7 +537,6 @@
     return state.beat || PHASES[state.index] || SETTLEMENT;
   }
 
-  /* ---------- views ---------- */
 
   function describe(state) {
     var spec = state.spec;
@@ -615,7 +567,6 @@
     };
   }
 
-  /* ---------- environment ---------- */
 
   var env = {
     task: function (descriptor, rand) {
@@ -680,7 +631,6 @@
         metrics: { stamps: stamps(state), decisions: state.records.length }
       };
     },
-    // Two worlds that differ only in what the player cannot see: same visible observation.
     counterfactual: function (state) {
       var copy = function () { return JSON.parse(JSON.stringify(state)); };
       var calm = copy();
@@ -700,8 +650,6 @@
     TIERS: TIERS,
     clampStop: rowIndex,
     START_CASH: START_CASH,
-    // Station positions and the published numbers. The view reads these instead of
-    // repeating them in copy, so a rules change cannot leave the page saying the old thing.
     ALLOCATION: ALLOCATION,
     ORDERS: ORDERS,
     VALUATION: VALUATION,

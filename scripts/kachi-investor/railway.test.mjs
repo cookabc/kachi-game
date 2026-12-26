@@ -1,5 +1,3 @@
-// Exercise the six stops with actual pointer hits, including the area painted
-// with SVG. A click on a shop must never submit the ticket underneath.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
@@ -53,8 +51,6 @@ async function trip(viewport, reducedMotion) {
       await parked(1);
       assert.equal(await page.evaluate(() => document.querySelector('#track').getAnimations({subtree:true}).length), 0);
     } else {
-      // Freeze between stops, then take the next ticket without waiting for
-      // the carriage. Its starting position must still be between stops.
       const mid = await page.evaluate(() => {
         const car = document.querySelector('.platform');
         const trip = car.getAnimations().find(a => a.animationName === 'tram-trip');

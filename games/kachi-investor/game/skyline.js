@@ -1,5 +1,3 @@
-// Six shopfronts at a 120-unit pitch. The tram runs along the top of the
-// brass rail at y=105. Keep silhouettes distinct even in the 58px strip.
 const horizon = `
   <defs>
     <linearGradient id="street-sky" x2="0" y2="1">

@@ -1,6 +1,5 @@
 name: Test
 
-# Kachi and its first-look checks run in kachi.yml.
 on:
   workflow_dispatch:
   push:
@@ -53,7 +52,6 @@ jobs:
           cache-dependency-path: npm-shrinkwrap.json
       - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npx --no-install playwright install --with-deps chromium
-      # Every shard needs the Python audio meter (numpy); only the first runs pytest.
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"

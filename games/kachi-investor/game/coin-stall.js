@@ -1,5 +1,3 @@
-// Each stallholder asks for small whole coins. Build the total from feasible
-// piles, leaving players free to find any split that meets the request.
 export function coinOrder(seed) {
   const kind = ['gap', 'times', 'limit', 'equal'][seed % 4];
   const cash = 2 + seed % 3;
@@ -47,8 +45,6 @@ export function coinResult(order, broad, stock) {
   return { ready, ok: !hint, hint, tip, receipt: hint ? '' : `现金留了 ${cash} 枚，宽基 ${broad} 枚、单股 ${stock} 枚，刚刚好！` };
 }
 
-// Coins stack behind the folded lip. The square hole and milled edges stay
-// visible when the stack is only a single coin high.
 function stack(count) {
   if (!count) return '';
   const y = 34 - (count - 1) * 2.5;
@@ -112,7 +108,6 @@ export function coinStall(host, seed, report) {
     for (const button of buttons) {
       const key = button.dataset.coin;
       const available = key.endsWith('+') ? cash : counts[key.slice(0, -1)];
-      // Keep keyboard focus on the same button after moving the last coin.
       button.setAttribute('aria-disabled', String(!available));
     }
     report(coinResult(order, broad, stock));

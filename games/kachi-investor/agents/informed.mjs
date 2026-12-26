@@ -1,4 +1,3 @@
-// Compare public ticket terms against the trial price, never the hidden close.
 export function act({ observation: o, legal }) {
   const choices = [
     'allocate-balanced',

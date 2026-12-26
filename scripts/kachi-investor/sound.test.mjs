@@ -1,6 +1,3 @@
-// Render the production synthesizer with Chromium's Web Audio engine. The
-// offline destination measures PCM, independent of speaker volume or load.
-// Set KACHI_AUDIO_DIR for a 48 kHz cue reel and its measured cue sheet.
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,7 +40,6 @@ async function render(page, sampleRate, cue) {
     else if (cue === 'won') hit(null, 'win');
     else hit('won');
 
-    // Interrupt pending notes and attacks at different points in the sequence.
     const at = { mute: 0.10, unmute: 0.10, replay: 0.62, hide: 0.31 }[cue];
     const pause = at && ctx.suspend(at);
     const output = ctx.startRendering();
@@ -95,8 +91,8 @@ function writeReel(frames, measurements) {
   header.writeUInt32LE(36 + pcm.length, 4);
   header.write('WAVEfmt ', 8);
   header.writeUInt32LE(16, 16);
-  header.writeUInt16LE(1, 20); // PCM
-  header.writeUInt16LE(1, 22); // mono
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
   header.writeUInt32LE(48000, 24);
   header.writeUInt32LE(96000, 28);
   header.writeUInt16LE(2, 32);
@@ -134,8 +130,6 @@ test('Kachi receipt and ending signals, interruption and silence', async () => {
       assert.ok(empty.coin > 0.035 && empty.stop > 0.05 && empty.late > 0);
       assert.ok(gift.notes.every(peak => peak > 0.03));
       for (const cue of [lost, gift, brake]) assert.equal(cue.late, 0);
-      // Web Audio mixes Float32 samples. Different graph sizes can shift
-      // individual peaks by a few units in the last place.
       for (const key of Object.keys(lost)) {
         assert.ok(Math.abs(rapid[key] - lost[key]) < 1e-6, 'rapid inputs changed ' + key);
       }

@@ -1,5 +1,3 @@
-// After the fifth ticket the illustration follows actual margin snapshots.
-// A stopped car must never roll on to the close, even in the replay.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { act } from '../../games/kachi-investor/agents/informed.mjs';
@@ -27,8 +25,6 @@ async function walk(seed, choice) {
   await tap('[data-compare="4"]');
 }
 
-// Running through the opening immediately would hide mixed clock origins.
-// Leave the invitation open and pause mid-run before opening the comparison.
 async function delayedStart() {
   const screen = await browser.newPage({ viewport: { width:375, height:667 }, locale:'zh-CN' });
   const epoch = Date.UTC(2026, 0, 1);
@@ -105,7 +101,6 @@ try {
   await tap('#compare-close');
   assert.deepEqual(await snapshot(), before);
 
-  // Higher valleys may let both cars finish.
   const cases = await page.evaluate(() => {
     const R = window.GAME_RULES;
     return [-0.12,-0.15,-0.18].map(dip=> {

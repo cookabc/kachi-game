@@ -1,5 +1,3 @@
-// Exercise the same entry a player uses. Defaults to the generated offline
-// file. Set KACHI_URL to test the HTTP package or development server.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { act } from '../../games/kachi-investor/agents/informed.mjs';
@@ -121,8 +119,6 @@ async function walk(width, height) {
   await page.close();
 }
 
-// A replay must not inherit the last receipt's sparks or the page's age.
-// Compare the street canvas, independently of foreground CSS or history text.
 async function streetReplay() {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const epoch = Date.UTC(2026, 0, 1);
@@ -181,8 +177,6 @@ async function walletLoss() {
   console.log('mobile wallet loss, risk line, last stop and retry');
 }
 
-// Measure samples from the real browser output bus in a fresh context. The
-// analyser is a passive tap, never connected to a microphone or a second output.
 async function audio() {
   const page = await open(1280, 800);
   await page.click(start);
@@ -206,7 +200,6 @@ async function audio() {
   const peak = () => page.evaluate(() => window.readPeak());
   await page.click('#sound');
   await page.waitForFunction(() => window.readPeak?.() > 0.01);
-  // A Web Audio buffer can outlive a fixed wall-clock sleep on a busy host.
   const silent = () => page.waitForFunction(() => window.readPeak() === 0, null, {timeout: 1800});
   await silent();
   await page.click(action('allocate-balanced'));
@@ -216,7 +209,6 @@ async function audio() {
   await page.click('#sound');
   await silent();
   await page.click(action('order-market'));
-  // Check the full cue window, including the delayed second note.
   for (let i = 0; i < 5; i++) {
     await page.waitForTimeout(80);
     assert.equal(await peak(), 0);

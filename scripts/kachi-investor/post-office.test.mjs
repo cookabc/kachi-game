@@ -1,5 +1,3 @@
-// Play three complete trips. Only the six commission decisions use the
-// informed baseline. All letter choices are made via the visible controls.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { act } from '../../games/kachi-investor/agents/informed.mjs';

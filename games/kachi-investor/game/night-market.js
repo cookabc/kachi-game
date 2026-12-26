@@ -32,12 +32,10 @@ function loadNight() {
     if (saved?.seed > 0 && saved.seed === (saved.seed >>> 0) && typeof saved.missed === 'boolean'
       && Array.isArray(saved.bills) && saved.bills.length === stalls.length
       && saved.bills.every(b => typeof b === 'string' && b.length < 200)) return saved;
-  } catch { /* Storage is optional. */ }
+  } catch {  }
   return fresh(1);
 }
 
-// Each counter owns a draft for this visit. Only text receipts and the
-// night number survive a page reload. No episode actions or RNG are used.
 export function nightMarket(currentStop) {
   const dialog = $('night-market');
   const work = $('night-work');

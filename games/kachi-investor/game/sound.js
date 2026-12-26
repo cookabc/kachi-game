@@ -1,16 +1,11 @@
-// Original, optional Web Audio cues. No audio context exists before player input.
 let context, master, current, paper, startedAt;
 let enabled = false;
 const key = 'kachi:sound';
 try { enabled = localStorage.getItem(key) === 'on'; } catch {}
 
-// Each cue owns its gain. A short fade silences even its future notes, so
-// turning sound back on cannot resurrect the previous round's celebration.
 function hush() {
   if (!current) return;
   const now = context.currentTime;
-  // A burst of inputs can land in one audio quantum. Cancel an unplayed
-  // cue outright so its attack never stacks with the winning input.
   if (now === startedAt) current.gain.setValueAtTime(0, now);
   else {
     current.gain.setValueAtTime(1, now);
@@ -19,8 +14,6 @@ function hush() {
   current = null;
 }
 
-// Two soft bands of deterministic noise give the ticket a dry paper sound.
-// This has its own sequence and never consumes any game randomness.
 function paperBuffer() {
   const rate = context.sampleRate;
   const buffer = context.createBuffer(1, Math.ceil(rate * 0.12), rate);
@@ -82,7 +75,6 @@ function play(cue) {
       note(delay, 492, 0.08, 0.31, 320);
     }
     function coin(delay, pitch, level) {
-      // Two inharmonic, quickly damped partials give the rim a metallic ring.
       note(delay, pitch, 0.19, level);
       note(delay, pitch * 2.38, 0.083, level * 0.39);
     }
@@ -96,14 +88,12 @@ function play(cue) {
       note(0.36, 523, 0.32, 0.74);
       note(0.48, 659, 0.34, 0.72);
       note(0.60, 784, 0.40, 0.66);
-      // The envelope unfolds just before the final chord.
       rustle(0.72, 0.78, 0.032);
       rustle(0.78, 0.51);
       note(0.81, 1047, 0.53, 0.49);
       note(0.81, 659, 0.49, 0.23);
       note(0.81, 523, 0.52, 0.32);
     } else if (cue === 'brake') {
-      // A slipping pulley accelerates until the wooden catch hits at 350 ms.
       rustle(0, 0.67);
       const wheel = context.createOscillator();
       wheel.frequency.setValueAtTime(730, start);
@@ -141,7 +131,7 @@ function play(cue) {
       rustle(0, 0.65);
       note(0.04, 349, 0.23, 0.58, 294);
     }
-  } catch { /* Receipts still carry every result if audio is unavailable. */ }
+  } catch {  }
 }
 
 export function setupSound(button) {

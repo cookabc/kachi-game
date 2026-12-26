@@ -1,6 +1,3 @@
-// Run after npm run build, or point KACHI_URL at the HTTP package.
-// Inspect the frame in which input commits, so CI load can't hide a short
-// reaction or make an intentional rapid restart wait for the last frame.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { act } from '../../games/kachi-investor/agents/informed.mjs';
@@ -35,8 +32,6 @@ function observeReactions() {
   });
 }
 
-// Check the whole clipping boundary against the actual lines of text.
-// A screenshot at one instant can miss a star crossing the final balance.
 function safeFanfare() {
   const box = document.querySelector('.honours .fanfare');
   if (!box || !box.children.length) return false;
@@ -119,7 +114,6 @@ async function trips(browser, viewport, reducedMotion) {
       assert.deepEqual(await snapshot(), initial);
       assert.equal(await page.locator('.fanfare, .seal').count(), 0);
     }
-    // Restore partway through a reaction without waiting for it to settle.
     await choose('allocate-cash', 'miss');
     async function restoreWallet() {
       const restored = await page.evaluate(saved => {

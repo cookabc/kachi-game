@@ -4,9 +4,6 @@
   --seam:1px dashed #bba57c; --shadow:0 4px 0 #10333952,0 8px 22px #122f3533;
   --body-font: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
   --gap:clamp(var(--space-3),1.5vh,var(--space-5));
-  /* Spacing — 4px grid (step N = N × 4px). Tighter inside a control (1–2),
-     related lines inside a card (3–4), groups within a section (5–6),
-     sections and page padding (7–10); larger steps reserve room for art. */
   --space-1:4px;
   --space-2:8px;
   --space-3:12px;
@@ -129,8 +126,6 @@ meter::-webkit-meter-optimum-value { background:var(--teal) }
 body > [data-ga-flow-controls] { display:contents }
 body > [data-ga-flow-controls]::before { display:none }
 body > [data-ga-flow-controls] > button { position:fixed; bottom:10px; left:40% }
-/* During the invitation the town is the stage. Hide the unused play controls
-   from keyboard, pointer and screen readers, leaving the artwork in view. */
 html:not([data-ga-state]) .street>:not(.ready,.plate),
 html[data-ga-state="ready"] .street>:not(.ready,.plate),
 html[data-ga-state="ready"] .foot { display:none }
@@ -368,8 +363,6 @@ html[data-ga-state="ready"] .street::before { background:linear-gradient(110deg,
   @keyframes stamp { from { transform:scale(1.08) rotate(-3deg); opacity:.45 } }
 }
 html[data-fast="1"] * { animation:none!important; transition:none!important }
-/* Landscape phones keep the choices beside the brief. Short screens can
-   scroll down to the rest of the ledger without losing any trading facts. */
 @media(min-width:640px) and (max-height:670px) {
   .street,.ended .street { padding:var(--space-2) var(--space-3); gap:var(--space-2) var(--space-3); grid-template-rows:auto auto auto auto auto;
     grid-template-columns:minmax(0,1fr) minmax(0,1fr);
@@ -433,8 +426,6 @@ html[data-fast="1"] * { animation:none!important; transition:none!important }
 .ticket-note { text-wrap:balance }
 .ticket-note span { display:inline-block; max-width:100% }
 
-/* Leave room for a two-line receipt and the entire risk reminder on phones.
-   Keep the sheet content and controls in the document flow for larger type. */
 @media(max-width:600px) and (max-height:880px) {
   body:not(.ended) .sheet { padding-block:var(--space-1) }
   body:not(.ended) .speech { padding-block:0; line-height:1.2 }
@@ -489,8 +480,6 @@ html[data-fast="1"] * { animation:none!important; transition:none!important }
   .receipt p { margin-block:0 }
   .pockets { gap:var(--space-1) }
 }
-/* A short receipt shares two rows with its comparison button. The reason
-   keeps the full line, including both prices at the options counter. */
 @media(max-width:600px) and (max-height:710px) {
   .receipt { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:0 var(--space-1) }
   .receipt>div { display:contents }
@@ -518,7 +507,6 @@ html[data-fast="1"] * { animation:none!important; transition:none!important }
   .replay li span { grid-column:1/-1 }
 }
 
-/* The admission pass and the three pockets share the same ink colours. */
 #ready {
   --inset:clamp(14px,3vw,30px);
   border:3px solid var(--deep); border-radius:26px; padding-inline:var(--inset);
@@ -593,7 +581,6 @@ html[data-fast="1"] * { animation:none!important; transition:none!important }
   #ready .invitation h2 {font-size:clamp(20px,6.2vw,26px)}
 }
 
-/* One score strip per ticket. Cash is shown separately from commission points. */
 #compare:has(.ticket-chart) {width:min(94vw,780px)}
 .ticket-chart {background:var(--deep);color:var(--paper);padding:14px;border-radius:16px;margin-top:14px}
 .chart-controls {display:flex;align-items:center;gap:6px;margin-bottom:10px}

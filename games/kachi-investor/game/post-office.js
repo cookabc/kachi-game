@@ -30,7 +30,7 @@ function letterBody(l, pick) {
 
 export function postOffice({ onNext, onCollect }) {
   let store;
-  try { store = localStorage; } catch { /* Private browsing. */ }
+  try { store = localStorage; } catch {  }
   const album = createAlbum(store);
   const modal = $('post-office');
   const body = $('post-body');

@@ -1,4 +1,3 @@
-// Run after npm run build, or set KACHI_URL to an HTTP game entry.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
@@ -19,8 +18,6 @@ try {
         const errors = [];
         const seen = new Set();
         let margin = innerHeight;
-        // Include a cash-only opening (long receipt at the order desk), both
-        // wallet variants, and missed stamps as well as successful choices.
         for (const seed of [1042, 1, 21, 42]) {
           for (const choice of [0, 1, 2]) {
             game.reset(seed);
@@ -35,7 +32,6 @@ try {
               for (const button of buttons) {
                 const rect = button.getBoundingClientRect();
                 if (rect.width < 44 || rect.height < 44) fail('small hit target');
-                // On the shortest screens every ticket must be reachable by scrolling.
                 if (innerHeight < 660) button.scrollIntoView({ block: 'center' });
                 const box = button.getBoundingClientRect();
                 const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
@@ -54,7 +50,6 @@ try {
       assert.deepEqual(errors, []);
     }
   }
-  // Wide numeric glyphs can push pause offscreen when the balance includes cents.
   await page.addStyleTag({ content: '.hud .stats dd { font-family: monospace; letter-spacing: .04em }' });
   for (const width of [390, 430, 480, 481]) {
     await page.setViewportSize({ width, height: 844 });

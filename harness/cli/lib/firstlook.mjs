@@ -46,14 +46,12 @@ const actionQualifiers = [/^line_/u, /^\d+(?:\.\d+)?$/u];
 const controlQuotes = /「([^」]+)」|『([^』]+)』|“([^”]+)”|‘([^’]+)’|"([^"]+)"|(?<![\p{L}\p{N}])'(.+?)'(?![\p{L}\p{N}])/u;
 
 function englishStem(word) {
-  // Limit suffix stripping to simple forms with at least four base letters.
   return word.replace(/^([a-z]{4,}?)(?:ing|ed|(?<![siu])s)$/u, '$1');
 }
 
 function comparable(phrase, lang, field) {
   const text = normalize(phrase, lang);
   if (!isAction(field)) return text;
-  // A click instruction and the quoted control name identify the same target.
   return lang === 'zh-CN'
     ? text.replace(/^(?:请)?(?:先)?(?:点击|点按|轻触)/u, '').replace(/(?:按钮|控件)$/u, '')
     : text.replace(/^(?:click|tap|press)(?: on)? /u, '').replace(/^the /u, '').replace(/ (?:button|control)$/u, '');
@@ -63,10 +61,8 @@ function words(text, lang, field) {
   let value = text.normalize('NFKC').toLowerCase();
   if (lang === 'zh-CN') {
     if (isAction(field)) value = value.replace(/^(?:请)?(?:先)?(?:点击|点按|轻触|点)/u, '').replace(/(?:按钮|控件)$/u, '');
-    // A named clinical triage activity can be described using the hospital or ER.
     if (field === 'about' && value.includes('分诊')) value = value.replace(/医院/gu, '急诊');
     value = value.replace(/\b([a-z])\s*线/gu, ' line_$1 ');
-    // Readings displayed as current / capacity describe the current first.
     value = value.replace(/(\d+)\s*\/\s*\d+\s*安/gu, '$1 安');
     const tokens = [...chineseWords.segment(value)]
       .filter(({ isWordLike, segment }) => isWordLike && !chineseFiller.has(segment))
@@ -84,8 +80,6 @@ function words(text, lang, field) {
     .map((word) => englishForms.get(word) ?? word);
 }
 
-// Require every word in an alias and at least two distinct anchors. At least
-// three of every five words in the matched span must belong to the alias.
 function coversAlias(answer, alias, ordered) {
   if (new Set(alias).size < 2) return false;
   const span = Math.floor(alias.length * 5 / 3);
@@ -122,15 +116,12 @@ function matchesAnswer(answer, aliases, lang, field) {
   const text = answer.normalize('NFKC').toLowerCase();
   const tokens = words(text, lang, field);
   if (hasUnsupportedReversal(foldApostrophes(text), keys, lang, field)) return false;
-  // Reject a wrong explicit selector or reading even when a shorter alias
-  // would match without that detail.
   for (const qualifier of actionQualifiers) {
     const stated = tokens.filter((word) => qualifier.test(word));
     const accepted = keys.flat().filter((word) => qualifier.test(word));
     if (stated.length && accepted.length && !stated.some((word) => accepted.includes(word))) return false;
   }
   if (isAction(field)) {
-    // Score the named control before the explanation of what clicking it does.
     const separator = lang === 'zh-CN' ? /[,。;]|然后/u : /[;,]|\s+(?:to|then)\s+/u;
     const click = lang === 'zh-CN'
       ? /^(?:请)?(?:先)?(?:点击|点按|轻触|点)/u
@@ -147,8 +138,6 @@ function matchesAnswer(answer, aliases, lang, field) {
       if (!key.length) return false;
       const label = key.join(' ');
       if (label === quotedLabel) return true;
-      // An explicit label must contribute to the match. Numbered controls
-      // can include their selector together with descriptive text in quotes.
       if (quoted && !quotedWords.every((word) => key.includes(word)) &&
           !quotedWords.some((word) => key.includes(word) && actionQualifiers.some((pattern) => pattern.test(word)))) return false;
       return label === targetLabel ||
@@ -157,7 +146,6 @@ function matchesAnswer(answer, aliases, lang, field) {
   }
   if (keys.some((key) => coversAlias(tokens, key, field !== 'about'))) return true;
   if (!isEnglish(lang)) return false;
-  // Require the original phrase order when a match depends on stemming.
   const stems = tokens.map(englishStem);
   return keys.some((key) => coversAlias(stems, key.map(englishStem), true));
 }
@@ -323,7 +311,6 @@ export async function firstlook(ctx, review, judge) {
 
 export function firstlookTimeoutMs() {
   const ms = Number(process.env.GA_FIRSTLOOK_TIMEOUT_MS);
-  // Larger delays overflow Node's timer and can time out almost immediately.
   return Number.isInteger(ms) && ms > 0 && ms <= 2_147_483_647 ? ms : 90_000;
 }
 
@@ -345,7 +332,6 @@ ${Object.entries(questions).map(([key, question]) => `${key}: ${question}`).join
   return { prompt, questions };
 }
 
-/** One quick look by an independent model on the person's chosen host. Sends only the screenshot. */
 export async function reviewFirstlookImage(image, lang, phase, { host } = {}) {
   if (!host) throw new Error('External screenshot review requires --firstlook-provider <host>');
   const ready = describeImageHost(host);
@@ -362,7 +348,6 @@ export async function reviewFirstlookImage(image, lang, phase, { host } = {}) {
   return Object.fromEntries(answers);
 }
 
-/** Judge only the written answers. The newcomer pass never sees the designer's intent. */
 async function judgeFirstlookAnswers(inputs, { host }) {
   const prompt = `Judge each newcomer answer against the designer's intent for the named question in the indicated language.
 Accept paraphrases and equivalent visible controls. Treat alternatives as additional accepted phrasings.

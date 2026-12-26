@@ -47,8 +47,6 @@ test('firstlook rejects all labelled wrong and vague answers', (t) => {
   t.diagnostic(`${cases.filter(({ correct }) => !correct).length} incorrect answers rejected`);
 });
 
-// The previous matcher used normalized equality, including its special
-// handling of click wrappers. Run it as a mutation against the same labels.
 function exactMatchOnly({ answer, aliases, lang, field }) {
   const normalized = (value) => {
     const text = value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();

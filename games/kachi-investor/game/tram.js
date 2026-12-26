@@ -1,5 +1,3 @@
-// A tiny streetcar for the stop markers. All moving parts share the SVG's
-// coordinates. The wheels touch the rail at y=82, below the sprung cab.
 const wheel = x => `
   <g class="tram-wheel">
     <circle cx="${x}" cy="72" r="8.5" fill="#496260" stroke-width="3"/>

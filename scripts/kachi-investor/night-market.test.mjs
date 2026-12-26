@@ -1,4 +1,3 @@
-// Drive the public controls. Only the main episode uses the informed baseline.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { act } from '../../games/kachi-investor/agents/informed.mjs';
@@ -16,7 +15,6 @@ page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
 if (url.protocol === 'file:') page.on('request', r => { if (/^https?:/.test(r.url())) errors.push(r.url()); });
 const tap = selector => page.tap(selector);
 async function shot(label) {
-  // Let the native touch highlight fade before recording the settled state.
   await page.waitForTimeout(250);
   await page.screenshot({ path: 'exports/kachi-previews/night-' + label + '.png' });
 }
@@ -69,7 +67,6 @@ try {
   await responsive('coins');
   await lit(0);
   assert.ok(await page.isDisabled('#night-send'));
-  // The key cap depresses two pixels on touch. Its row must stay put.
   const keyY = () => page.locator(broad).evaluate(el => el.parentElement.getBoundingClientRect().y);
   const initialY = await keyY();
   await tap(broad);
@@ -182,8 +179,6 @@ try {
   assert.ok(await page.isHidden('#night-quick'));
   assert.ok(await page.isVisible('#letter-open'));
 
-  // A full disk must not lose a stamp in the current tab or change the
-  // previously saved night. The largest supported night wraps back to 1.
   await page.evaluate(() => localStorage.setItem('kachi:night:v1', JSON.stringify({
     seed: 0xffffffff, missed: true, bills: ['A', 'B', 'C'],
   })));

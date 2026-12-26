@@ -1,4 +1,3 @@
-// Run after npm run build, or set KACHI_URL to the served game.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { act } from '../../games/kachi-investor/agents/informed.mjs';
@@ -8,8 +7,6 @@ url.searchParams.set('seed', 1042);
 url.searchParams.set('tier', 'standard');
 const start = '[data-ga-ui="start"]:enabled';
 
-// Check before tapping. Playwright normally scrolls a hidden target into view,
-// which would mask a missing ticket or an offscreen start button.
 async function visible(page, selector, count, context) {
   const issues = await page.locator(selector).evaluateAll((nodes, expected) => {
     if (nodes.length !== expected) return [`expected ${expected} elements, found ${nodes.length}`];
@@ -98,8 +95,6 @@ async function pauseFocus(page) {
     }
     const focused = () => control.evaluate(el => el === document.activeElement);
     assert.ok(await focused(), `initial focus on ${selector}`);
-    // Pause twice without refocusing the trigger. Tapping pause must not
-    // overwrite the saved control with #pause itself.
     for (const touch of [false, true]) {
       if (touch) await page.tap('#pause');
       else await page.keyboard.press('Escape');

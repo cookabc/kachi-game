@@ -1,5 +1,3 @@
-/* Correspondence is optional. The street and the six commission buttons
-   keep their normal layout until the signed receipt arrives. */
 .postage { display:block; width:100%; height:auto; pointer-events:none }
 #album {
   display:flex; justify-content:space-between; align-items:center; gap:var(--space-1);

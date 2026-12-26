@@ -1,6 +1,3 @@
-// Exports Kachi 交易街 as a standalone static package under exports/kachi-investor/.
-// The package layout selects the source files. portable() generates the
-// static entry point and the offline edition from that same selection.
 import fs from 'node:fs';
 import { portable } from './portable.mjs';
 import path from 'node:path';

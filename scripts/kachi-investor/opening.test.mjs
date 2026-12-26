@@ -1,5 +1,3 @@
-// Serve only the local static export. Deliberately delay or fail one resource.
-// The standalone HTML has no module requests to intercept.
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';

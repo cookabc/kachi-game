@@ -8,7 +8,6 @@ const context = vm.createContext({ window: {} });
 vm.runInContext(readFileSync(new URL('../../games/kachi-investor/game/rules.js', import.meta.url), 'utf8'), context);
 const rules = context.window.GAME_RULES;
 
-// All 5 margins × 3 load offsets × 3 dip bands × 3 dips in a band.
 const cycle = Array.from({ length: 135 }, (_, i) => i + 1);
 
 test('night numbers are repeatable and adjacent orders differ, including rollover', () => {

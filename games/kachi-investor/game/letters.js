@@ -1,5 +1,3 @@
-// A post-game letter is a sandbox. Only the public scenario number goes in.
-// No access to the live episode, the reward, future prices or its RNG.
 export const senders = [
   { id: 'bread', name: '面包坊', invite: '帮面包坊挂限价单', title: '出炉前，帮我挂个单', prize: '麦香小屋', verb: '递出限价单' },
   { id: 'light', name: '灯塔', invite: '去灯塔点亮回本价', title: '点亮回本那一格', prize: '海湾灯火', verb: '点亮灯塔' },
@@ -26,8 +24,6 @@ export function letterFor(seed) {
   return { ...sender, network: n % 2 ? '云港' : '帆岛', balance: 20 + n % 8 * 10 };
 }
 
-// Wrong attempts have no cost. Keep the controls live and explain the
-// difference so the player can correct a single setting and try again.
 export function deliver(letter, choice, rules) {
   const { money, signed } = rules;
   if (letter.id === 'bread') {
@@ -52,8 +48,6 @@ export function deliver(letter, choice, rules) {
   return { ok: true, text: `${letter.network}网收到一枚测试币！收件人确认到账，剩下 ${letter.balance - 1} 枚留在袋里。` };
 }
 
-// One compact entry per shop. Keep progress in this tab if storage is
-// blocked; a new visit must never erase an already collected stamp.
 export function createAlbum(store) {
   const memory = new Map();
   const key = id => 'kachi:letter:v1:' + id;
@@ -65,14 +59,14 @@ export function createAlbum(store) {
           && senderFor(saved.seed).id === id && typeof saved.stamped === 'boolean') {
         return { seed: local?.seed ?? saved.seed, stamped: Boolean(local?.stamped || saved.stamped) };
       }
-    } catch { /* Disabled storage or an unreadable entry. */ }
+    } catch {  }
     return local;
   }
   function save(seed, completed = false) {
     const { id } = senderFor(seed);
     const entry = { seed, stamped: completed || !!read(id)?.stamped };
     memory.set(id, entry);
-    try { store.setItem(key(id), JSON.stringify(entry)); } catch { /* In-memory album. */ }
+    try { store.setItem(key(id), JSON.stringify(entry)); } catch {  }
   }
   return { read, save, count: () => senders.filter(s => read(s.id)?.stamped).length };
 }

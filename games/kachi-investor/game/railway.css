@@ -1,5 +1,3 @@
-/* The same six targets serve as a route board on desktop and shopfronts on
-   phones. The transparent strip never intercepts a tap or keyboard focus. */
 .railway {
   grid-area:route; position:relative; isolation:isolate;
   --row:44px; --car:54px; --rim:4px;
@@ -34,8 +32,6 @@
   .railway { --row:56px; --car:68px }
 }
 
-/* Narrow displays gain a complete, tappable miniature street in the space
-   formerly used by a second header row and the number-only progress bar. */
 @media(max-width:999px), (max-height:670px) {
   .railway { --scene:clamp(45px,15vw,86px); --sign:33px; --rim:2px }
   .railway .route { border-radius:14px; background:#fff3cb }
@@ -128,8 +124,6 @@
   @keyframes sky-clock { to { transform:rotate(360deg) } }
 }
 
-/* Keep the full amounts even with five figures and cents. The compact
-   labels are visual only. Screen readers still get the warning and scale. */
 @media(max-width:410px) {
   .stats .risk:not(.down) .detail { display:none }
 }

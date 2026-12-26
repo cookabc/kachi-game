@@ -1,4 +1,3 @@
-// Rule and environment tests for Kachi 交易街. Run with `npm run test:kachi`.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -22,7 +21,6 @@ const json = (value) => JSON.parse(JSON.stringify(value));
 const ledger = (state) => 1000000 + state.records.reduce((sum, record) => sum + record.delta, 0);
 const stamps = (state) => state.records.filter((record) => record.points === record.maxPoints).length;
 
-/** Play one trip with a chooser; returns the kernel state. */
 function play(seed, choose) {
   const k = kernel();
   k.api.reset(seed);
@@ -73,8 +71,6 @@ test('K5: leverage margin is a third of cash, and the $1,000 floor never binds i
   assert.equal(R.stake(k.S, R.LEVERAGE), Math.round(k.S.cash * R.LEVERAGE_STAKE));
   assert.equal(R.stake({ ...k.S, cash: 200000 }, R.LEVERAGE), 100000);
   assert.equal(R.stake({ ...k.S, cash: 400000 }, R.LEVERAGE), 120000);
-  // No tier's risk line lets cash fall low enough for the floor to take over, so the
-  // floor is a guard for an almost-empty account rather than a rule the player meets.
   assert.ok(R.TIERS.every((tier) => Math.round(tier.floor * R.LEVERAGE_STAKE) >= R.LEVERAGE_FLOOR));
 });
 
@@ -180,7 +176,6 @@ test('the run history reads a live score: good and target follow the trip', () =
     assert.equal(k.api.state().target, total, 'the history denominator is the whole rubric');
     while (k.api.status() === 'playing') {
       k.api.step(act({ observation: R.env.observe(k.S), legal: k.api.legalActions() }));
-      // ga-kernel.js prints `good / target` from the state it is handed, so the mirror cannot lag.
       assert.equal(k.api.state().good, k.api.state().score, 'history score mirrors the commission score');
     }
     assert.equal(k.api.state().good, 100, 'a clean trip reaches the full rubric');
@@ -277,8 +272,6 @@ test('random play almost never wins, and careless play is lost later in the trip
   const measured = beats.map((beat) => hazard[beat].died / Math.max(1, hazard[beat].entered));
   for (const beat of ['allocation', 'orders', 'valuation']) assert.equal(hazard[beat].died, 0, `${beat} cannot end the trip`);
   assert.equal(hazard.settlement.died, 0, 'the trip ends at a decision, not at the closing receipt');
-  // Both new calls cost at most $400. Even the worst first three trades
-  // leave enough room for that loss, so leverage is the first possible exit.
   assert.equal(measured[3], 0);
   assert.ok(measured[4] > 0 && measured[4] <= measured[5],
     `hazard rises along the trip: ${measured.map((value) => value.toFixed(3)).join(' ')}`);

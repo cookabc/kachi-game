@@ -1,5 +1,3 @@
-// Ticket faces use only public terms. Settlement prices appear in the receipt,
-// never in the question, even when a player is replaying the same street.
 const R = window.GAME_RULES;
 const { money, signed } = R;
 const percent = n => Math.round(n * 100) + '%';
@@ -8,8 +6,6 @@ const limit = (spec) => money(spec.limitBudget);
 const row = (key, value) => `<div class="datum"><span>${key}</span><b>${value}</b></div>`;
 const names = { pine: '青松工业', nova: '星河科技' };
 
-// Each stop has a short field note. A player can open one from the map
-// even before arriving, without revealing a future price or result.
 export const notes = [
   '把钱分开放，能减轻一家公司的坏消息带来的冲击。要是整条街都在跌，一篮子股票也可能亏钱。',
   '买入限价单像给跑腿的阿知写了最高价。便宜的卖完，贵的就不碰。市价单会接着往下一档买。',

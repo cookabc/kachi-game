@@ -1,5 +1,3 @@
-// Original articulated portrait of 阿知. Coordinates are in the 200 × 184
-// stage, including the shoulder joints and the contact point below the stamp.
 const pair = shape => shape + '<g transform="translate(200 0) scale(-1 1)">' + shape + '</g>';
 
 const jacket = `
@@ -163,8 +161,6 @@ export function pose(owl, mood) {
   const repeat = owl.dataset.mood === mood;
   owl.dataset.mood = mood;
   if (repeat && mood !== 'idle') {
-    // Repeated stamps have no selector change. Restart only the one-shot
-    // reactions, leaving the blink cycle on its own clock.
     for (const clip of owl.getAnimations({ subtree: true })) {
       if (clip.animationName?.startsWith('az-cue-')) clip.currentTime = 0;
     }

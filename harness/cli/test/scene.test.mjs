@@ -194,7 +194,6 @@ test('ga init --engine scene creates a playable Phaser diorama that passes valid
     await stamp.waitFor({ state: 'visible' });
     assert.equal(await stamp.textContent(), 'SECTOR LIVE');
     assert.deepEqual(errors, []);
-    // Stop the software WebGL loop before starting the separate Canvas contexts.
     await page.close();
 
     const fast = await openGame(browser, pkg, server.base);

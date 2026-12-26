@@ -1,27 +1,16 @@
-/* Kachi 交易街 · painted street layer.
- *
- * The town plate is a hand-painted backdrop; this module keeps it alive with a few slow
- * light layers (cloud shadow, station lantern, drift motes) so the street breathes without
- * moving the whole picture. Everything is drawn in CSS pixels scaled by devicePixelRatio,
- * and every anchor is expressed in plate coordinates so labels stay pinned to their
- * buildings at any viewport size.
- */
 
 import { seededRandom } from './env-runtime.mjs';
 
-// rules.js is a plain script that runs before this module, so the shared clamp is there.
 const RULES = window.GAME_RULES;
 
 const PLATE_URL = 'assets/market-town.png';
 
-// Where the painted buildings sit on the plate (u, v in 0..1 of the image).
 const ANCHORS = {
   exchange: [0.18, 0.335],
   broker: [0.5, 0.325],
   vault: [0.83, 0.335],
 };
 
-// Station 0..5 → the building the commission points at, and the lantern colour.
 const STATION_LOOK = [
   { anchor: 'broker', tint: [246, 214, 138] },
   { anchor: 'exchange', tint: [238, 196, 132] },
@@ -39,21 +28,11 @@ const CLOUDS = [
 
 const MOTES = 24;
 
-// Coin piles painted on the plate; the glints sit on them so the light lands on metal.
-// A merchant's paper pinwheel is planted by the bench: it turns all day, and it is the
-// one piece of the street that moves fast enough to read as alive at a glance.
 const PINWHEEL = { at: [0.115, 0.5], r: 0.05, spin: 3.0 };
-// Pennants: one on the awning between the bourse and the broker, one on the vault parapet.
-// The awning one keeps the second beat of movement near the pinwheel for a portrait window;
-// the vault one stands in the band the page never covers at any review size, so the street
-// keeps a fast, unmistakable pulse of life behind the sheet on the tallest stops too.
 const PENNANTS = [
   { at: [0.352, 0.296], size: 0.052, swing: 2.1 },
   { at: [0.858, 0.225], size: 0.05, swing: 2.45 },
 ];
-// The trolley runs the low pavement, and speed is how many canvas widths it crosses per
-// second. It rides just under the sheet and the ticket rail (see tramLane) rather than a
-// fixed fraction, because the paper is not the same height on a decision and a receipt.
 const TRAM = { speed: 0.085 };
 
 const COINS = [
@@ -61,9 +40,6 @@ const COINS = [
   { at: [0.712, 0.603], r: 0.012, spin: -2.6, phase: 1.3 },
 ];
 
-// The click's answer bursts from the street's open right side. The sheet covers the left of
-// the plate at every review size, so a burst drawn over a coin there would be hidden behind
-// the page and the street would look like it ignored the stamp.
 const BURST_AT = [0.86, 0.44];
 
 export function createStreet(canvas, { onFirstPaint } = {}) {
@@ -84,15 +60,12 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
   let paintedOnce = false;
   let handle = 0;
   const motionQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-  // Read the preference on every frame: engines that apply it late still get a still street
-  // from the first paint onwards, so nothing ever drifts behind the player's back.
   const reducedMotion = () => Boolean(motionQuery?.matches);
 
   function fit() {
     const rect = canvas.getBoundingClientRect();
     const nextW = Math.max(1, Math.round(rect.width));
     const nextH = Math.max(1, Math.round(rect.height));
-    // Two backing surfaces are kept, so cap the pixel budget on high-DPI displays.
     dpr = Math.min(window.devicePixelRatio || 1, Math.sqrt(5000000 / (nextW * nextH)));
     if (nextW === width && nextH === height && canvas.width === Math.round(nextW * dpr)) return false;
     width = nextW;
@@ -103,7 +76,6 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     return true;
   }
 
-  // Plate → CSS pixels, using the same cover fit as the base painting.
   function cover() {
     const iw = plate.naturalWidth || 1536;
     const ih = plate.naturalHeight || 1024;
@@ -130,14 +102,12 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
       const { dx, dy, dw, dh } = cover();
       g.drawImage(plate, dx, dy, dw, dh);
     }
-    // Late-afternoon warmth from the upper left, gentle in the corners.
     const sun = g.createRadialGradient(width * 0.2, height * 0.05, 0, width * 0.2, height * 0.05, height * 0.95);
     sun.addColorStop(0, 'rgba(255, 236, 188, 0.34)');
     sun.addColorStop(0.55, 'rgba(255, 226, 170, 0.12)');
     sun.addColorStop(1, 'rgba(255, 226, 170, 0)');
     g.fillStyle = sun;
     g.fillRect(0, 0, width, height);
-    // Ground haze so the street sits under the panels instead of floating behind them.
     const haze = g.createLinearGradient(0, height * 0.62, 0, height);
     haze.addColorStop(0, 'rgba(16, 51, 57, 0)');
     haze.addColorStop(1, 'rgba(16, 51, 57, 0.26)');
@@ -148,7 +118,6 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     vig.addColorStop(1, 'rgba(12, 40, 44, 0.22)');
     g.fillStyle = vig;
     g.fillRect(0, 0, width, height);
-    // Paper grain: a fixed dot layer keeps large areas from reading as flat colour.
     const grain = seededRandom(7);
     g.fillStyle = 'rgba(255, 249, 232, 0.05)';
     for (let i = 0; i < 2600; i += 1) {
@@ -180,8 +149,6 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
   }
 
   function lantern(t) {
-    // The station lantern breathes: a warm halo marks the stop the commission points at,
-    // so the eye finds the building before it reads a word.
     const spec = STATION_LOOK[station % STATION_LOOK.length];
     const [ax, ay] = point(ANCHORS[spec.anchor]);
     const [r, g, b] = spec.tint;
@@ -195,7 +162,6 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     ctx.beginPath();
     ctx.arc(ax, ay, radius, 0, Math.PI * 2);
     ctx.fill();
-    // A lit pane on the targeted building.
     ctx.fillStyle = `rgba(255, 246, 214, ${0.3 + 0.4 * pulse})`;
     ctx.beginPath();
     ctx.arc(ax, ay - radius * 0.24, Math.max(2, Math.min(width, height) * 0.013), 0, Math.PI * 2);
@@ -203,8 +169,6 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
   }
 
   function pinwheel(t) {
-    // A merchant's paper pinwheel planted by the bench: six hard-edged blades, painted in
-    // the palette, turning fast enough to read as alive at a glance.
     const [cx, cy] = point(PINWHEEL.at);
     const r = Math.max(Math.min(width, height) * PINWHEEL.r, Math.max(width, height) * 0.032);
     const angle = t * PINWHEEL.spin;
@@ -237,8 +201,6 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
   }
 
   function pennant(t, spec) {
-    // A cloth pennant: a pole, a two-tone flag and a ripple that travels along its edge, so
-    // the moving beats sit away from the pinwheel and clear of the page.
     const [cx, cy] = point(spec.at);
     const size = Math.max(Math.min(width, height) * spec.size, Math.max(width, height) * 0.038);
     ctx.strokeStyle = 'rgba(23, 62, 66, 0.85)';
@@ -269,7 +231,6 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
   }
 
   function glints(t) {
-    // Four-point stars turning on the coin piles: the light lands on metal, not on paint.
     for (const coin of COINS) {
       const [x, y] = point(coin.at);
       const size = Math.min(width, height) * coin.r;
@@ -305,9 +266,6 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     }
   }
 
-  /* Reading the sheet and the rail costs a layout pass, and this runs inside a frame
-   callback: measuring every frame is what the trolley's lane used to do. The lane is cached
-   and re-measured only when one of the two boxes changes size or the canvas is refitted. */
   let lane = 0;
   let laneDirty = true;
 
@@ -319,15 +277,10 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
       const box = node.getBoundingClientRect();
       if (box.height > 0) floor = Math.max(floor, box.bottom - top);
     }
-    // The pavement strip under the sheet and the ticket rail. The receipt makes the paper
-    // taller than a decision does, so the lane follows the boxes instead of a fixed
-    // fraction: the trolley must never disappear behind the page it answers.
     lane = Math.min(height - 26, Math.max(height * 0.78, floor + 26));
   }
 
   function tram(t) {
-    // A paper trolley runs the low street at a walking pace, so the street keeps a visible
-    // pulse of movement on every screen it is played on.
     if (laneDirty) {
       measureLane();
       laneDirty = false;
@@ -364,15 +317,10 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
   }
 
   function sparks(t) {
-    // With motion switched off the receipt answers the click instead; a frozen burst
-    // would only leave a ring of dots that changes when it finally clears.
     if (reducedMotion()) return;
     const age = (t * 1000 - burstAt) / 1000;
     if (age < 0 || age > 0.55) return;
-    // The ring travels fast on purpose: a slow one reads as a still image between frames.
     const held = age * 2.4;
-    // Deep ink against cream pavement keeps the burst readable at a glance; the pale
-    // station tints that read well as paper accents vanish on the street.
     const [x, y] = point(BURST_AT);
     const reach = Math.min(width, height) * 0.24;
     const fade = Math.max(0, 1 - Math.max(0, age - 0.3) / 0.25);
@@ -390,16 +338,12 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
     }
   }
 
-  // The kernel may be ready at a different point in page load on each run.
-  // Start the street at the same point in its cycle, including on replay.
   const playTime = () => window.GAPlayTime?.() ?? performance.now();
   let origin = playTime();
   const clock = () => Math.max(0, playTime() - origin);
   let lastPaint = -1;
   function paint() {
     if (!width || !height) fit();
-    // Ready and pause freeze the kernel clock. A still street needs repainting
-    // only when the image, layout, station, or motion preference changes.
     const t = clock() / 1000;
     const t2 = reducedMotion() ? 0 : t;
     if (base && !laneDirty && lastPaint === t2) return;
@@ -432,8 +376,6 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
   resize.observe(canvas);
   fit();
 
-  /* The sheet is replaced on every decision and the rail on every stop, so both are watched
-   for size: the lane is only re-measured when one of them actually changed. */
   const boxes = new ResizeObserver(() => { laneDirty = true; });
   const watchBoxes = () => {
     for (const id of ['commission', 'tickets']) {
@@ -459,7 +401,6 @@ export function createStreet(canvas, { onFirstPaint } = {}) {
       lastPaint = -1;
     },
     setStation(next) {
-      // rules.js loads before this module, and main.js checks the two tables agree.
       station = RULES.clampStop(next);
       laneDirty = true;
       lastPaint = -1;

@@ -1,5 +1,3 @@
-// The first pair always trades at the same price. Different earnings give
-// two different multiples, so sorting by share price won't solve the stall.
 const pairs = [
   [24, 2, 3], [30, 5, 2], [40, 2, 4], [36, 4, 3],
   [60, 5, 3], [48, 3, 4], [20, 4, 2], [45, 3, 5],
@@ -23,7 +21,6 @@ export function pricePuzzle(seed) {
   return { shops: stores, tags };
 }
 
-// Each slot stores an index into the tray. An empty slot contains null.
 export function placeTag(slots, target, tag) {
   const moved = [...slots];
   const previous = slots.indexOf(tag);
@@ -152,7 +149,6 @@ export function priceStall(host, seed, report) {
     }
     draw();
   }));
-  // Keep standard Tab/Shift+Tab, and let arrows move within the two rows.
   for (const row of [tray, stores]) {
     row.forEach((button, i) => button.addEventListener('keydown', event => {
       if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;

@@ -21,7 +21,6 @@ test('letters rotate at both ends of the scenario range and repeat deterministic
 });
 
 test('bakery: exactly the lowest sufficient ask wins, with partial fills charged at each ask', () => {
-  // Cover the complete cycle of price, available shares and target size.
   const winners = new Set();
   for (let n = 0; n < 126; n++) {
     const letter = letterFor(3 * n + 1);
@@ -109,7 +108,7 @@ test('the album restores unopened letters and keeps each stamp once across visit
   assert.deepEqual(second.read('bread'), { seed: 1042, stamped: false });
   for (const seed of [1042, 1042, 1043, 1044]) second.save(seed, true);
   assert.equal(second.count(), 3);
-  first.save(1045); // An older tab revisits the shop after another tab earned the stamp.
+  first.save(1045);
   const restored = createAlbum(store);
   assert.equal(restored.count(), 3);
   assert.deepEqual(restored.read('bread'), { seed: 1045, stamped: true });

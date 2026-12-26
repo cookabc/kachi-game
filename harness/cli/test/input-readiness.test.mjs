@@ -18,8 +18,6 @@ test('input waits for `phaser` controls and rejects a missing legal control', as
       return context;
     },
   });
-  // Phaser now paints before agent injection. Delay the controls after Start
-  // so the input probe still has to wait for clickable targets on its own.
   const delayed = browserWith((context) => context.addInitScript(() => {
     document.addEventListener('click', (event) => {
       if (!event.target.closest('[data-ga-ui="start"]')) return;

@@ -18,8 +18,6 @@ test('订单可重现，相邻的摊主和要求不同', () => {
 });
 
 test('逐一核对所有分法，确保每张单子都能完成，且能接受多种合规的分法', () => {
-  // The counter rotates every four seeds. Exercise all cash amounts, pile
-  // sizes, gaps, multipliers and caps, including the largest supported seed.
   let several = false;
   for (const seed of [...Array.from({ length: 96 }, (_, i) => i + 1), 4294967295]) {
     const order = coinOrder(seed);

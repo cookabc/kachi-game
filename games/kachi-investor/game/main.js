@@ -43,8 +43,6 @@ function commission(s) {
   </div>`;
 }
 
-// The first two tickets are guided. After that the same scenario always
-// presents the same order, without making the first button a winning strategy.
 function tickets(s) {
   const list = s.actions.slice();
   if (s.next >= 2) {
@@ -190,7 +188,6 @@ function replaySummary(run, index, original) {
   </details>`;
 }
 
-// The same three replays drive both the visual comparison and the receipts.
 function ticketChart(runs, index, selected, last) {
   const rows = runs.map(({ ticket, records, score, cash, cause }) => ({
     label: ticket.label,
@@ -369,8 +366,6 @@ function focusPlay() {
   const target = document.querySelector('#retry-same, .ticket');
   target?.focus({ preventScroll: true });
   if (scrollY > 0) scrollTo(0, 0);
-  // Only scroll as far as the choices require. On very short screens
-  // keep the receipt in view, even if the final ticket needs a swipe.
   if (innerWidth < 640 && !K.S.outcome) {
     const bottom = $('tickets').getBoundingClientRect().bottom;
     const top = $('commission').getBoundingClientRect().top;
@@ -381,7 +376,6 @@ function focusPlay() {
   }
 }
 
-// Keep only human choices. Never load a saved balance or a game state from storage.
 const tripKey = 'kachi-investor:trip:v1';
 let pendingTrip;
 let tripVersion;
@@ -392,7 +386,7 @@ function saveTrip(clear = false) {
     else sessionStorage.setItem(tripKey, JSON.stringify({
       version: tripVersion, seed, tier: tier.id, actions: K.S.records.map(r => r.action)
     }));
-  } catch { /* Storage is optional, including in offline file viewers. */ }
+  } catch {  }
 }
 
 function readTrip() {
@@ -437,8 +431,6 @@ function resetEpisode(newSeed, nextTier = tier) {
   history.replaceState(null, '', url);
   runtime.reset({ seed });
   if (state() === 'ready') offerTrip();
-  // Consecutive trips can have identical opening tickets. Acknowledge the
-  // switch in the visible first-stop guide even when the footer is offscreen.
   if (changingTrip) {
     const message = lines.newTrip.replace('{seed}', seed).replace('{shop}', senderFor(seed).name);
     $('speech').textContent = message;
@@ -510,7 +502,6 @@ function bindControls() {
     if (button.id === 'retry-same') resetEpisode(seed);
     if (button.id === 'retry-next') resetEpisode(nextSeed(seed));
   });
-  // Validate before the kernel's reset listener can discard the current trip.
   $('use-seed').addEventListener('click', e => {
     e.stopImmediatePropagation();
     if ($('next-seed').reportValidity()) {
@@ -569,7 +560,6 @@ try {
   window.__KACHI__ = { runtime, rules: R };
   publishLife();
   K.on(render);
-  // Env tasks install their tier and quotes after the kernel reset event.
   const resetTask = runtime.reset;
   runtime.reset = options => {
     const view = resetTask(options);

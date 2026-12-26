@@ -1,6 +1,5 @@
 name: Templates
 
-# Keep pack gates automatic. Run the expensive advisory reports on demand.
 on:
   workflow_dispatch:
   push:
@@ -62,15 +61,12 @@ jobs:
           cache: npm
           cache-dependency-path: npm-shrinkwrap.json
       - run: npm ci --prefer-offline --no-audit --no-fund
-      # The runner's apt mirror fails now and then; try the browser install three times.
       - run: &install-browser |
           for attempt in 1 2 3; do
             npx --no-install playwright install --with-deps chromium && exit 0
             if (( attempt == 3 )); then exit 1; fi
             sleep 20
           done
-      # Templates are starting materials: a full verify here is a report, not a gate.
-      # The finished game a user makes still has to pass ga verify in its own flow.
       - continue-on-error: true
         timeout-minutes: 40
         env:
@@ -103,7 +99,6 @@ jobs:
           cache: npm
           cache-dependency-path: npm-shrinkwrap.json
       - run: npm ci --prefer-offline --no-audit --no-fund
-      # The runner's apt mirror fails now and then; try the browser install three times.
       - run: *install-browser
       - env:
           PACK: ${{ matrix.pack }}
@@ -123,7 +118,6 @@ jobs:
           cache: npm
           cache-dependency-path: npm-shrinkwrap.json
       - run: npm ci --prefer-offline --no-audit --no-fund
-      # The runner's apt mirror fails now and then; try the browser install three times.
       - run: *install-browser
       - run: node --test harness/cli/test/pack-materials.test.mjs scripts/check-template-verify.test.mjs
       - run: node scripts/check-pack-materials.mjs

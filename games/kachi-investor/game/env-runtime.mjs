@@ -5,7 +5,6 @@ const check = (condition, message) => { if (!condition) throw new Error(message)
 const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
 
 export function stateHash(state) {
-  // Same UTF-16 FNV-1a used by window.__GA_AGENTS__.hash.
   const json = JSON.stringify(state);
   let hash = 2166136261;
   for (let i = 0; i < json.length; i++) hash = Math.imul(hash ^ json.charCodeAt(i), 16777619);
@@ -402,7 +401,6 @@ function actionTools(actions) {
   } }];
 }
 
-// Compile the same browser-safe runtime inside the headless worker's guest context.
 export const episodeResetSource = [
   `const isRecord = ${isRecord}, own = ${own}, clone = ${clone}, check = ${check}, integer = ${integer};`,
   seededRandom, createEpisodeReset,

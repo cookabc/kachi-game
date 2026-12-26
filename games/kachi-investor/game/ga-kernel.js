@@ -1,5 +1,3 @@
-// Game-Anything kernel: turns a pure rules definition into window.__GA__.
-// The random generator lives inside the state, so reset/snapshot/restore are exact for free.
 (function () {
   function makeKernel(def, makeReset) {
     let S = null;
@@ -22,7 +20,6 @@
       log: (text, kind) => { S.log.push({ t: S.turn, text, kind: kind || 'info' }); if (S.log.length > 60) S.log.shift(); },
     };
     const emit = (ev, a) => { if (!quiet) listeners.forEach((f) => f(ev, a)); };
-    // A synchronous rules probe can suppress view notifications while it explores a snapshot.
     function withoutNotifications(run) {
       const previous = quiet;
       quiet = true;
@@ -104,10 +101,8 @@
           if (valid(entry)) saved.push({ ...entry, key });
         }
         saved.sort(newest);
-        // A record is removable only when at least five newer saved records already exist.
-        // Two tabs can prune the same older record without dropping either tab's new entry.
         for (const { key } of saved.splice(limit)) localStorage.removeItem(key);
-      } catch { /* Browser storage can be unavailable. */ }
+      } catch {  }
       return [...saved, ...unsaved].sort(newest).slice(0, limit);
     }
 
@@ -118,10 +113,8 @@
         const key = prefix + session + '-' + String(++sequence).padStart(10, '0');
         const at = Date.now();
         const [latest] = read();
-        // Use the wall clock for display and advance from the last saved position for ordering.
         const next = latest ? Math.max(at, Math.floor(rank(latest)) + 1) : at;
         const entry = { outcome, good, target, tier: tier?.id, seed, at, rank: next, order: performance.timeOrigin + performance.now() };
-        // Each completion owns its key, so simultaneous tabs do not replace one another's results.
         try { localStorage.setItem(key, JSON.stringify(entry)); }
         catch { unsaved = [{ ...entry, key }, ...unsaved].slice(0, limit); }
       },
@@ -246,11 +239,8 @@
     let lastFrame, frameTime, frozenAt;
     let frozenDuration = 0;
     let inFrame = false;
-    // Convert input timestamps to the same time base as the wrapped animation frames.
     const playTime = (now = performance.now()) => Math.max(0, (frozenAt ?? now) - frozenDuration);
     const requestFrame = window.requestAnimationFrame;
-    // One native request per callback preserves cancellation and ordering. All callbacks
-    // in a frame see the same timestamp, even if one of them pauses or resumes the game.
     const runFrame = (callback) => requestFrame.call(window, (now) => {
       if (now !== lastFrame) {
         frameTime = playTime(now);
@@ -272,7 +262,6 @@
     function setState(next) {
       if (state === next) return;
       const now = performance.now();
-      // Let result-screen animations finish. Count frozen time even if no animation frame ran.
       if (next === 'ready' || next === 'paused') frozenAt ??= now;
       else if (frozenAt !== undefined) {
         frozenDuration += now - frozenAt;
@@ -287,8 +276,6 @@
     const wrapped = new WeakSet();
     let resetArgs;
     let flowReset = false;
-    // The flow's own Reset returns to Ready. A reset from the game or an agent starts a fresh round
-    // in place, so a game's own Play or Retry control keeps working during and after a run.
     function restart() {
       flowReset = true;
       try { api.reset(...(resetArgs ?? [api.state().seed])); }
@@ -359,7 +346,6 @@
         api = game;
         if (!game || typeof game.step !== 'function' || typeof game.reset !== 'function') return;
         if (!controls) {
-          // Markup may have been parsed after the kernel script, before publication.
           if (ownsFlow()) {
             if (window.requestAnimationFrame === runFrame) window.requestAnimationFrame = requestFrame;
             if (window.GAPlayTime === playTime) delete window.GAPlayTime;
@@ -383,7 +369,6 @@
     const root = document.documentElement;
     const host = document.createElement('div');
     host.dataset.gaFlowControls = '';
-    // A constructed sheet still applies where a host's content policy refuses inline <style>, as GameHub's does.
     const style = new CSSStyleSheet();
     style.replaceSync(`
       [data-ga-flow-controls] { position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; }
@@ -457,7 +442,6 @@
     const sourceGoal = [...document.querySelectorAll('[data-ga-goal], #goal, #brief')].find((el) => !ready.contains(el));
     function translate() {
       const copy = /^zh/i.test(root.lang) ? strings.zh : strings.en;
-      // Keep the game's own localized call to action and commission copy.
       if (authoredReady) {
         endReset.textContent = copy.endReset;
         menu.setAttribute('aria-label', heading.textContent);
@@ -481,8 +465,6 @@
     translate();
 
     const allowed = '[data-ga-ui="start"], [data-ga-ui="pause"], [data-ga-ui="resume"], [data-ga-ui="reset"], [data-ga-locale-switch], #mute, #sound, .toggles';
-    // A sheet that announces aria-modal owns the keyboard: Tab cycles its own controls
-    // instead of walking the street that is dimmed behind it.
     function cycle(event, sheet) {
       const items = [...sheet.querySelectorAll('button, input, a[href], [tabindex]:not([tabindex="-1"])')]
         .filter((el) => !el.disabled && el.offsetParent !== null);
@@ -520,7 +502,6 @@
         event.stopImmediatePropagation();
         if (!event.repeat) action();
       } else if (state === 'ready' || state === 'paused') {
-        // Keep native menu navigation available while blocking gameplay listeners.
         const menuField = state === 'paused' && menu.contains(event.target) && event.target.closest?.('input, select, label, button');
         if (menuField) return;
         if (event.type === 'keydown' || !control) {
