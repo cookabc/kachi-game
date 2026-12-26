@@ -530,7 +530,7 @@ html[data-fast="1"] * { animation:none!important; transition:none!important }
   #ready .ready-head {margin:calc(-1 * var(--inset)) calc(-1 * var(--inset)) 0;padding:var(--inset) var(--inset) 10px;background:var(--deep);border-color:#ecba685e;color:var(--gold)}
   #ready .ready-head strong {color:var(--paper);font-size:clamp(19px,2.3vw,30px)}
   #ready .invitation {
-    position:relative;isolation:isolate;
+    position:relative;isolation:isolate;overflow-x:clip;
     background:radial-gradient(circle at 76% 48%,#ffdb86 0 18%,#f6be55 18.3% 19%,transparent 19.3%),repeating-conic-gradient(from 0deg at 76% 48%,#ffefad0d 0deg 10deg,transparent 10deg 20deg),var(--teal);
     margin:0 calc(-1 * var(--inset)) 16px;padding:12px var(--inset) 16px;color:var(--paper);
     border-bottom:4px double var(--gold)

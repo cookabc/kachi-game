@@ -1,3 +1,4 @@
+import { mountAtlas } from './atlas.js';
 import { createRuntime } from './env-runtime.mjs';
 import { railway } from './railway.js';
 import { createStreet } from './scene.js';
@@ -377,7 +378,7 @@ function focusPlay() {
 }
 
 const tripKey = 'kachi-investor:trip:v1';
-let pendingTrip;
+let pendingTrip, showItinerary;
 let tripVersion;
 
 function saveTrip(clear = false) {
@@ -413,6 +414,7 @@ function readTrip() {
 
 function offerTrip() {
   pendingTrip = readTrip();
+  showItinerary(pendingTrip?.records ?? [], K.S.spec);
   const button = $('continue-trip');
   button.hidden = !pendingTrip;
   if (pendingTrip) {
@@ -533,6 +535,7 @@ try {
   signs = locale.signs;
   lines = character;
   if (stops.length !== R.PHASES.length || route.length !== stops.length || signs.length !== route.length) throw new Error('站点不匹配');
+  showItinerary = mountAtlas($('atlas'), { stops, route, signs, success });
   runtime = createRuntime(manifest, { id: manifest.id, version: manifest.version },
     def => {
       K = window.GAKernel({ ...def, init: (n, tools) => R.init(n, tools, tier.difficulty) });

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12332f"><title>Kachi 交易街 · 六站投资冒险</title><link rel="icon" href="assets/coin.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="post-office.css"><link rel="stylesheet" href="coaster.css"><link rel="stylesheet" href="azhi.css"><link rel="stylesheet" href="reactions.css"><link rel="stylesheet" href="railway.css"><link rel="stylesheet" href="night-market.css"><link rel="stylesheet" href="coin-stall.css"><link rel="stylesheet" href="price-stall.css"><link rel="stylesheet" href="gear-stall.css"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12332f"><title>Kachi 交易街 · 六站投资冒险</title><link rel="icon" href="assets/coin.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="post-office.css"><link rel="stylesheet" href="coaster.css"><link rel="stylesheet" href="azhi.css"><link rel="stylesheet" href="reactions.css"><link rel="stylesheet" href="railway.css"><link rel="stylesheet" href="night-market.css"><link rel="stylesheet" href="coin-stall.css"><link rel="stylesheet" href="price-stall.css"><link rel="stylesheet" href="gear-stall.css"><link rel="stylesheet" href="atlas.css"></head>
 <body>
 <main class="shell" id="game">
  <div class="street" id="world" data-ga-world data-ga-art-stage data-ga-world-surface>
@@ -43,6 +43,13 @@
     <p id="opening-note" role="status">阿知正在摆好委托单…</p>
     <a class="toggles" href="" hidden>重新开门 ↻</a>
    </div>
+   <section id="atlas" aria-label="沿街委托预览">
+    <header><span aria-hidden="true">✦</span> 交易街导览 <small>轻点站牌，看看委托</small></header>
+    <div class="atlas-track" role="group" aria-label="选择要看的站牌"></div>
+    <div id="atlas-detail" aria-live="polite" aria-atomic="true">
+     <strong><span></span><b></b></strong><p></p>
+    </div>
+   </section>
    <div class="tiers" role="group" aria-label="选择难度">
     <button class="toggles" type="button" data-tier="practice">新手</button>
     <button class="toggles" type="button" data-tier="standard" aria-pressed="true">标准</button>

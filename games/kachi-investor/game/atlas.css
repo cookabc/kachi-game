@@ -1,0 +1,142 @@
+#ready[aria-busy=true] #atlas, #atlas header { display:none }
+#atlas { margin: 0 calc(-1 * var(--inset) + 8px) 12px; font-size:15px; color:var(--deep) }
+.atlas-track { position:relative; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); align-items:start }
+.atlas-track::before {
+  content:""; position:absolute; left:8%; right:8%; top:18px; height:8px;
+  background:repeating-linear-gradient(90deg,#774523 0 3px,#fac362 3px 8px);
+  border-block:2px solid #774523;
+}
+.atlas-track button {
+  display:grid; justify-items:center; gap:4px; position:relative; padding:0;
+  border:none; border-radius:10px; color:inherit; font-size:14px; line-height:1.2; background:none;
+}
+.atlas-track button:focus-visible { outline:3px solid var(--red); outline-offset:2px }
+.atlas-track button span {
+  width:40px; height:40px; position:relative; background:linear-gradient(#fff6ce,#ebca80);
+  display:grid; place-items:center; border-radius:50%; border:2px solid #724023;
+  box-shadow:0 3px #784321,inset 0 0 0 2px #fff5cc;
+}
+.atlas-track svg { width:85%; height:85% }
+.atlas-track button i {
+  position:absolute; right:-3px; top:-4px; display:grid; place-items:center;
+  font:800 12px/1 system-ui,sans-serif; border-radius:100%; background:#764023;
+  box-shadow:0 0 0 1px #fff3cc; color:#fff; width:16px; height:16px;
+}
+.atlas-track [data-stamp="已盖章"] i { background:#185e38 }
+.atlas-track [data-stamp="未盖章"] i { background:#9a2720 }
+.atlas-track [aria-current] span { background:#ffd457; border-color:#986112 }
+.atlas-track [aria-pressed=true] span {
+  background:#79c9b4; border-color:var(--deep); box-shadow:0 3px var(--deep),inset 0 0 0 2px #efffe7;
+  transform:translateY(-3px);
+}
+.atlas-track [aria-pressed=true] i { background:#8d311d }
+#atlas-detail { margin:10px 5px 0; padding:10px; background:#fdeec6; border:1px dashed #ac7838; border-radius:12px }
+#atlas-detail strong { display:block; font-weight:850; font-size:16px; color:#7a381c }
+#atlas-detail p { margin-top:4px; text-wrap:pretty; font-weight:600 }
+#atlas-detail b { display:inline-block; margin-left:1em }
+@media(max-width:999px), (max-height:670px) {
+  #ready:not([aria-busy]) { display:grid; grid-template-columns:minmax(0,1fr) }
+  #ready .invitation { grid-area:2/1 }
+  #ready:has(#atlas-detail:not([hidden])) .invitation { visibility:hidden }
+  #atlas { display:contents }
+  #atlas .atlas-track { margin:0 calc(-1 * var(--inset) + 8px) 12px }
+  #atlas-detail {
+    grid-area:2/1; z-index:1; margin:0 calc(-1 * var(--inset)) 14px; padding:10px var(--inset);
+    background:repeating-linear-gradient(54deg,#ffffff05 0 16px,transparent 16px 32px),var(--teal);
+    color:var(--paper); border:0; border-bottom:4px double var(--gold); border-radius:0;
+    align-content:center; font-size:16px;
+  }
+  #atlas-detail strong { color:#ffdf96; font-size:17px; display:flex; flex-wrap:wrap; gap:0 12px }
+  #atlas-detail b { margin:0 }
+}
+@media(max-height:720px) and (max-width:639px) {
+  #atlas .atlas-track,#atlas-detail { margin-bottom:9px }
+}
+@media(max-width:370px) {
+  #atlas-detail { padding-block:5px; font-size:15px }
+  #atlas-detail b { display:none }
+}
+@media(min-width:640px) and (max-height:670px) {
+  #ready:not([aria-busy]) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #ready .invitation,#atlas-detail { grid-area:2/1/4/2; margin:0 }
+  #atlas-detail { padding:8px; border-radius:12px }
+  #atlas .atlas-track { grid-area:4/1; margin:0 }
+  #ready #night-open { grid-area:5/1 }
+  #ready #album { grid-area:5/2 }
+}
+@media(min-width:1000px) and (min-height:671px) {
+  #atlas {
+    --pin:clamp(44px,4.6vw,68px);
+    position:fixed; right:max(4vw,(100vw - 1550px)/2);
+    bottom:clamp(36px,8svh,114px); width:min(612px,90vw - 632px);
+    margin:0; padding:16px 22px 18px;
+    color:#ffedc2;
+    border:3px solid var(--deep); border-radius:21px;
+    background:
+      linear-gradient(40deg,transparent 40%,#efdf9c0a 40% 47%,transparent 47%) 0 0/66px 42px,
+      radial-gradient(ellipse at center top,#307772,#174147 83%);
+    box-shadow:inset 0 0 0 2px #d69c48,inset 0 0 0 5px #0b333a,0 0 0 2px #ffc96a,0 8px 0 #794523,0 18px 38px #102a33a8;
+  }
+  #atlas header { display:flex; gap:9px; align-items:center; font-size:21px; font-weight:800 }
+  #atlas header span { color:var(--gold); font-size:1.35em; line-height:1 }
+  #atlas small { font-size:15px; font-weight:600; margin-left:auto; color:#ffdc8a }
+  .atlas-track { margin:21px -6px 16px }
+  .atlas-track::before { top:calc(var(--pin)*.5 - 5px); box-shadow:0 0 0 2px #ffc15d }
+  .atlas-track button { gap:10px; font-size:clamp(15px,1.24vw,18px) }
+  .atlas-track button:focus-visible { outline-color:#ffc65b }
+  .atlas-track button span { width:var(--pin); height:var(--pin); border-width:3px; box-shadow:0 4px #62341e,0 7px 8px #0b3033a3,inset 0 0 0 3px #ffefbc }
+  .atlas-track button i { width:22px; height:22px; top:-7px; right:-5px; font-size:15px; background:var(--deep) }
+  .atlas-track button[aria-pressed=true] { color:#ffcf6c }
+  .atlas-track button[aria-pressed=true] span {
+    transform:translateY(-4px); background:#fff1b0; border-color:#eeab44;
+    box-shadow:0 2px 0 #fed179,0 0 0 2px #ffecc5,0 0 20px #ffc859a3;
+  }
+  #atlas-detail {
+    position:relative; margin:0; padding:13px 18px; color:var(--ink);
+    border:2px solid #c69046; border-radius:10px;
+    font-size:clamp(16px,1.3vw,19px); min-height:7em;
+    background:linear-gradient(105deg,#fffae9,#ffe7ae);
+    outline:1px dashed #a87339; outline-offset:-6px;
+  }
+  #atlas-detail strong { font-size:clamp(17px,1.6vw,22px); text-wrap:balance }
+}
+@media(min-width:1000px) and (max-width:1160px) and (min-height:671px) {
+  #ready { left:3vw; width:54vw }
+  #atlas { right:3vw; width:37vw; padding-inline:14px }
+  #atlas header { font-size:18px }
+  #atlas small { font-size:14px }
+}
+@media(hover:hover) {
+  .atlas-track button:hover span { transform:translateY(-4px) }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .atlas-track span { transition:transform .16s ease-out, box-shadow .16s }
+  #atlas-detail:not([hidden]) { animation:unfold-card .23s ease-out }
+  @keyframes unfold-card { from { opacity:.15; transform:translateY(-5px) } }
+}
+@media(max-height:475px),(max-width:639px) and (max-height:640px) {
+  #ready:not([aria-busy]) .ready-head { grid-area:1/1/2/-1 }
+  #ready:not([aria-busy]) .ready-head span { display:none }
+  #ready:not([aria-busy]) .fine {
+    grid-area:1/1/2/-1; align-self:center; justify-self:end; margin:0;
+    color:var(--gold); font-size:14px; font-weight:700;
+  }
+}
+@media(max-height:540px) {
+  #ready:not([aria-busy]) .fine { color:var(--deep) }
+  #atlas-detail strong { font-size:15px }
+  #atlas-detail { font-size:15px; padding-block:5px }
+  #ready:not([aria-busy]) .invitation img { margin-right:0; max-height:106px; object-fit:contain }
+}
+@media(max-height:640px) and (max-width:370px) {
+  #ready:not([aria-busy]) .fine { font-size:12px }
+  #ready:not([aria-busy]) { padding-bottom:12px }
+}
+@media(min-width:640px) and (min-height:671px) and (max-height:720px) {
+  #ready:not([aria-busy]) .ready-head { margin-top:-16px; padding-top:14px }
+}
+@media(min-width:640px) and (max-width:999px) and (min-height:671px) and (max-height:760px) {
+  #ready .invitation img { max-width:19svh; margin-right:4% }
+  #ready .invitation { padding-block:6px }
+  #ready .invitation h2 { font-size:28px }
+}

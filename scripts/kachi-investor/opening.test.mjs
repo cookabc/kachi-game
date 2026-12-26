@@ -69,3 +69,56 @@ try {
 } finally {
   await browser.close();
 }
+
+const mapBrowser = await chromium.launch();
+try {
+  const offline = new URL('../../exports/kachi-investor.html?seed=1042', import.meta.url).href;
+  const page = await mapBrowser.newPage({ locale:'zh-CN', hasTouch:true, reducedMotion:'reduce' });
+  page.setDefaultTimeout(3000);
+  for (const [width, height] of [[1360,860],[1024,700],[940,680],[390,844],[320,568],[844,390],[640,375]]) {
+    await page.setViewportSize({width,height});
+    await page.goto(offline);
+    await page.waitForSelector('[data-ga-ui=start]:enabled');
+    assert.ok(await page.locator('#ready').evaluate(el => el.scrollHeight <= el.clientHeight + 1), width+'px start panel clips');
+    const markers = page.locator('#atlas [data-preview]');
+    assert.equal(await markers.count(), 6);
+    const snapshot = () => page.evaluate(() => window.__GA__.snapshot());
+    const before = await snapshot();
+    for (let i=0;i<6;i++) {
+      const mark = markers.nth(i);
+      await mark.tap();
+      assert.equal(await mark.getAttribute('aria-pressed'), 'true');
+      const box = await mark.boundingBox();
+      assert.ok(box.width >= 44 && box.height >= 44);
+      assert.ok(box.x >= 0 && box.x + box.width <= width+0.1);
+      assert.match(await page.innerText('#atlas-detail'), new RegExp('第 *'+(i+1)+' *站'));
+      assert.ok(await page.isVisible('#atlas-detail'));
+      assert.equal(await page.locator('#atlas [aria-pressed=true]').count(),1);
+    }
+    assert.match(await page.innerText('#atlas-detail'), /数字金库/);
+    assert.ok(await page.locator('#ready').evaluate(el => el.scrollHeight <= el.clientHeight + 1), width+'px preview clips');
+    await markers.last().press('ArrowRight');
+    assert.equal(await markers.first().getAttribute('aria-pressed'),'true');
+    assert.ok(await markers.first().evaluate(el => el === document.activeElement));
+    assert.match(await page.innerText('#atlas-detail'), /经纪小屋/);
+    assert.deepEqual(await snapshot(), before);
+    assert.ok(await page.evaluate(() => ['ready','atlas','atlas-detail'].every(id => {
+      const el=document.getElementById(id);
+      return el.scrollWidth <= el.clientWidth + 1;
+    })), width+'px atlas overflow');
+    await page.tap('[data-ga-ui=start]');
+    await page.tap('[data-ga-action="allocate-balanced"]');
+    const atSecond = await snapshot();
+    await page.reload();
+    await page.waitForSelector('#continue-trip');
+    assert.equal(await markers.nth(1).getAttribute('aria-current'),'location');
+    assert.match(await markers.first().getAttribute('aria-label'), /已盖章/);
+    await markers.last().tap();
+    await page.tap('#continue-trip');
+    assert.deepEqual(await snapshot(), atSecond);
+    await page.evaluate(() => sessionStorage.clear());
+  }
+  console.log('Six-stop previews are reachable without changing the trip on portrait, landscape and desktop screens');
+} finally {
+  await mapBrowser.close();
+}

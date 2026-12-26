@@ -27,7 +27,7 @@ html:not([data-ga-state]) #night-quick,html[data-ga-state=ready] #night-quick,
 }
 @media (max-height:720px) {
   #ready:not([aria-busy]) { padding-block:var(--space-4) }
-  #ready .invitation { margin-block:var(--space-2) }
+  #ready .invitation { margin-bottom:var(--space-2) }
   #ready .ready-goal { margin-block:var(--space-2) }
   #ready #album,#night-open { margin-top:var(--space-2) }
   #ready .fine { margin-top:var(--space-2) }
