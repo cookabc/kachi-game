@@ -59,6 +59,8 @@ function tickets(s) {
       ${guided ? 'data-ga-prompt="' + a.id + '"' : ''}>
       <span class="ticket-head">${esc(a.label)}</span>
       <span class="ticket-note">${note}</span>
+      ${s.next === 0 ? `<span class="distribution" aria-hidden="true">${[a.etf, a.stock, s.cash - a.etf - a.stock]
+        .map(amount => `<i style="flex:${amount}"></i>`).join('')}</span>` : ''}
       <span class="ticket-go" aria-hidden="true">→</span></button>`;
   }).join('');
 }
@@ -223,6 +225,9 @@ function render(event) {
   $('tier-title').textContent = levels[s.tier] + '委托';
   document.querySelectorAll('[data-tier]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tier === s.tier)));
   document.querySelector('.ready-goal [data-ga-goal]').textContent = goal(s);
+  $('pass-stamps').textContent = s.needStamps + ' 枚';
+  $('pass-points').textContent = s.passScore + ' 分';
+  $('pass-floor').textContent = money(s.floor);
   $('mission').querySelector('[data-ga-goal]').textContent = ended ? '查看目标'
     : `${s.needStamps} 枚章 · 至少 ${s.passScore} 分 · 守住 ${money(s.floor)}`;
   $('mission').setAttribute('aria-label', ended ? '查看目标' : goal(s) + ' 查看进度');

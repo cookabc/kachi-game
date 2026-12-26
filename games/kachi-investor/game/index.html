@@ -36,7 +36,7 @@
    <div class="ready-head"><img src="assets/coin.svg" alt="" width="38" height="38"><strong>Kachi 交易街</strong><span>六站投资冒险</span></div>
    <div class="invitation">
     <div><h2 id="ready-title">揣好一万块，<br>跟阿知逛六站！</h2>
-    <p>挑张票，看钱袋怎么变。<br>守住委托，就能盖章。</p></div>
+    <p>选票，看资金变化。<br>完成委托就能盖章。</p></div>
     <img src="assets/owl-broker.png" width="182" height="182" alt="猫头鹰阿知">
    </div>
    <div id="opening">
@@ -48,7 +48,14 @@
     <button class="toggles" type="button" data-tier="standard" aria-pressed="true">标准</button>
     <button class="toggles" type="button" data-tier="strict">严格</button>
    </div>
-   <div class="ready-goal"><strong id="tier-title">标准委托</strong><p data-ga-goal aria-live="polite"></p></div>
+   <div class="ready-goal">
+    <strong class="sr" id="tier-title">标准委托</strong><p class="sr" data-ga-goal aria-live="polite"></p>
+    <div class="pass-stats" aria-hidden="true">
+     <span>集齐印章<b id="pass-stamps"></b></span>
+     <span>最低得分<b id="pass-points"></b></span>
+     <span>资金风险线<b id="pass-floor"></b></span>
+    </div>
+   </div>
    <button class="go" data-ga-ui="start" type="button" disabled>走，逛交易街！<span aria-hidden="true">→</span></button>
    <button type="button" id="night-open" class="toggles" aria-haspopup="dialog">逛夜市<span id="night-count"></span></button>
    <button type="button" id="album" class="toggles" aria-haspopup="dialog">集邮册</button>

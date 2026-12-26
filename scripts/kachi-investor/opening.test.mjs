@@ -49,6 +49,11 @@ try {
     assert.equal(page.url(), entry);
     assert.equal(await page.textContent('#tier-title'), '严格委托');
     assert.match(await page.textContent('#album'), /灯塔/);
+    assert.equal(await page.textContent('#pass-floor'), '$7,500');
+    await page.click('[data-tier="practice"]');
+    assert.equal(await page.textContent('#pass-stamps'), '3 枚');
+    assert.equal(await page.textContent('#pass-points'), '45 分');
+    await page.click('[data-tier="strict"]');
   }
   await page.click('[data-ga-ui=start]');
   await page.waitForSelector('.ticket');
