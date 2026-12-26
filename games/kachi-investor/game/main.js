@@ -142,21 +142,84 @@ function progress() {
     + '<p>点上方路牌，走过的站能换票试算，没走过的站能看阿知的小提示。</p>');
 }
 
+function replaySummary(run, index, original) {
+  const count = run.records.length;
+  const status = run.cause === 'loss-limit' ? '跌破风险线'
+    : run.outcome === 'won' ? '过关' : run.outcome ? '未过关' : '尚可继续';
+  const diff = run.cash - original.records[count - 1].after;
+  const balance = diff === 0 ? '余额相同' : `余额比原局${diff > 0 ? '多' : '少'} ${money(Math.abs(diff))}`;
+  const rows = run.records.slice(index).map((record, offset) =>
+    `<li><span>${route[index + offset]}</span>${change(record.delta)}<b>${money(record.after)}</b></li>`).join('');
+  return `<details class="replay">
+    <summary>到第 ${count} 站 · ${status} · ${run.stamps} 枚章 · ${run.score} 分</summary>
+    <ol aria-label="每站资金变动与剩余金额">${rows}</ol>
+    <p>第 ${count} 站结束时，${balance}。</p>
+  </details>`;
+}
+
+// The same three replays drive both the visual comparison and the receipts.
+function ticketChart(runs, index, selected, last) {
+  const rows = runs.map(({ ticket, records, score, cash, cause }) => ({
+    label: ticket.label,
+    chosen: selected === ticket.action,
+    points: last ? score : ticket.points,
+    ceiling: last ? records.reduce((sum, r) => sum + r.maxPoints, 0) : ticket.maxPoints,
+    amount: last ? cash : ticket.after,
+    change: last ? cash - ticket.before : ticket.delta,
+    end: last ? records.length : index + 1,
+    stopped: last && cause === 'loss-limit'
+  }));
+  return rows.map((row,i) => `<button type="button" data-receipt="${i}" class="chart-line${row.chosen ? ' chosen' : ''}">
+    <span class="chart-label">${row.chosen ? '★ ' : ''}${esc(row.label)}
+      ${row.stopped ? `<small>第 ${row.end} 站触线结束</small>` : ''}</span>
+    <span class="chart-score">${row.points}/${row.ceiling} 分
+      <i aria-hidden="true"><i style="width:${100 * row.points / row.ceiling}%"></i></i></span>
+    <span class="chart-money">${money(row.amount)}<small>${signed(row.change)}</small></span>
+  </button>`).join('');
+}
+
 function compare(index) {
-  const results = R.compareTickets(K.S, index);
+  const runs = R.replayTickets(K.S, index);
+  const results = runs.map(run => run.ticket);
   if (!results.length) return;
   const selected = K.S.records[index].action;
   const stop = stops[index];
   const explanation = stop.breakdown(results.find(r => r.action === selected), K.S.spec);
-  const body = `<p>用当时的 ${money(results[0].before)} 和同一段行情试算，不改这局成绩。</p>`
-    + results.map(r => `<section class="alternative ${selected === r.action ? 'picked' : ''}">
+  const body = `<div class="ticket-chart">
+    <div class="chart-controls" role="group" aria-label="试算范围">
+      ${K.S.records.length > index + 1 ? '<button type="button" data-horizon="stop" aria-pressed="true">只看本站</button>' : '<strong>本站试算</strong>'}
+      ${K.S.records.length > index + 1 ? `<button type="button" data-horizon="last" aria-pressed="false">算到第 ${K.S.records.length} 站</button>` : ''}
+    </div>
+    <div class="chart-head"><span>★ 你的票</span><span>委托得分</span><span>余额与变动</span></div>
+    <div id="chart-results" aria-live="polite">${ticketChart(runs,index,selected,false)}</div>
+    </div>
+    <p class="chart-tip">从本站的 ${money(results[0].before)} 出发，点击票名查看账单。换票不改成绩。</p>
+    ${K.S.records.length > index + 1 ? '<p class="chart-tip">后续沿用原选择，显示累计得分和从本站开始的资金变动。触线时提前结算。</p>' : ''}`
+    + results.map((r, i) => `<section class="alternative ${selected === r.action ? 'picked' : ''}">
       <h3>${selected === r.action ? '你的票 · ' : ''}${esc(r.label)}</h3>
       <p>${selected === r.action && explanation && success(r) ? explanation : stop.reason(r, K.S.spec)}</p>
       ${selected === r.action && explanation && !success(r) ? `<p class="math">${explanation}</p>` : ''}
       <p><b>${success(r) ? '✓ 盖章' : '× 未盖章'} · ${r.points}/${r.maxPoints} 分</b>　${change(r.delta)}</p>
       ${r.after < K.S.spec.floor ? '<strong class="down">这张票会跌破风险线</strong>' : ''}
+      ${replaySummary(runs[i], index, K.S)}
     </section>`).join('');
   showNote(index === R.LEVERAGE ? lines.ride.title : `第 ${index + 1} 站 · 换张票会怎样？`, body);
+  const chart = $('compare-body').querySelector('.ticket-chart');
+  chart.onclick = event => {
+    const horizon = event.target.closest('[data-horizon]');
+    if (horizon) {
+      chart.querySelectorAll('[data-horizon]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button === horizon));
+      });
+      $('chart-results').innerHTML = ticketChart(runs, index, selected, horizon.dataset.horizon === 'last');
+    }
+    const receipt = event.target.closest('[data-receipt]');
+    if (!receipt) return;
+    const details = $('compare-body').querySelectorAll('.alternative .replay')[Number(receipt.dataset.receipt)];
+    details.open = true;
+    details.querySelector('summary').focus({preventScroll:true});
+    details.closest('.alternative').scrollIntoView({block:'start'});
+  };
   if (index === R.LEVERAGE) disposeRide = mountRide($('compare-body'), results, lines.ride);
 }
 

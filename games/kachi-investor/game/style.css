@@ -505,6 +505,19 @@ html[data-fast="1"] * { animation:none!important; transition:none!important }
   .receipt p { margin-top:0 }
 }
 
+.replay { margin-top:var(--space-2); border-top:var(--seam); padding-top:var(--space-2); font-variant-numeric:tabular-nums }
+.replay summary { cursor:pointer; font-weight:700; padding-block:var(--space-1) }
+.replay ol { padding:0; margin:var(--space-2) 0 }
+.replay li { display:grid; grid-template-columns:1fr auto auto; gap:var(--space-2); align-items:baseline; padding-block:var(--space-1) }
+.replay li b { text-align:right; overflow-wrap:anywhere }
+@media (min-width:380px) and (max-width:480px) {
+  .replay li { grid-template-columns:1fr 1fr 1.25fr; font-size:15px; gap:var(--space-1) }
+}
+@media (max-width:379px) {
+  .replay li { grid-template-columns:1fr 1fr; gap:0 var(--space-1) }
+  .replay li span { grid-column:1/-1 }
+}
+
 /* The admission pass and the three pockets share the same ink colours. */
 #ready {
   --inset:clamp(14px,3vw,30px);
@@ -578,4 +591,31 @@ html[data-fast="1"] * { animation:none!important; transition:none!important }
   #ready .invitation p {font-size:clamp(14px,4vw,17px);text-wrap:pretty}
   #ready .invitation img {width:39%}
   #ready .invitation h2 {font-size:clamp(20px,6.2vw,26px)}
+}
+
+/* One score strip per ticket. Cash is shown separately from commission points. */
+#compare:has(.ticket-chart) {width:min(94vw,780px)}
+.ticket-chart {background:var(--deep);color:var(--paper);padding:14px;border-radius:16px;margin-top:14px}
+.chart-controls {display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.chart-controls strong {color:var(--gold)}
+.chart-controls button {flex:1;padding:6px;border:1px solid var(--gold);background:transparent}
+.chart-controls [aria-pressed=true] {background:var(--gold);color:var(--deep)}
+.chart-head,.chart-line {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:8px 12px}
+.chart-head {font-size:15px;color:#ffe6a7}
+.chart-head span:last-child,.chart-money {text-align:right}
+.chart-line {width:100%;font-size:17px;background:var(--teal);border:2px solid transparent;margin-top:5px;color:var(--paper);overflow-wrap:anywhere;line-height:1.25}
+.chart-line.chosen {border-color:var(--gold)}
+.chart-line:hover,.chart-line:focus-visible {background:#315355;outline:2px solid var(--paper)}
+.chart-line small {display:block;font-size:14px;font-weight:600;color:#ffedc1}
+.chart-score i {display:block;height:8px;background:var(--deep);border-radius:6px;margin-top:5px}
+.chart-score i i {margin:0;background:var(--gold)}
+#compare .chart-tip {font-size:16px;line-height:1.45;color:var(--muted);margin-top:8px}
+#compare .alternative {scroll-margin-top:80px}
+#compare .replay summary {min-height:44px;display:list-item;padding:10px 0}
+@media(max-width:560px) {
+ #compare:has(.ticket-chart) {padding:10px}
+ .ticket-chart {padding:8px}
+ .chart-head,.chart-line {grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr) minmax(0,1fr);gap:6px;padding:7px 5px;font-size:14px}
+ .chart-controls button {font-size:15px}
+ .chart-head,.chart-line small {font-size:12px}
 }

@@ -84,6 +84,19 @@ async function walk(width, height) {
     assert.match(await page.textContent('#compare-body'), /风险线/);
     await tap('#compare-close');
   }
+  const finished = await snapshot(page);
+  await tap('[data-compare="0"]');
+  assert.equal(await page.locator('.chart-line').count(),3);
+  await tap('[data-horizon="last"]');
+  assert.match(await page.textContent('.chart-line.chosen .chart-score'), /100\/100 分/);
+  await tap('.chart-line.chosen');
+  assert.ok(await page.locator('.picked .replay').evaluate(el => el.open));
+  assert.equal(await page.locator('.picked .replay li').count(), 6);
+  assert.match(await page.textContent('.picked .replay'), /过关.*100 分/s);
+  assert.match(await page.textContent('.picked .replay'), /余额相同/);
+  assert.ok(await page.locator('#compare').evaluate(el => el.scrollWidth <= el.clientWidth));
+  await tap('#compare-close');
+  assert.deepEqual(await snapshot(page), finished);
   await tap('[data-compare="5"]');
   await page.keyboard.press('Escape');
   if (width === 1024) {

@@ -486,6 +486,25 @@
     return stationActions(atStop).map(function (ticket) { return assess(atStop, ticket); });
   }
 
+  // Change one choice and replay only decisions the player has actually made.
+  // Use the real settlement path: a change in cash also changes later stakes,
+  // and an early close must stop the replay before the next recorded choice.
+  function replayTickets(state, index) {
+    return compareTickets(state, index).map(function (ticket) {
+      var run = {
+        spec: state.spec, tier: state.tier, cash: state.startCash, index: 0,
+        records: [], events: [], score: 0, outcome: null, cause: null
+      };
+      for (var i = 0; i < state.records.length && !run.outcome; i++) {
+        apply(run, i === index ? ticket.action : state.records[i].action);
+      }
+      return {
+        ticket: ticket, cash: run.cash, score: run.score, stamps: stamps(run),
+        outcome: run.outcome, cause: run.cause, records: run.records
+      };
+    });
+  }
+
   // Abstaining is not evidence of mastery or a misconception. This also
   // applies to an empty order book where waiting legitimately earns a stamp.
   function tags(state, action) {
@@ -719,6 +738,7 @@
     stationActions: stationActions,
     assess: assess,
     compareTickets: compareTickets,
+    replayTickets: replayTickets,
     tags: tags,
     apply: apply,
     status: status,

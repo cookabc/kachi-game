@@ -518,3 +518,38 @@ test('K4: trial profit decides the stamp independently of expiry, price and tick
   assert.equal(winners.size, 2);
   assert.ok(prices.has(1) && prices.has(-1), 'neither the cheapest nor the dearest ticket always wins');
 });
+
+test('one-ticket changes replay the actual ledger without future choices or mutations', () => {
+  const outcomes = new Set();
+  for (const tier of R.TIERS) {
+    for (let seed = 1; seed <= 18; seed++) {
+      const state = R.init(seed, { rand: seeded(seed) }, tier.difficulty);
+      assert.equal(R.replayTickets(state, 0).length, 0);
+      while (!state.outcome) {
+        R.apply(state, R.actions(state)[(seed + state.index) % 3]);
+        const snapshot = json(state);
+        for (let i = 0; i < state.records.length; i++) {
+          const runs = R.replayTickets(state, i);
+          assert.equal(runs.length, 3);
+          for (const run of runs) {
+            const fresh = R.init(seed, { rand: seeded(seed) }, tier.difficulty);
+            for (const [j, record] of state.records.entries()) {
+              if (fresh.outcome) break;
+              const id = i === j ? run.ticket.action : record.action;
+              R.apply(fresh, R.actions(fresh).find(ticket => ticket.id === id));
+            }
+            assert.deepEqual(json(run.records), json(fresh.records));
+            assert.equal(run.cash, fresh.cash);
+            assert.equal(run.score, fresh.score);
+            assert.equal(run.stamps, R.stamps(fresh));
+            assert.equal(run.outcome, fresh.outcome);
+            outcomes.add(run.cause);
+            if (run.ticket.action === state.records[i].action) assert.equal(run.cash, state.cash);
+          }
+        }
+        assert.deepEqual(json(state), snapshot);
+      }
+    }
+  }
+  assert.ok(outcomes.has(null) && outcomes.has('loss-limit') && outcomes.has('mandates-missed'));
+});
