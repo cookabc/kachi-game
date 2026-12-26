@@ -92,6 +92,36 @@ function cause(s) {
   return `${gaps.length ? gaps.join('，') + '。' : '新手委托完成！'}回看第 ${missing.join('、')} 站，试试别的票。`;
 }
 
+function balanceLine(s, compact = false) {
+  const values = [s.startCash, ...s.records.map(r => r.after)];
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const y = n => high === low ? 41 : 72 - 62 * (n - low) / (high - low);
+  const points = values.map((v, i) => [8 + 284 * i / s.records.length, y(v)]);
+  const path = points.map(point => point.join(',')).join(' ');
+  return `<svg aria-hidden="true" viewBox="0 0 300 82" class="balance-line">
+    <polygon fill="currentColor" opacity=".15" points="8,81 ${path} 292,81"/>
+    <path stroke="currentColor" stroke-dasharray="5 5" opacity=".6" d="M0 ${y(s.startCash)}H300"/>
+    <polyline fill="none" stroke="currentColor" stroke-width="${compact ? 6 : 3}" stroke-linejoin="round" points="${path}"/>
+    ${points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${compact ? 6 : 4}" fill="var(--deep)" stroke="currentColor" stroke-width="2"/>`).join('')}
+  </svg>`;
+}
+
+function balanceBook(s) {
+  const rows = s.records.map((r, i) => `<button type="button" data-ledger-stop="${i}">
+    <span>${i + 1} · ${route[i]}</span>${change(r.delta)}<strong>${money(r.after)} ›</strong>
+  </button>`).join('');
+  showNote('钱袋流水', `<div class="balance-book">
+    <div class="balance-plot">
+      <div>起点 ${money(s.startCash)}<strong>结余 ${money(s.cash)}</strong></div>
+      ${balanceLine(s)}
+    </div>
+    <div class="balance-cols"><span>站点</span><span>本站变化</span><span>站后余额</span></div>
+    ${rows}
+    <p>虚线是出发时的余额。点任一站，看看换票后的结果。</p>
+  </div>`);
+}
+
 function ending(s) {
   const won = s.outcome === 'won';
   const broke = s.cause === 'loss-limit';
@@ -104,7 +134,10 @@ function ending(s) {
       <div><p class="kicker">${levels[s.tier]}委托 · 本局结算</p><h2>${title}</h2></div>
       ${closingMark(s, seal)}
     </div>
-    <p class="total">盖章 ${s.stamps}/${s.of} 站 · 净变化 ${change(s.cash - s.startCash)}</p>
+    <button type="button" class="total balance-open" aria-haspopup="dialog">
+      <span>盖章 ${s.stamps}/${s.of} 站 · 净变化 ${change(s.cash - s.startCash)}</span>
+      ${balanceLine(s, true)}<span>看流水 ›</span>
+    </button>
     <p data-ga-cause>${cause(s)}</p>
     <ol class="recap" aria-label="选择一站对比三张票">${recap}</ol>
     <div class="ending-actions"><button class="go" type="button" id="retry-same">重玩本局 ↻</button>
@@ -407,6 +440,11 @@ function bindControls() {
         const last = K.S.records.length - 1;
         compare(K.S.cause === 'loss-limit' || missed < 0 ? last : missed);
       }
+    }
+    if (button.matches('.balance-open')) balanceBook(R.describe(K.S));
+    if (button.hasAttribute('data-ledger-stop')) {
+      compare(Number(button.dataset.ledgerStop));
+      $('compare-close').focus({ preventScroll: true });
     }
     if (button.hasAttribute('data-compare')) compare(Number(button.dataset.compare));
     if (button.id === 'retry-same') resetEpisode(seed);

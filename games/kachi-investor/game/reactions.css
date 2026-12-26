@@ -98,7 +98,7 @@ html[data-ga-state=paused] :is(#owl *, .just-marked span, .receipt strong) { ani
 
 /* Two lines per receipt let the player see all six results, the three
    replay controls and the letter without shrinking any touch target. */
-@media(max-width:600px) and (max-height:789px) {
+@media(max-width:600px), (min-width:960px) and (max-height:860px) {
   .ended .recap {
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:var(--space-2); margin:var(--space-2) 0 var(--space-2);
@@ -117,4 +117,59 @@ html[data-ga-state=paused] :is(#owl *, .just-marked span, .receipt strong) { ani
   .ended .recap button { padding-inline:var(--space-1); gap:0 var(--space-1); letter-spacing:-.04em }
   .ended .ending-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) }
   .ended .ending-actions button { letter-spacing:-.05em }
+}
+
+/* On short phones give the station its own line. Let the amount and
+   score share the second line, including with wider fallback fonts. */
+@media(max-width:355px) and (max-height:789px) {
+  .ended .recap button { grid-template-columns:auto minmax(0,1fr); font-size:14px; letter-spacing:normal }
+  .ended .recap button span:first-child { grid-column:1/-1; font-size:16px }
+  .ended .recap button span:nth-child(2) { grid-column:1; grid-row:2 }
+  .ended .recap button b { grid-column:2; text-align:right; overflow-wrap:anywhere }
+  .ended .recap button span:last-child { display:none }
+  .ended .ending-actions button { padding-inline:0; font-size:15px }
+  .ended .total { font-size:15px; margin-block:var(--space-1) }
+  .ended .recap { gap:var(--space-1) }
+}
+
+.balance-open, .balance-plot {
+  background:var(--deep); color:var(--paper); border-radius:12px;
+  padding:var(--space-2) var(--space-3); font-variant-numeric:tabular-nums;
+}
+.ended .balance-open {
+  display:flex; align-items:center; justify-content:space-between; gap:var(--space-2);
+  width:100%; min-height:44px; line-height:1.35; margin:var(--space-1) 0; border:0;
+  font-size:16px; text-align:left;
+}
+.balance-line { width:100%; display:block; color:var(--gold) }
+.balance-open .balance-line { max-width:112px; min-width:0; flex:1 }
+.balance-open b.up { color:#9bedc1 }
+.balance-open b.down { color:#ffb5a2 }
+.balance-open span:last-child { color:var(--gold); white-space:nowrap }
+.balance-open:hover { background:var(--teal) }
+.balance-plot div { display:flex; justify-content:space-between; flex-wrap:wrap; gap:var(--space-1) }
+.balance-book { font-variant-numeric:tabular-nums; font-size:16px }
+.balance-book :is(button,.balance-cols) {
+  display:grid; grid-template-columns:1fr auto minmax(36%,auto); gap:var(--space-1);
+  align-items:center; text-align:right; width:100%; padding:var(--space-2) 0;
+}
+.balance-book button { color:var(--deep); font-size:inherit; background:transparent; border:0; border-radius:0; border-bottom:var(--seam); min-height:44px }
+.balance-book button:hover { background:#fae7bb }
+.balance-cols { font-weight:700; color:var(--muted) }
+.balance-book span:first-child { text-align:left }
+@media(max-width:600px) {
+  .balance-open .balance-line { display:none }
+  .balance-book { font-size:clamp(13px,3.75vw,16px) }
+  .ended .balance-open { padding:var(--space-1) var(--space-2); font-size:clamp(14px,4vw,16px) }
+}
+@media(min-width:375px) and (max-width:600px) and (min-height:816px) {
+  .ended .balance-open { display:grid; grid-template-columns:1fr auto; padding:var(--space-2) var(--space-3) }
+  .balance-open .balance-line { display:block; grid-column:1/-1; grid-row:2; width:100%; max-width:none; height:58px }
+}
+
+@media(max-width:600px) and (max-height:720px) {
+  .ended .recap { gap:var(--space-1); margin-block:var(--space-1) }
+  .ended .recap button { gap:0 var(--space-1); padding-block:0 }
+  .ended .balance-open { margin-block:0 }
+  .ended .sheet { padding-block:var(--space-1) }
 }

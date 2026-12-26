@@ -85,6 +85,13 @@ async function walk(width, height) {
     await tap('#compare-close');
   }
   const finished = await snapshot(page);
+  await tap('.balance-open');
+  assert.equal(await page.locator('[data-ledger-stop]').count(), 6);
+  assert.equal(await page.locator('.balance-book circle').count(), 7);
+  await tap('[data-ledger-stop="0"]');
+  assert.equal(await page.locator('.chart-line').count(), 3);
+  await tap('#compare-close');
+  assert.deepEqual(await snapshot(page), finished);
   await tap('[data-compare="0"]');
   assert.equal(await page.locator('.chart-line').count(),3);
   await tap('[data-horizon="last"]');
