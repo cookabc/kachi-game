@@ -1,3 +1,4 @@
+import { mountDaily } from './day-window.js';
 import { mountAtlas } from './atlas.js';
 import { createRuntime } from './env-runtime.mjs';
 import { railway } from './railway.js';
@@ -30,6 +31,7 @@ const ink = delta => delta < 0 ? 'down' : delta > 0 ? 'up' : '';
 const change = delta => `<b class="${ink(delta)}">${signed(delta)}</b>`;
 const state = () => document.documentElement.dataset.gaState;
 let K, runtime, street, lines, route, signs, rideTo, focusBeforePause, office;
+let daily, returnTrip;
 let revision = 0, reactionEnd = 0;
 
 function commission(s) {
@@ -124,20 +126,20 @@ function balanceBook(s) {
 function ending(s) {
   const won = s.outcome === 'won';
   const broke = s.cause === 'loss-limit';
-  const title = won ? '收工，过关啦！' : s.cash === 0 ? '钱袋空了！' : broke ? '跌破风险线，收摊！' : '这趟没集齐';
+  const title = won ? daily.day ? daily.title(s) : '收工，过关啦！' : s.cash === 0 ? '钱袋空了！' : broke ? '跌破风险线，收摊！' : '这趟没集齐';
   const seal = won ? '过关' : broke ? '止步' : '缺章';
   const recap = s.records.map((r, i) => `<li><button type="button" data-compare="${i}">
     <span class="${success(r) ? 'up' : 'down'}">${success(r) ? '✓' : '×'} ${route[i]}</span>
     <span>${r.points}/${r.maxPoints}</span>${change(r.delta)}<span aria-hidden="true">›</span></button></li>`).join('');
   return `<div class="finale ${won ? 'cleared' : 'closed'}">
-      <div><p class="kicker">${levels[s.tier]}委托 · 本局结算</p><h2>${title}</h2></div>
+      <div><p class="kicker">${daily.day ? daily.day.date + ' · 双章' : levels[s.tier] + '委托'} · 本局结算</p><h2>${title}</h2></div>
       ${closingMark(s, seal)}
     </div>
     <button type="button" class="total balance-open" aria-haspopup="dialog">
       <span>盖章 ${s.stamps}/${s.of} 站 · 净变化 ${change(s.cash - s.startCash)}</span>
       ${balanceLine(s, true)}<span>看流水 ›</span>
     </button>
-    <p data-ga-cause>${cause(s)}</p>
+    ${daily.receipt(s)}<p data-ga-cause>${cause(s)}</p>
     <ol class="recap" aria-label="选择一站对比三张票">${recap}</ol>
     <div class="ending-actions"><button class="go" type="button" id="retry-same">重玩本局 ↻</button>
     <button class="go ghost" type="button" id="retry-next">换个情景 →</button></div>`;
@@ -168,7 +170,7 @@ function guide(index) {
 function progress() {
   const s = R.describe(K.S);
   showNote(levels[s.tier] + (s.outcome === 'won' ? '委托 · 过关清单' : '委托 · 这趟还差多少？'),
-    `<p>已盖 ${s.stamps} 枚章，目标 ${s.needStamps} 枚。每站三项条件全过才能盖章。</p>`
+    daily.progress(s) + `<p>已盖 ${s.stamps} 枚章，目标 ${s.needStamps} 枚。每站三项条件全过才能盖章。</p>`
     + `<p>已得 ${s.score} 分，目标 ${s.passScore} 分。分数看委托完成情况，盈亏单独算。</p>`
     + `<p>钱袋 ${money(s.cash)}，${s.cash < s.floor ? '低于' : '高于或等于'}风险线 ${money(s.floor)}。跌破风险线就得收摊。</p>`
     + '<p>点上方路牌，走过的站能换票试算，没走过的站能看阿知的小提示。</p>');
@@ -301,6 +303,7 @@ function render(event) {
   seed = K.S.seed;
   if (event !== 'step') $('next-seed').value = String(seed);
   const ended = Boolean(s.outcome);
+  if (event === 'step') daily.record(K.S);
   const board = $('commission');
   const back = document.querySelector('.end-back') || document.querySelector('body > [data-ga-flow-controls] > button');
   if (back) {
@@ -315,22 +318,23 @@ function render(event) {
   $('capital').classList.toggle('down', nearFloor);
   $('warning').textContent = s.cash < s.floor ? '已破' : nearFloor ? '接近' : '钱袋';
   $('floor').parentElement.classList.toggle('down', nearFloor);
-  $('scenario-label').textContent = `${levels[s.tier]} · 情景 ${seed}`;
+  $('scenario-label').textContent = daily.day ? `双章 · ${daily.day.date}` : `${levels[s.tier]} · 情景 ${seed}`;
   $('tier-title').textContent = levels[s.tier] + '委托';
   document.querySelectorAll('[data-tier]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tier === s.tier)));
   document.querySelector('.ready-goal [data-ga-goal]').textContent = goal(s);
   $('pass-stamps').textContent = s.needStamps + ' 枚';
   $('pass-points').textContent = s.passScore + ' 分';
   $('pass-floor').textContent = money(s.floor);
-  $('mission').querySelector('[data-ga-goal]').textContent = ended ? '查看目标'
+  $('mission').querySelector('[data-ga-goal]').textContent = daily.day ? daily.objective(s) : ended ? '查看目标'
     : `${s.needStamps} 枚章 · 至少 ${s.passScore} 分 · 守住 ${money(s.floor)}`;
-  $('mission').setAttribute('aria-label', ended ? '查看目标' : goal(s) + ' 查看进度');
+  $('mission').setAttribute('aria-label', daily.day ? daily.objective(s) + ' 查看进度' : ended ? '查看目标' : goal(s) + ' 查看进度');
   if (ended || event !== 'step') office.render(seed, s.outcome, event);
   $('route').innerHTML = route.map((name, i) => {
     const r = s.records[i];
+    const target = daily.day?.stops.includes(i);
     const here = !ended && i === s.next;
     const mark = r ? success(r) ? '✓' : '×' : i + 1;
-    return `<li><button type="button" data-stop="${i}" aria-haspopup="dialog" class="stop ${r ? success(r) ? 'done' : 'missed' : ''}" ${here ? 'aria-current="step"' : ''}
+    return `<li><button type="button" data-stop="${i}" aria-haspopup="dialog" class="stop ${target ? 'daily-stop ' : ''}${r ? success(r) ? 'done' : 'missed' : ''}" ${here ? 'aria-current="step"' : ''}
       aria-label="第${i + 1}站 ${name}${r ? success(r) ? ' 已盖章' : ' 未盖章' : ''}">
       <span>${mark}</span><b>${name}</b><b class="sign">${signs[i]}</b></button></li>`;
   }).join('');
@@ -414,7 +418,9 @@ function readTrip() {
 
 function offerTrip() {
   pendingTrip = readTrip();
-  showItinerary(pendingTrip?.records ?? [], K.S.spec);
+  const focus = params.get('focus') === 'orders' && seed === askedSeed
+    ? { station:R.ORDERS, prompt:'先选「三口袋分开」，接着到第二站，试试限价、市价和等待会有什么不同。' } : null;
+  showItinerary(pendingTrip?.records ?? [], K.S.spec, focus);
   const button = $('continue-trip');
   button.hidden = !pendingTrip;
   if (pendingTrip) {
@@ -423,16 +429,37 @@ function offerTrip() {
   }
 }
 
-function resetEpisode(newSeed, nextTier = tier) {
+function enterDaily(day, level, resume) {
+  returnTrip = { seed, tier };
+  resetEpisode(day.seed, level, day);
+  if (resume) K.api.restore(resume);
+  document.querySelector('[data-ga-ui="start"]').click();
+}
+
+function leaveDaily() {
+  if (!returnTrip) return;
+  resetEpisode(returnTrip.seed, returnTrip.tier);
+}
+
+function resetEpisode(newSeed, nextTier = tier, day = null) {
   const changingTrip = state() === 'ended' && seed !== newSeed;
+  daily.reset(day);
+  if (!day) returnTrip = null;
   seed = newSeed;
   tier = nextTier;
   const url = new URL(location.href);
-  url.searchParams.set('seed', String(seed));
-  url.searchParams.set('tier', tier.id);
+  if (day) {
+    url.searchParams.set('daily', day.date);
+    pendingTrip = undefined;
+    $('continue-trip').hidden = true;
+  } else {
+    url.searchParams.delete('daily');
+    url.searchParams.set('seed', String(seed));
+    url.searchParams.set('tier', tier.id);
+  }
   history.replaceState(null, '', url);
   runtime.reset({ seed });
-  if (state() === 'ready') offerTrip();
+  if (state() === 'ready' && !day) offerTrip();
   if (changingTrip) {
     const message = lines.newTrip.replace('{seed}', seed).replace('{shop}', senderFor(seed).name);
     $('speech').textContent = message;
@@ -462,7 +489,10 @@ function bindControls() {
         focusBeforePause.scrollIntoView({ block: 'nearest' });
       } else focusPlay();
     }
-    if (state() === 'ready') focusBeforePause = null;
+    if (state() === 'ready') {
+      focusBeforePause = null;
+      if (daily.day) queueMicrotask(leaveDaily);
+    }
     if (state() === 'paused') $('next-seed').value = String(seed);
   });
   document.addEventListener('focusin', e => {
@@ -476,7 +506,7 @@ function bindControls() {
     if (button.dataset.tier) resetEpisode(seed, R.TIERS.find(t => t.id === button.dataset.tier));
     if (button.dataset.gaAction && state() === 'playing' && !document.querySelector('dialog[open]')) {
       if (K.api.step(button.dataset.gaAction)) {
-        saveTrip();
+        if (!daily.day) saveTrip();
         receiptSound(K.S.result, K.S.outcome, $('guide').dataset.mood);
       }
     }
@@ -501,13 +531,13 @@ function bindControls() {
       $('compare-close').focus({ preventScroll: true });
     }
     if (button.hasAttribute('data-compare')) compare(Number(button.dataset.compare));
-    if (button.id === 'retry-same') resetEpisode(seed);
+    if (button.id === 'retry-same') resetEpisode(seed, tier, daily.day);
     if (button.id === 'retry-next') resetEpisode(nextSeed(seed));
   });
   $('use-seed').addEventListener('click', e => {
     e.stopImmediatePropagation();
     if ($('next-seed').reportValidity()) {
-      saveTrip(true);
+      if (!daily.day) saveTrip(true);
       resetEpisode($('next-seed').valueAsNumber);
     }
   }, true);
@@ -535,6 +565,8 @@ try {
   signs = locale.signs;
   lines = character;
   if (stops.length !== R.PHASES.length || route.length !== stops.length || signs.length !== route.length) throw new Error('站点不匹配');
+  daily = mountDaily({ version:manifest.version, rules:R, kernel:window.GAKernel, route, signs,
+    launch:enterDaily, leave:leaveDaily });
   showItinerary = mountAtlas($('atlas'), { stops, route, signs, success });
   runtime = createRuntime(manifest, { id: manifest.id, version: manifest.version },
     def => {
@@ -574,6 +606,7 @@ try {
   $('opening').hidden = true;
   tripVersion = manifest.version;
   offerTrip();
+  daily.followLink();
   window.dispatchEvent(new Event('kachi-ready'));
 } catch (error) {
   window.dispatchEvent(new Event('kachi-boot-error'));

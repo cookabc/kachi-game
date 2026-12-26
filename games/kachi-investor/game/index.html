@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12332f"><title>Kachi 交易街 · 六站投资冒险</title><link rel="icon" href="assets/coin.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="post-office.css"><link rel="stylesheet" href="coaster.css"><link rel="stylesheet" href="azhi.css"><link rel="stylesheet" href="reactions.css"><link rel="stylesheet" href="railway.css"><link rel="stylesheet" href="night-market.css"><link rel="stylesheet" href="coin-stall.css"><link rel="stylesheet" href="price-stall.css"><link rel="stylesheet" href="gear-stall.css"><link rel="stylesheet" href="atlas.css"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12332f"><title>Kachi 交易街 · 六站投资冒险</title><link rel="icon" href="assets/coin.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="post-office.css"><link rel="stylesheet" href="coaster.css"><link rel="stylesheet" href="azhi.css"><link rel="stylesheet" href="reactions.css"><link rel="stylesheet" href="railway.css"><link rel="stylesheet" href="night-market.css"><link rel="stylesheet" href="coin-stall.css"><link rel="stylesheet" href="price-stall.css"><link rel="stylesheet" href="gear-stall.css"><link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="daily.css"></head>
 <body>
 <main class="shell" id="game">
  <div class="street" id="world" data-ga-world data-ga-art-stage data-ga-world-surface>
@@ -33,7 +33,8 @@
    <span class="owl" id="owl" data-ga-art-actor role="img" aria-label="猫头鹰阿知"></span>
   </figure>
   <section class="ready" id="ready" aria-busy="true" data-ga-run-ready role="dialog" aria-modal="true" aria-labelledby="ready-title">
-   <div class="ready-head"><img src="assets/coin.svg" alt="" width="38" height="38"><strong>Kachi 交易街</strong><span>六站投资冒险</span></div>
+   <div class="ready-head"><img src="assets/coin.svg" alt="" width="38" height="38"><strong>Kachi 交易街</strong><button class="toggles" type="button" id="daily-open" aria-haspopup="dialog">
+    <svg viewBox="0 0 28 28" width="23" height="23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="14" cy="14" r="6" fill="#fff1bd"/><path d="M14 2v2m0 20v2M2 14h2m20 0h2M5 5l2 2m14 14 2 2M5 23l2-2M21 7l2-2"/></svg>每日双章</button></div>
    <div class="invitation">
     <div><h2 id="ready-title">揣好一万块，<br>跟阿知逛六站！</h2>
     <p>选票，看资金变化。<br>完成委托就能盖章。</p></div>
@@ -81,13 +82,41 @@
 </main>
 <div class="menu" id="menu" hidden><section class="menu-card">
  <h2>歇一会儿</h2>
- <p>街口的风也停了。暂停期间不会提交任何交易。</p>
+ <p id="menu-note">街口的风也停了。暂停期间不会提交任何交易。</p>
  <label for="next-seed">下一局情景编号</label>
  <input id="next-seed" type="number" min="1" max="4294967295" step="1" required value="1042">
  <p class="fine">同样的编号和难度，重逢同一场风浪。</p>
  <button class="go" data-ga-ui="resume" type="button">继续逛</button>
+ <button class="go ghost-go" id="daily-leave" type="button" hidden>回街口</button>
  <button class="go ghost-go" id="use-seed" data-ga-ui="reset" type="button">用这个编号重开</button>
 </section></div>
+<dialog id="daily" aria-labelledby="daily-title" class="sources">
+ <div class="daily-mast">
+  <div><button id="daily-today" type="button"></button><button id="daily-close" type="button" aria-label="收起每日委托">×</button></div>
+  <h2 id="daily-title">双章委托</h2>
+  <div class="daily-calendar">
+   <button id="daily-prev" type="button" aria-label="前一天">‹</button>
+   <time tabindex="-1" id="daily-date" aria-live="polite"></time>
+   <button id="daily-forward" type="button" aria-label="后一天">›</button>
+  </div>
+ </div>
+ <div class="daily-slip">
+  <div id="daily-stamps"></div>
+  <p id="daily-goal"></p>
+  <p id="daily-best"></p>
+  <div class="daily-choices">
+   <button id="daily-resume" class="go" type="button" hidden></button>
+   <button id="daily-start" class="go" type="button"></button>
+  </div>
+  <form id="daily-jump">
+   <label for="daily-picker">指定日期</label>
+   <input type="date" min="1000-01-01" required id="daily-picker">
+   <button type="submit" id="daily-switch">切换</button>
+  </form>
+  <label for="daily-link" id="daily-share"><span>同日挑战链接</span><input readonly id="daily-link"></label>
+  <p>只用虚拟资金 · 同一天，同一份行情。成绩先看双章达成，再看通关、分数和余额。</p>
+ </div>
+</dialog>
 <dialog id="night-market" class="sources" aria-labelledby="night-title">
  <div class="night-sky">
   <div><h2 id="night-title">阿知夜市</h2><span id="night-number"></span></div>

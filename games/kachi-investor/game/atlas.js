@@ -7,6 +7,11 @@ const pins = [
   '<path d="m20 4 14 5v9q0 11-14 18Q6 29 6 18V9Z"/><path fill="#86d0bc" d="m20 10 9 3v6q0 6-9 11-9-5-9-11v-6Z"/><circle cx="20" cy="18" r="3" fill="#164343"/><path d="M20 18v6"/>',
 ];
 
+export function pin(i) {
+  return `<svg aria-hidden="true" viewBox="0 0 40 40" fill="#ffc94e" stroke="#3d2f1c"
+      stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${pins[i]}</svg>`;
+}
+
 export function mountAtlas(root, { stops, route, signs, success }) {
   const track = root.querySelector('.atlas-track');
   const detail = root.querySelector('#atlas-detail');
@@ -17,8 +22,7 @@ export function mountAtlas(root, { stops, route, signs, success }) {
     button.className = 'toggles';
     button.dataset.preview = String(i);
     button.setAttribute('aria-controls', detail.id);
-    button.innerHTML = `<span><svg aria-hidden="true" viewBox="0 0 40 40" fill="#ffc94e" stroke="#3d2f1c"
-      stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${pins[i]}</svg><i></i></span><b></b>`;
+    button.innerHTML = `<span>${pin(i)}<i></i></span><b></b>`;
     button.querySelector('b').textContent = signs[i];
     button.addEventListener('click', () => inspect(i, !expanded || i !== selection || desktop.matches));
     track.append(button);
@@ -53,7 +57,7 @@ export function mountAtlas(root, { stops, route, signs, success }) {
   desktop.addEventListener('change', () => {
     if (preview) inspect(selection, desktop.matches);
   });
-  return (records, spec) => {
+  return (records, spec, focus) => {
     preview = spec;
     markers.forEach((button, i) => {
       const row = records[i];
@@ -65,6 +69,9 @@ export function mountAtlas(root, { stops, route, signs, success }) {
       button.dataset.stamp = stamp;
       button.setAttribute('aria-label', `第${i+1}站 ${route[i]} ${stamp} 预览委托`);
     });
-    inspect(records.length, desktop.matches);
+    if (focus && !records.length) {
+      inspect(focus.station, true);
+      detail.querySelector('p').textContent = focus.prompt;
+    } else inspect(records.length, desktop.matches);
   };
 }

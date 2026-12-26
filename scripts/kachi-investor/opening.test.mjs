@@ -64,6 +64,12 @@ try {
   assert.deepEqual(await page.evaluate(() => window.__GA__.snapshot()), initial);
   assert.deepEqual(requests.sort(), ['/game/assets/market-town.png', '/game/assets/owl-broker.png', '/index.html']);
   assert.ok(await page.locator('.invitation img').evaluate(img => img.naturalWidth > 0));
+  await page.goto(entry.replace('/game/', '/') + '&private=do-not-copy&daily=2024-02-29#mine');
+  await page.waitForSelector('#daily[open]');
+  assert.equal(await page.inputValue('#daily-link'), 'http://kachi.test/index.html?daily=2024-02-29');
+  assert.ok(await page.isVisible('#daily-share'));
+  await page.click('#daily-start');
+  assert.equal(await page.evaluate(() => window.__GA__.snapshot().seed), 20240229);
   console.log('Root entry: same first station with one document and two image requests');
   console.log('Slow load recovers, failed module and manifest can retry without losing scenario or difficulty');
 } finally {
