@@ -3,6 +3,7 @@
   "required": [
     "npm-shrinkwrap.json",
     "scripts/kachi-investor/rules.test.mjs",
+    "scripts/kachi-investor/market-weather.test.mjs",
     "vercel.json",
     "games/kachi-investor/LICENSE",
     "games/kachi-investor/THIRD_PARTY_NOTICES.md",
@@ -24,6 +25,7 @@
     "sharp"
   ],
   "core": {
+    "games/kachi-investor/game/market-weather.js": "\\./journey\\.js",
     "games/kachi-investor/game/journey.js": "(?!)",
     "games/kachi-investor/game/daily.js": "\\./journey\\.js",
     "games/kachi-investor/game/rules.js": "(?!)"
