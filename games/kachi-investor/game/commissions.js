@@ -67,7 +67,7 @@ export const stops = [
     ask: () => `挑一家赚钱的公司，投 ${money(R.INVEST)}。市盈率不能超过 25 倍。`,
     facts: (s) => '<table><thead><tr><th>公司</th><th>股价</th><th>每股盈利</th><th>市盈率</th></tr></thead><tbody>'
       + Object.keys(names).map(id => {
-        const q = R.quote(s, id);
+        const q = s.quotes?.[id] ?? R.quote(s, id);
         return `<tr><td>${names[id]}</td><td>${money(q.price)}</td><td>${signed(q.eps)}</td><td>${q.pe ? q.pe + ' 倍' : '亏损'}</td></tr>`;
       }).join('') + '</tbody></table>',
     note: (a) => a.quote ? (a.quote.pe ? `股价 ÷ 每股盈利 ≈ ${a.quote.pe} 倍` : '每股亏损，正市盈率不适用') : '保留现金，暂不买入',

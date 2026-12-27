@@ -88,12 +88,13 @@ export function sampleReport(settings) {
   return weatherReport(settings, game.S.records.map(record => record.action));
 }
 
-export function nextPractice(settings) {
+export function nextPractice(settings, exclude = []) {
   if (!validStart(settings)) return null;
   const current = openRun(settings).S.spec.market;
   let seed = settings.seed;
   for (let i = 0; i < 64; i++) {
     seed = (seed + 1) >>> 0 || 1;
+    if (exclude.includes(seed)) continue;
     const game = openRun({...settings, seed});
     if (game.S.spec.market !== current) return seed;
   }

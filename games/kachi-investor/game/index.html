@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12332f"><title>Kachi 交易街 · 六站投资冒险</title><link rel="icon" href="assets/coin.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="post-office.css"><link rel="stylesheet" href="coaster.css"><link rel="stylesheet" href="azhi.css"><link rel="stylesheet" href="reactions.css"><link rel="stylesheet" href="railway.css"><link rel="stylesheet" href="night-market.css"><link rel="stylesheet" href="coin-stall.css"><link rel="stylesheet" href="price-stall.css"><link rel="stylesheet" href="gear-stall.css"><link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="daily.css"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12332f"><title>Kachi 交易街 · 六站投资冒险</title><link rel="icon" href="assets/coin.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="post-office.css"><link rel="stylesheet" href="coaster.css"><link rel="stylesheet" href="azhi.css"><link rel="stylesheet" href="reactions.css"><link rel="stylesheet" href="railway.css"><link rel="stylesheet" href="night-market.css"><link rel="stylesheet" href="coin-stall.css"><link rel="stylesheet" href="price-stall.css"><link rel="stylesheet" href="gear-stall.css"><link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="daily.css"><link rel="stylesheet" href="weather-station.css"></head>
 <body>
 <main class="shell" id="game">
  <div class="street" id="world" data-ga-world data-ga-art-stage data-ga-world-surface>
@@ -68,7 +68,10 @@
     <button class="go toggles" id="continue-trip" type="button" hidden></button>
     <button class="go" data-ga-ui="start" type="button" disabled><span class="new-trip">走，逛交易街！<span aria-hidden="true">→</span></span><span class="restart-trip">从头开始</span></button>
    </div>
+   <div class="side-streets">
    <button type="button" id="night-open" class="toggles" aria-haspopup="dialog">逛夜市<span id="night-count"></span></button>
+   <button type="button" id="weather-sample" class="weather-open toggles" data-weather="sample" aria-haspopup="dialog"><span>行情气象站</span></button>
+   </div>
    <button type="button" id="album" class="toggles" aria-haspopup="dialog">集邮册</button>
    <p class="fine">约 5 分钟 · 只用虚拟资金</p>
    <p class="fine" id="rules" hidden></p>
@@ -90,6 +93,12 @@
  <button class="go ghost-go" id="daily-leave" type="button" hidden>回街口</button>
  <button class="go ghost-go" id="use-seed" data-ga-ui="reset" type="button">用这个编号重开</button>
 </section></div>
+<dialog id="weather" aria-labelledby="weather-title">
+ <div class="weather-head"><h2 id="weather-title" tabindex="-1">行情气象站</h2>
+  <span>虚拟资金 · 不计成绩</span><button id="weather-close" type="button" aria-label="关闭气象站">×</button>
+ </div>
+ <div id="weather-body"></div>
+</dialog>
 <dialog id="daily" aria-labelledby="daily-title" class="sources">
  <div class="daily-mast">
   <div><button id="daily-today" type="button"></button><button id="daily-close" type="button" aria-label="收起每日委托">×</button></div>

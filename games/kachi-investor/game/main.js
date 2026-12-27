@@ -1,4 +1,5 @@
 import { replayJourney } from './journey.js';
+import { mountWeather, weatherButton } from './weather-station.js';
 import { mountDaily } from './day-window.js';
 import { mountAtlas } from './atlas.js';
 import { createRuntime } from './env-runtime.mjs';
@@ -136,10 +137,10 @@ function ending(s) {
       <div><p class="kicker">${daily.day ? daily.day.date + ' · 双章' : levels[s.tier] + '委托'} · 本局结算</p><h2>${title}</h2></div>
       ${closingMark(s, seal)}
     </div>
-    <button type="button" class="total balance-open" aria-haspopup="dialog">
+    <div class="weather-ledger"><button type="button" class="total balance-open" aria-haspopup="dialog">
       <span>盖章 ${s.stamps}/${s.of} 站 · 净变化 ${change(s.cash - s.startCash)}</span>
       ${balanceLine(s, true)}<span>看流水 ›</span>
-    </button>
+    </button>${weatherButton()}</div>
     ${daily.receipt(s)}<p data-ga-cause>${cause(s)}</p>
     <ol class="recap" aria-label="选择一站对比三张票">${recap}</ol>
     <div class="ending-actions"><button class="go" type="button" id="retry-same">重玩本局 ↻</button>
@@ -557,6 +558,8 @@ try {
   if (stops.length !== R.PHASES.length || route.length !== stops.length || signs.length !== route.length) throw new Error('站点不匹配');
   daily = mountDaily({ version:manifest.version, rules:R, kernel:window.GAKernel, route, signs,
     launch:enterDaily, leave:leaveDaily });
+  mountWeather({dialog:$('weather'), rules:R, kernel:window.GAKernel, route, signs, levels, stops,
+    read:() => ({seed, tier, actions:K.S.records.map(record => record.action)})});
   showItinerary = mountAtlas($('atlas'), { stops, route, signs, success });
   runtime = createRuntime(manifest, { id: manifest.id, version: manifest.version },
     def => {
@@ -597,6 +600,7 @@ try {
   tripVersion = manifest.version;
   offerTrip();
   daily.followLink();
+  if (location.hash === '#weather' && !params.has('daily')) $('weather-sample').click();
   window.dispatchEvent(new Event('kachi-ready'));
 } catch (error) {
   window.dispatchEvent(new Event('kachi-boot-error'));

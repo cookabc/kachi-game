@@ -4,6 +4,7 @@
     "npm-shrinkwrap.json",
     "scripts/kachi-investor/rules.test.mjs",
     "scripts/kachi-investor/market-weather.test.mjs",
+    "scripts/kachi-investor/weather-browser.test.mjs",
     "vercel.json",
     "games/kachi-investor/LICENSE",
     "games/kachi-investor/THIRD_PARTY_NOTICES.md",

@@ -107,6 +107,19 @@ test('malformed or incomplete runs are not accepted as a finished set of choices
   }
 });
 
+test('both opening examples run all six stops and never reuse an excluded seed', () => {
+  for (const tier of rules.TIERS) {
+    for (const seed of [1041,1042]) {
+      const options = settings(seed,tier);
+      const next = nextPractice(options);
+      assert.equal(sampleReport(options).labels.length,6);
+      const another = nextPractice(options,[next, seed+1]);
+      assert.ok(another && another !== next && another !== seed+1);
+      assert.notEqual(fresh(settings(another,tier)).S.spec.market,fresh(options).S.spec.market);
+    }
+  }
+});
+
 test('fresh practice uses a different market, no hidden result or correct ticket, and ignores stale taps',()=>{
   for (const tier of rules.TIERS) for (const seed of [1,42,1042,20261227,0xffffffff]) {
     const previous=settings(seed,tier);
