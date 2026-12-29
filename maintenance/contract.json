@@ -42,5 +42,11 @@
   "entrypoints": [
     "games/kachi-investor/game/main.js",
     "scripts/kachi-investor/export-game.mjs"
-  ]
+  ],
+  "family": {
+    "maintenance/check.py": "c46264771f133dfc0839e962456453450dfcd75e2350323cead4bf5a6cf2d762",
+    "maintenance/syntax.py": "d46947bd90b0681cb7d322fd7dfca5361fd34eafb1b4946d0b324d3ecef387dd",
+    "maintenance/test_policy.py": "be335faabe47f2cefb7dbf79ad9f618623106d58019e527f9fe8a6685418df6e",
+    "maintenance/requirements.txt": "c0e4bcab994a6fcb7051d7fde887612783018c6b2e675a13265443dfdf7fe8d2"
+  }
 }

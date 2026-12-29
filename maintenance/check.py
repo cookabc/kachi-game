@@ -121,6 +121,13 @@ def check_ci(workflow):
     yield "no maintenance gate"
 
 
+def family_errors(policy):
+    for name, expected in (policy.get("family") or {}).items():
+        path = Path(name)
+        if not path.is_file() or digest(path.read_bytes()) != expected:
+            yield f"{name}: family maintenance source differs from the recorded baseline"
+
+
 def runtime_errors(package, approved):
     for group in ("dependencies", "optionalDependencies", "peerDependencies"):
         for dep in set(package.get(group, {})) - set(approved):
@@ -181,6 +188,7 @@ def audit(policy):
                 graph[name] = boundary(data, lang, policy["core"][name])
             except (SyntaxError, ValueError) as exc:
                 errors.append(f"{name}: {exc}")
+    errors.extend(family_errors(policy))
     errors.extend(check_ci(yaml.safe_load(Path(policy["workflow"]).read_text())))
     return errors, graph, len(files)
 

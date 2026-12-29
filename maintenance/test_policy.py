@@ -1,6 +1,6 @@
 import unittest
 
-from check import boundary, check_ci, digest, doc_errors, runtime_errors, source_errors
+from check import boundary, check_ci, digest, doc_errors, family_errors, runtime_errors, source_errors
 
 
 class PolicyTests(unittest.TestCase):
@@ -53,6 +53,10 @@ class PolicyTests(unittest.TestCase):
     def test_markup_and_embedded_styles(self):
         for text in (b"<svg><!-- example --></svg>", b"<style>/* test */</style>"):
             self.assertTrue(list(source_errors(text, "html", [])))
+
+    def test_family_baseline_is_locked(self):
+        self.assertFalse(list(family_errors({"family": {}})))
+        self.assertTrue(list(family_errors({"family": {"missing-family-file.txt": "abc"}})))
 
     def test_workflow_cannot_silently_skip_maintenance(self):
         events = {"push": None, "pull_request": None, "workflow_dispatch": None,
